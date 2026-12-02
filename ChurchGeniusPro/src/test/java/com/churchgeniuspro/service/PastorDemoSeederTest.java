@@ -157,4 +157,16 @@ class PastorDemoSeederTest {
         assertThat(seeder.wouldFill("DEMO-9")).isFalse();
         assertThat(seeder.seed("DEMO-9", LocalDate.of(2026, 12, 2))).isZero();
     }
+
+    @Test @DisplayName("Service Admin Preview runs without a transaction: no flush, no error, correct answer")
+    void previewOutsideTransaction() throws Exception {
+        EntityManager failing = mock(EntityManager.class);
+        doThrow(new jakarta.persistence.TransactionRequiredException("no transaction")).when(failing).flush();
+        var f = PastorDemoSeeder.class.getDeclaredField("em");
+        f.setAccessible(true);
+        f.set(seeder, failing);
+        assertThat(seeder.hasSermons(TRIAL)).isFalse();      // does not throw
+        verify(failing, never()).flush();
+        assertThat(seeder.wouldFill("CHR-1")).isFalse();     // never for a regular church
+    }
 }

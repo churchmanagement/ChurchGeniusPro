@@ -72,7 +72,12 @@ public class PastorDemoSeeder {
         this.jdbc = jdbc;
     }
 
-    void flush() { if (em != null) em.flush(); }
+    /** Flush pending saves, but only inside a transaction: the Service Admin Preview
+     *  runs without one, and flush() there throws TransactionRequiredException. */
+    void flush() {
+        if (em != null && org.springframework.transaction.support.TransactionSynchronizationManager
+                .isActualTransactionActive()) em.flush();
+    }
 
     public boolean hasSermons(String clientId) {
         flush();
@@ -82,7 +87,12 @@ public class PastorDemoSeeder {
 
     /** Whether {@link #seed} would add anything: no sermons yet and a SuperAdmin login to own them. */
     public boolean wouldFill(String clientId) {
-        return TestDataService.isManagedTenant(clientId) && !hasSermons(clientId) && owner(clientId) != null;
+        try {
+            return TestDataService.isManagedTenant(clientId) && !hasSermons(clientId) && owner(clientId) != null;
+        } catch (RuntimeException e) {
+            log.warn("[PastorDemo] preview check failed for {}: {}", clientId, e.getClass().getSimpleName());
+            return false;
+        }
     }
 
     /** @return number of sermons created (0 when skipped) */
