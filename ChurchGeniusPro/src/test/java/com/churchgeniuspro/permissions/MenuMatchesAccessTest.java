@@ -68,8 +68,9 @@ class MenuMatchesAccessTest {
         // SuperAdmin with nothing saved: every staff page
         Map<String, Boolean> sa = policy.navAccess(staff("SuperAdmin", null), "CHR-1");
         assertThat(sa.entrySet().stream().filter(e -> !e.getValue()).map(Map.Entry::getKey).toList())
-                .as("pages a never-saved SuperAdmin may not open: church-owner-only ones")
-                .containsExactlyInAnyOrder("/viewusers", "/stripeIntegration", "/ntagAccess", "/temporaryAccess");
+                .as("pages a never-saved SuperAdmin may not open: church-owner-only ones, and opt-in Pastor's Corner (2026-12-02)")
+                .containsExactlyInAnyOrder("/viewusers", "/stripeIntegration", "/ntagAccess", "/temporaryAccess", "/pastorsCorner", "/pastorsCorner/library",
+                        "/pastorsCorner/bible", "/pastorsCorner/calendar", "/pastorsCorner/books", "/pastorsCorner/insights", "/pastorsCorner/documents");
     }
 
     @Test @DisplayName("MY PROFILE (/memberHome tabs) follows the route rule: open for staff unless 'member' is unticked")

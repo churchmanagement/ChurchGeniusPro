@@ -68,7 +68,11 @@ class AdminPermissionNavTest {
         assertThat(admin.keySet()).containsExactlyInAnyOrderElementsOf(PermissionCatalog.keys());
         admin.forEach((k, v) -> { if (k.equals("accounting") || k.startsWith("accounting.")) assertThat(v).as(k).isFalse(); });
         assertThat(admin.get("admin.family")).isTrue();
-        assertThat(RolePermissionDefaults.map("SuperAdmin").values()).containsOnly(true);
+        // SuperAdmin: everything on except the opt-in sections (Pastor's Corner, 2026-12-02), which no role gets by default
+        RolePermissionDefaults.map("SuperAdmin").forEach((k, v) ->
+                assertThat(v).as(k).isEqualTo(!RolePermissionDefaults.isOptInKey(k)));
+        for (String role : RolePermissionDefaults.ROLE_DEFAULTS.keySet())
+            RolePermissionDefaults.map(role).forEach((k, v) -> { if (k.equals("pastor") || k.startsWith("pastor.")) assertThat(v).as(role + " " + k).isFalse(); });
         assertThat(RolePermissionDefaults.map("Accountant").get("accounting.payroll")).isTrue();
         // only Admin gets defaults when nothing is saved; other roles unchanged
         assertThat(RolePermissionDefaults.APPLY_WHEN_NOTHING_SAVED).containsExactly("Admin");

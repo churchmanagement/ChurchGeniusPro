@@ -337,6 +337,48 @@ public class OpenAiVoiceService {
      */
     public JsonNode chatJson(String systemPrompt, String userPrompt) { return chatJson(systemPrompt, userPrompt, 0); }
 
+    /**
+     * Text embeddings (Pastor's Corner Phase E/G — meaning search). One vector per input, in order;
+     * null when OpenAI is off or the call failed. Goes through the gateway like every other call.
+     */
+    public float[][] embed(java.util.List<String> texts, String model, int dimensions) {
+        if (!isEnabled() || texts == null || texts.isEmpty()) return null;
+        try {
+            ObjectNode root = mapper.createObjectNode();
+            root.put("model", model);
+            if (dimensions > 0) root.put("dimensions", dimensions);
+            ArrayNode in = root.putArray("input");
+            for (String t : texts) in.add(t == null || t.isBlank() ? " " : (t.length() > 8000 ? t.substring(0, 8000) : t));
+            HttpRequest req = HttpRequest.newBuilder()
+                    .uri(URI.create(apiBase + "/embeddings"))
+                    .timeout(Duration.ofSeconds(60))
+                    .header("Authorization", "Bearer " + apiKey.trim())
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(root)))
+                    .build();
+            var resp = gateway.send(req, "embed");
+            if (!resp.ok()) {
+                log.warn("[embed] failed status={}", resp.statusCode());
+                return null;
+            }
+            JsonNode data = mapper.readTree(resp.body()).path("data");
+            float[][] out = new float[texts.size()][];
+            for (JsonNode d : data) {
+                int idx = d.path("index").asInt(-1);
+                if (idx < 0 || idx >= out.length) continue;
+                JsonNode e = d.path("embedding");
+                float[] v = new float[e.size()];
+                for (int i = 0; i < v.length; i++) v[i] = (float) e.get(i).asDouble();
+                out[idx] = v;
+            }
+            for (float[] v : out) if (v == null) return null;
+            return out;
+        } catch (Exception e) {
+            log.warn("[embed] error ({})", e.getClass().getSimpleName());
+            return null;
+        }
+    }
+
     /** Same as {@link #chatJson(String, String)} with a caller-chosen temperature (AI Phase 3: drafts want some variety). */
     public JsonNode chatJson(String systemPrompt, String userPrompt, double temperature) {
         if (!isEnabled() || systemPrompt == null || userPrompt == null) return null;

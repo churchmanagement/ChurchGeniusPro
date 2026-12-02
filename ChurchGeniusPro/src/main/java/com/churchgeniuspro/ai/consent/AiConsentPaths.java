@@ -42,6 +42,17 @@ public final class AiConsentPaths {
         EXACT.put("/api/ai/write/tax-letter", Requirement.fixed(Type.ASSISTANT));   // 2026-11-20: tax letter wording
         EXACT.put("/api/ai/forms/draft", Requirement.fixed(Type.ASSISTANT));
         EXACT.put("/api/workflows/draft", Requirement.fixed(Type.ASSISTANT));
+        // Pastor's Corner (2026-12-02): drafts and searches send typed text; dictation sends audio;
+        // an uploaded document's text is sent for meaning search.
+        EXACT.put("/api/pastor/ai/run", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/prepare", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/chat", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/voice/organize", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/meaning-search", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/ask-history", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/documents", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/documents/ask", Requirement.fixed(Type.ASSISTANT));
+        EXACT.put("/api/pastor/ai/voice/transcribe", Requirement.fixed(Type.VOICE));
         // Voice or typed text — decided by the server (one-time voice token).
         EXACT.put("/api/ai-assist", Requirement.dual("home", "nav", "help"));
         EXACT.put("/api/help/assist", Requirement.dual("home", "help"));

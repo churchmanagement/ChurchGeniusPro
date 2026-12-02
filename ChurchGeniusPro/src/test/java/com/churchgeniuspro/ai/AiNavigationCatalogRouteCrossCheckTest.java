@@ -96,6 +96,16 @@ class AiNavigationCatalogRouteCrossCheckTest {
         else { Matcher pp = Pattern.compile("requirePermission\\([^,]+,\\s*\"([^\"]+)\"").matcher(body); if (pp.find()) pageKey = pp.group(1); }
         Matcher ft = Pattern.compile("requireFeature\\([^,]+,\\s*(?:RoleGuard\\.)?([A-Z_]+|\"[^\"]+\")").matcher(body);
         if (ft.find()) { String k = ft.group(1); optIn = k.startsWith("\"") ? k.substring(1, k.length() - 1) : constant(k); }
+        // Pastor's Corner (2026-12-02) has its own opt-in gate (pastor/PastorAccess): staff need an explicit
+        // "pastor" grant, the church login is admitted, Member / Kids Portal never.
+        if (body.contains("PastorAccess.pageGuard(")) {
+            optIn = "pastor";
+            // Phases C–G pages are gated by one part of Pastor's Corner (2026-12-02)
+            Matcher pg = Pattern.compile("PastorAccess\\.pageGuard\\(request, PastorAccess\\.(BIBLE|CALENDAR|BOOKS|INSIGHTS|AI)\\)").matcher(body);
+            if (pg.find()) optIn = switch (pg.group(1)) {
+                case "BIBLE" -> "pastor.bible"; case "CALENDAR" -> "pastor.calendar"; case "BOOKS" -> "pastor.books";
+                case "INSIGHTS" -> "pastor.insights"; default -> "pastor.ai"; };
+        }
         if (roles == null) roles = STAFF;                 // only a page-key / feature gate: any signed-in staff login
         return new Route(file, roles, church, pageKey, optIn);
     }

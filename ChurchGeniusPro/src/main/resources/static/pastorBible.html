@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <link rel="stylesheet" href="/pastor.css" />
+  <title>Bible Research — Pastor's Corner — Church Genius Pro</title>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <div class="head"><h1>📖 Bible Research<small>Read, search and compare the public-domain Bible (KJV, WEB, ASV), with cross-references.</small></h1></div>
+      <div class="err" id="err" role="alert" hidden></div>
+      <div class="warn" id="loading" hidden>The Bible text is still being prepared on the server. Try again in a minute.</div>
+      <div class="card"><div class="card-body">
+        <div class="row">
+          <div style="flex:3;"><label class="f" for="ref">Passage</label><input class="in" id="ref" maxlength="80" placeholder="e.g. John 3:16-21, Psalm 23, Romans 8" /></div>
+          <div><label class="f" for="tr">Translation</label><select class="in" id="tr"><option>KJV</option><option>WEB</option><option>ASV</option></select></div>
+          <button class="pc-btn primary" type="button" id="read">Read</button>
+          <button class="pc-btn" type="button" id="cmp">Compare all three</button>
+          <button class="pc-btn" type="button" id="fav">☆ Save to favourites</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div style="flex:3;"><label class="f" for="q">Search the Bible for words</label><input class="in" id="q" maxlength="100" placeholder="e.g. living water" /></div>
+          <button class="pc-btn" type="button" id="search">Search</button>
+        </div>
+      </div></div>
+      <div class="grid2">
+        <div>
+          <div class="card"><div class="card-header"><h2 id="pTitle">Passage</h2><button class="pc-btn small" type="button" id="prev" hidden>‹ Previous chapter</button><button class="pc-btn small" type="button" id="next" hidden>Next chapter ›</button></div>
+            <div class="card-body" id="passage"><p class="muted">Type a passage above.</p></div></div>
+          <div class="card" id="cmpCard" hidden><div class="card-header"><h2>Compare translations</h2></div><div class="card-body cols" id="compare"></div></div>
+          <div class="card" id="searchCard" hidden><div class="card-header"><h2 id="sTitle">Search results</h2></div><div id="results"></div></div>
+        </div>
+        <div>
+          <div class="card"><div class="card-header"><h2>Cross-references</h2></div><div id="xrefs"><p class="muted" style="padding:12px 16px;">Read a passage to see related verses.</p></div>
+            <p class="notice" id="xcredit"></p></div>
+          <div class="card"><div class="card-header"><h2>⭐ My favourite references</h2></div><div id="favs"><p class="muted" style="padding:12px 16px;">Loading…</p></div></div>
+        </div>
+      </div>
+      <p class="notice" id="notice"></p>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function msg(e, fb){ return window.CGP_errorMessage ? window.CGP_errorMessage(e, fb) : fb; }
+  function api(url, method, body) { var o = { method: method || "GET", headers: {} }; if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); } return window.CGP_api(url, o); }
+  function showErr(t) { $("err").textContent = t || ""; $("err").hidden = !t; }
+  function fmtDate(iso){ if (!iso) return ""; var p = String(iso).slice(0,10).split("-"); if (p.length !== 3) return ""; return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }); }
+  var cur = null;
+  function verses(vs, showNo) { return '<div class="verse">' + vs.map(function (v) { return (showNo ? '<sup>' + v.verse + '</sup>' : '') + esc(v.text); }).join(' ') + '</div>'; }
+  function read(ref) {
+    ref = ref || $('ref').value.trim(); if (!ref) return;
+    showErr(''); $('passage').innerHTML = '<p class="muted">Loading…</p>';
+    api('/api/pastor/bible/passage?ref=' + encodeURIComponent(ref) + '&translation=' + $('tr').value).then(function (p) {
+      cur = p; $('ref').value = p.ref;
+      $('pTitle').textContent = p.ref + ' (' + p.translation + ')';
+      $('passage').innerHTML = p.found ? verses(p.verses, true) : '<p class="muted">That passage is not in the ' + esc(p.translation) + ' text.</p>';
+      $('prev').hidden = !(p.chapter > 1); $('next').hidden = !(p.chapter < p.chapters);
+      xrefs(p.ref);
+    }, function (e) { $('passage').innerHTML = ''; showErr(msg(e, 'That passage could not be read.')); });
+  }
+  function xrefs(ref) {
+    $('xrefs').innerHTML = '<p class="muted" style="padding:12px 16px;">Loading…</p>';
+    api('/api/pastor/bible/xrefs?ref=' + encodeURIComponent(ref) + '&translation=' + $('tr').value).then(function (r) {
+      $('xcredit').textContent = r.credit || '';
+      var xs = r.xrefs || [];
+      $('xrefs').innerHTML = xs.length ? '' : '<p class="muted" style="padding:12px 16px;">No cross-references for this passage.</p>';
+      xs.forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'item';
+        d.innerHTML = '<a href="#" class="t">' + esc(x.ref) + '</a><div class="verse" style="font-size:13.5px;">' + esc(x.text) + '</div>';
+        d.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); read(x.ref); });
+        $('xrefs').appendChild(d);
+      });
+    }, function () { $('xrefs').innerHTML = ''; });
+  }
+  function compare() {
+    var ref = $('ref').value.trim(); if (!ref) return;
+    showErr('');
+    api('/api/pastor/bible/compare?ref=' + encodeURIComponent(ref)).then(function (r) {
+      $('cmpCard').hidden = false;
+      $('compare').innerHTML = (r.columns || []).map(function (c) { return '<div><h3 style="margin:0 0 6px; font-size:14px; color:#673147;">' + esc(c.translation) + '</h3>' + (c.verses.length ? verses(c.verses, true) : '<p class="muted">Not in this text.</p>') + '</div>'; }).join('');
+    }, function (e) { showErr(msg(e, 'The translations could not be compared.')); });
+  }
+  function search() {
+    var q = $('q').value.trim(); if (!q) return;
+    showErr(''); $('searchCard').hidden = false; $('results').innerHTML = '<p class="muted" style="padding:12px 16px;">Searching…</p>';
+    api('/api/pastor/bible/search?q=' + encodeURIComponent(q) + '&translation=' + $('tr').value).then(function (r) {
+      var rs = r.results || [];
+      $('sTitle').textContent = rs.length + (r.more ? '+' : '') + ' verse' + (rs.length === 1 ? '' : 's') + ' in the ' + r.translation;
+      $('results').innerHTML = rs.length ? '' : '<p class="muted" style="padding:12px 16px;">No verses contain all those words.</p>';
+      rs.forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'item';
+        d.innerHTML = '<a href="#" class="t">' + esc(x.ref) + '</a> <span class="verse" style="font-size:13.5px;">' + esc(x.text) + '</span>';
+        d.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); read(x.ref); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        $('results').appendChild(d);
+      });
+    }, function (e) { $('results').innerHTML = ''; showErr(msg(e, 'The search did not work.')); });
+  }
+  function favs() {
+    api('/api/pastor/bible/favorites').then(function (r) {
+      var fs = r.favorites || [];
+      $('favs').innerHTML = fs.length ? '' : '<p class="muted" style="padding:12px 16px;">None yet.</p>';
+      fs.forEach(function (f) {
+        var d = document.createElement('div'); d.className = 'item';
+        d.innerHTML = '<a href="#" class="t">' + esc(f.ref) + '</a> <span class="pill">' + esc(f.translation || 'KJV') + '</span>' + (f.note ? '<div class="muted">' + esc(f.note) + '</div>' : '') + ' <button class="pc-btn small" type="button">Remove</button>';
+        d.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); $('tr').value = f.translation || 'KJV'; read(f.ref); });
+        d.querySelector('button').addEventListener('click', function () { api('/api/pastor/bible/favorites/' + f.id, 'DELETE').then(favs, function (e) { showErr(msg(e, 'Not removed.')); }); });
+        $('favs').appendChild(d);
+      });
+    }, function () { $('favs').innerHTML = ''; });
+  }
+  $('read').addEventListener('click', function () { read(); });
+  $('ref').addEventListener('keydown', function (e) { if (e.key === 'Enter') read(); });
+  $('cmp').addEventListener('click', compare);
+  $('search').addEventListener('click', search);
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); });
+  $('tr').addEventListener('change', function () { if (cur) read(cur.ref); });
+  $('prev').addEventListener('click', function () { if (cur) read(cur.book + ' ' + (cur.chapter - 1)); });
+  $('next').addEventListener('click', function () { if (cur) read(cur.book + ' ' + (cur.chapter + 1)); });
+  $('fav').addEventListener('click', function () {
+    var ref = $('ref').value.trim(); if (!ref) return;
+    api('/api/pastor/bible/favorites', 'POST', { ref: ref, translation: $('tr').value }).then(favs, function (e) { showErr(msg(e, 'Not saved.')); });
+  });
+  api('/api/pastor/bible/status').then(function (s) {
+    $('notice').textContent = s.notice || '';
+    var c = s.counts || {}; $('loading').hidden = !!(c.KJV && c.KJV > 30000);
+  }, function () { });
+  favs();
+  var p = new URLSearchParams(location.search).get('ref');
+  if (p) { $('ref').value = p; read(p); }
+})();
+</script>
+    </main>
+  </div>
+</div>
+<script>
+window.CGP_PAGE = { activePage: 'pastor/bible', pageTitle: "Bible Research", openSection: 'pastor' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

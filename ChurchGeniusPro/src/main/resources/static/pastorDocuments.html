@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <link rel="stylesheet" href="/pastor.css" />
+  <title>My Documents — Pastor's Corner — Church Genius Pro</title>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <div class="head"><h1>📄 My Documents<small>Upload books and articles you own, then ask questions — answers cite the page. Private to your login.</small></h1></div>
+      <div class="err" id="err" role="alert" hidden></div>
+      <div class="grid2">
+        <div>
+          <div class="card"><div class="card-header"><h2>Ask your documents</h2></div><div class="card-body">
+            <textarea class="in" id="question" rows="3" maxlength="500" placeholder="e.g. What does the commentary say about the older brother in Luke 15?"></textarea>
+            <div style="margin-top:8px;"><button class="pc-btn primary" type="button" id="ask">Ask</button> <span class="muted" id="askScope">Searches all your documents. Tick documents on the list to narrow it.</span></div>
+            <div id="answer" aria-live="polite" style="margin-top:12px;"></div>
+          </div></div>
+        </div>
+        <div>
+          <div class="card"><div class="card-header"><h2>Upload a document</h2></div><div class="card-body">
+            <div style="margin-bottom:8px;"><label class="f" for="file">PDF, Word (.docx) or text file — up to 15 MB</label><input class="in" type="file" id="file" accept=".pdf,.docx,.txt" /></div>
+            <div style="margin-bottom:8px;"><label class="f" for="title">Title (optional)</label><input class="in" id="title" maxlength="300" /></div>
+            <label style="display:flex; gap:6px; align-items:flex-start; font-size:13px; margin-bottom:8px;"><input type="checkbox" id="rights" /> I own this document or have the right to use it. It stays private to my login.</label>
+            <button class="pc-btn primary" type="button" id="upload">Upload</button> <span class="muted" id="upState"></span>
+            <p class="muted" style="margin-bottom:0;">Scanned (image-only) PDFs cannot be read. The document's text is sent to the AI service to answer your questions.</p>
+          </div></div>
+          <div class="card"><div class="card-header"><h2>Your documents</h2></div><div id="docs"><p class="muted" style="padding:12px 16px;">Loading…</p></div></div>
+        </div>
+      </div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function msg(e, fb){ return window.CGP_errorMessage ? window.CGP_errorMessage(e, fb) : fb; }
+  function api(url, method, body) { var o = { method: method || "GET", headers: {} }; if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); } return window.CGP_api(url, o); }
+  function showErr(t) { $("err").textContent = t || ""; $("err").hidden = !t; }
+  function fmtDate(iso){ if (!iso) return ""; var p = String(iso).slice(0,10).split("-"); if (p.length !== 3) return ""; return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }); }
+  function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function load() {
+    api('/api/pastor/documents').then(function (r) {
+      var ds = r.documents || [];
+      $('docs').innerHTML = ds.length ? '' : '<p class="muted" style="padding:12px 16px;">No documents yet.</p>';
+      ds.forEach(function (d) {
+        var el = document.createElement('div'); el.className = 'item';
+        el.innerHTML = '<label style="display:flex; gap:6px; align-items:flex-start;"><input type="checkbox" class="pick" value="' + d.id + '" /> <span><b>' + esc(d.title) + '</b><div class="muted">' +
+          esc([d.fileName, size(d.sizeBytes), d.pageCount + ' page(s)', d.status === 'KEYWORD' ? 'word search only' : ''].filter(Boolean).join(' · ')) + '</div></span></label> <button class="pc-btn small danger" type="button">Delete</button>';
+        el.querySelector('button').addEventListener('click', function () {
+          var btn = this;
+          if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Delete — sure?'; setTimeout(function () { delete btn.dataset.armed; btn.textContent = 'Delete'; }, 4000); return; }
+          api('/api/pastor/documents/' + d.id, 'DELETE').then(load, function (e) { showErr(msg(e, 'Not deleted.')); });
+        });
+        $('docs').appendChild(el);
+      });
+    }, function (e) { showErr(msg(e, 'Your documents could not be loaded.')); });
+  }
+  $('upload').addEventListener('click', function () {
+    var f = $('file').files[0]; showErr('');
+    if (!f) { showErr('Choose a file first.'); return; }
+    if (f.size > 15 * 1048576) { showErr('The file is larger than 15 MB.'); return; }
+    if (!$('rights').checked) { showErr('Please confirm that you own this document or have the right to use it.'); return; }
+    var fd = new FormData(); fd.append('file', f); fd.append('title', $('title').value); fd.append('rights', 'true');
+    var btn = this; btn.disabled = true; $('upState').textContent = 'Reading the document… this can take a minute for a long book.';
+    window.CGP_api('/api/pastor/ai/documents', { method: 'POST', body: fd }).then(function (r) {
+      btn.disabled = false; $('upState').textContent = 'Added “' + r.title + '” (' + r.pages + ' pages).' + (r.meaningSearch ? '' : ' Meaning search is not available right now, so questions use word matching.');
+      $('file').value = ''; $('title').value = ''; load();
+    }, function (e) { btn.disabled = false; $('upState').textContent = ''; showErr(msg(e, 'The document could not be uploaded.')); });
+  });
+  $('ask').addEventListener('click', function () {
+    var q = $('question').value.trim(); if (!q) return;
+    var ids = Array.prototype.map.call(document.querySelectorAll('.pick:checked'), function (c) { return Number(c.value); });
+    var btn = this; btn.disabled = true; showErr(''); $('answer').innerHTML = '<p class="muted">Reading your documents…</p>';
+    api('/api/pastor/ai/documents/ask', 'POST', { question: q, documentIds: ids }).then(function (r) {
+      btn.disabled = false;
+      var h = '<div style="white-space:pre-wrap; font-size:14px; line-height:1.6;">' + esc(r.answer || '') + '</div>';
+      if (r.label) h += '<p class="muted" style="font-size:11px;">' + esc(r.label) + '</p>';
+      if ((r.sources || []).length) h += '<h3 style="font-size:13px; margin:12px 0 4px;">Sources</h3>' + r.sources.map(function (s) {
+        return '<div class="item" style="padding:6px 0;"><b>[' + s.n + '] ' + esc(s.title) + ', page ' + s.page + '</b><div class="muted">' + esc(s.excerpt) + '</div></div>'; }).join('');
+      $('answer').innerHTML = h;
+    }, function (e) { btn.disabled = false; $('answer').innerHTML = ''; showErr(msg(e, 'Your question could not be answered.')); });
+  });
+  load();
+})();
+</script>
+    </main>
+  </div>
+</div>
+<script>
+window.CGP_PAGE = { activePage: 'pastor/documents', pageTitle: "My Documents", openSection: 'pastor' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

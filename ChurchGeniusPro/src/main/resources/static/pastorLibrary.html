@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <title>Sermon Library — Pastor's Corner — Church Genius Pro</title>
+  <style>
+    *,*::before,*::after { box-sizing:border-box; }
+    button { cursor:pointer; font-family:inherit; border:none; background:none; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f6fa; color:#333; }
+    [hidden] { display:none !important; }
+    .pc-btn { display:inline-flex; align-items:center; gap:6px; border-radius:9px; padding:8px 13px; font-size:13px; font-weight:700; background:#fff; color:#673147; border:1px solid #e3d3da; line-height:1.2; text-decoration:none; }
+    .pc-btn:hover { background:#fbf6f8; }
+    .pc-btn.primary { background:#673147; color:#fff; border-color:#673147; }
+    .pc-btn.primary:hover { background:#572a3d; }
+    .pc-btn.danger { color:#a32626; border-color:#f0caca; }
+    .pc-btn.small { padding:5px 9px; font-size:12px; border-radius:7px; }
+    .pc-btn:disabled { opacity:.55; cursor:default; }
+    .pc-btn:focus-visible { outline:2px solid #673147; outline-offset:2px; }
+    .head { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+    .head h1 { margin:0; font-size:21px; color:#1e2139; flex:1; min-width:200px; }
+    .head h1 small { display:block; font-size:12.5px; color:#8a8a8a; font-weight:500; margin-top:2px; }
+    .card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:14px; }
+    .card-header { display:flex; align-items:center; gap:10px; padding:11px 16px; border-bottom:1px solid #eef0f6; background:#fafbfe; border-radius:14px 14px 0 0; flex-wrap:wrap; }
+    .card-header h2 { font-size:13.5px; font-weight:700; color:#1e2139; flex:1; margin:0; }
+    .card-body { padding:14px 16px; }
+    .muted { color:#8a8a8a; font-size:12.5px; line-height:1.5; }
+    label.f { display:block; font-size:11px; font-weight:700; color:#6b6f86; margin-bottom:3px; text-transform:uppercase; letter-spacing:.3px; }
+    .in { width:100%; border:1px solid #dcdfea; border-radius:8px; padding:7px 9px; font-size:13px; font-family:inherit; background:#fff; color:#222; min-height:36px; }
+    .in:focus { outline:none; border-color:#673147; box-shadow:0 0 0 3px rgba(103,49,71,.12); }
+    .search-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .search-row .in.q { flex:1; min-width:220px; font-size:14px; }
+    .search-row select { width:auto; }
+    .filters { display:grid; gap:8px 12px; grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr)); margin-top:12px; }
+    .seg { display:inline-flex; border:1px solid #e3d3da; border-radius:9px; overflow:hidden; flex-wrap:wrap; }
+    .seg button { padding:7px 12px; font-size:12.5px; font-weight:700; color:#6b5960; border-right:1px solid #f0e4e9; }
+    .seg button:last-child { border-right:none; }
+    .seg button[aria-pressed="true"] { background:#673147; color:#fff; }
+    .layout { display:grid; gap:14px; grid-template-columns:minmax(0,1fr) 280px; align-items:start; }
+    @media (max-width:1100px) { .layout { grid-template-columns:minmax(0,1fr); } }
+    .row { display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid #f1f2f7; align-items:flex-start; }
+    .row:last-child { border-bottom:none; }
+    .row .cmp { margin-top:4px; }
+    .row .main { flex:1; min-width:0; }
+    .row .t { font-weight:700; font-size:14.5px; color:#1e2139; text-decoration:none; }
+    .row .t:hover { text-decoration:underline; }
+    .row .m { font-size:12.5px; color:#6b6f86; margin-top:3px; }
+    .row .x { font-size:12.5px; color:#444; line-height:1.5; margin-top:6px; }
+    .row mark { background:#fff1a8; color:inherit; padding:0 1px; border-radius:2px; }
+    .row .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .pill { display:inline-block; border-radius:20px; padding:1px 8px; font-size:10.5px; font-weight:800; background:#eef0f6; color:#4a4f6a; margin-right:4px; }
+    .pill.DRAFT { background:#fff4e0; color:#8a5a00; }
+    .pill.READY { background:#e6f4ea; color:#1e6b34; }
+    .pill.PREACHED { background:#e8eefc; color:#26468f; }
+    .pill.ARCHIVED { background:#eee; color:#666; }
+    .pill.shared { background:#f6edf1; color:#673147; }
+    .chip { display:inline-block; background:#f6edf1; color:#673147; border-radius:20px; padding:1px 8px; font-size:11px; font-weight:700; margin:2px 3px 0 0; }
+    .empty { padding:24px 16px; text-align:center; color:#8a8a8a; font-size:13.5px; }
+    .more { padding:12px 16px; text-align:center; }
+    .err { background:#fdecea; color:#8a1c1c; border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:12px; }
+    .ok { background:#e6f4ea; color:#1e6b34; border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    ul.list { list-style:none; margin:0; padding:0; }
+    ul.list li { padding:8px 16px; border-bottom:1px solid #f1f2f7; font-size:13px; }
+    ul.list li:last-child { border-bottom:none; }
+    ul.list a { color:#1e2139; font-weight:700; text-decoration:none; }
+    ul.list a:hover { text-decoration:underline; }
+    .cmp-bar { position:sticky; bottom:12px; z-index:20; background:#1e2139; color:#fff; border-radius:12px; padding:10px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+    .cmp-bar .pc-btn { background:#fff; }
+    .modal-bg { position:fixed; inset:0; background:rgba(20,10,15,.45); z-index:2000; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .modal { background:#fff; border-radius:14px; width:min(1100px,100%); max-height:90vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+    .modal.narrow { width:min(560px,100%); }
+    .modal .mh { display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid #eef0f6; position:sticky; top:0; background:#fff; z-index:1; }
+    .modal .mh h3 { margin:0; font-size:15px; flex:1; }
+    .modal .mb { padding:14px 16px; font-size:13.5px; line-height:1.6; }
+    .icon-btn { width:30px; height:30px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; color:#6b5960; font-size:14px; }
+    .icon-btn:hover { background:#f6edf1; }
+    .cmp-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:760px) { .cmp-grid { grid-template-columns:1fr; } }
+    .cmp-col h4 { margin:0 0 4px; font-size:15px; color:#1e2139; }
+    .cmp-col h5 { margin:12px 0 2px; font-size:12px; color:#673147; text-transform:uppercase; letter-spacing:.3px; }
+    .cmp-col p { margin:0; white-space:pre-wrap; font-family:Georgia,serif; font-size:14px; }
+    .ser-row { display:flex; gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid #f1f2f7; }
+    .ser-row input { flex:1; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <div class="head">
+        <h1>📚 Sermon Library<small>Search, filter and reopen everything you have written. Private to your login unless you share a sermon.</small></h1>
+        <button class="pc-btn" type="button" id="seriesBtn">🗂️ Series</button>
+        <a class="pc-btn primary" href="/pastorsCorner/sermon" id="newBtn">➕ New Sermon</a>
+      </div>
+
+      <div class="err" id="err" role="alert" hidden></div>
+      <div class="ok" id="okBox" hidden><span id="okText"></span><button class="pc-btn small" type="button" id="undoBtn" hidden>Undo</button></div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="search-row">
+            <input class="in q" id="q" maxlength="200" placeholder="Search your sermons — e.g. forgiveness, prodigal son, John 3:16" aria-label="Search your sermons" />
+            <select class="in" id="mode" aria-label="Search type">
+              <option value="concept">Topic (related words and passages)</option>
+              <option value="keyword">Exact words</option>
+              <option value="reference">Bible reference</option>
+              <option value="meaning">By meaning (AI)</option>
+            </select>
+            <button class="pc-btn primary" type="button" id="goSearch">Search</button>
+            <button class="pc-btn" type="button" id="clearSearch" hidden>Clear search</button>
+            <button class="pc-btn" type="button" id="askHistory" title="Ask whether you have preached on a topic before">❓ Have I preached on this?</button>
+          </div>
+          <div class="filters" id="filters">
+            <div><label class="f">Whose</label><div class="seg" id="scopeSeg" role="group" aria-label="Whose sermons">
+              <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="mine" aria-pressed="false">Mine</button><button type="button" data-v="shared" aria-pressed="false" id="sharedOpt">Shared</button></div></div>
+            <div><label class="f" for="view">Show</label><select class="in" id="view"><option value="active">Current sermons</option><option value="archived">Archived</option><option value="all">Current and archived</option><option value="deleted">Recently deleted</option></select></div>
+            <div><label class="f" for="status">Status</label><select class="in" id="status"><option value="">Any</option><option value="DRAFT">Draft</option><option value="READY">Ready</option><option value="PREACHED">Preached</option></select></div>
+            <div><label class="f" for="seriesF">Series</label><select class="in" id="seriesF"><option value="">Any</option></select></div>
+            <div><label class="f" for="tagF">Tag</label><select class="in" id="tagF"><option value="">Any</option></select></div>
+            <div><label class="f" for="bookF">Bible book</label><select class="in" id="bookF"><option value="">Any</option></select></div>
+            <div><label class="f" for="from">Preached from</label><input class="in" type="date" id="from" /></div>
+            <div><label class="f" for="to">to</label><input class="in" type="date" id="to" /></div>
+            <div><label class="f" for="title">Title contains</label><input class="in" id="title" maxlength="200" /></div>
+            <div><label class="f" for="sort">Sort</label><select class="in" id="sort"><option value="updated">Last edited</option><option value="preach">Preaching date</option><option value="title">Title A–Z</option><option value="created">Newest first</option></select></div>
+            <div><label class="f">&nbsp;</label><label style="display:flex; gap:6px; align-items:center; font-size:13px; min-height:36px;"><input type="checkbox" id="favF" /> ⭐ Favourites only</label></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <div class="card-header"><h2 id="listTitle">Sermons</h2><span class="muted" id="count"></span></div>
+          <div id="searchInfo" class="muted" style="padding:10px 16px 0;" hidden></div>
+          <div id="list" aria-live="polite"><div class="empty">Loading…</div></div>
+          <div class="more" id="moreBox" hidden><button class="pc-btn" type="button" id="moreBtn">Load more</button></div>
+        </div>
+        <div class="card" id="recentCard">
+          <div class="card-header"><span aria-hidden="true">🕘</span><h2>Recently opened</h2></div>
+          <ul class="list" id="recent"><li class="muted">Loading…</li></ul>
+        </div>
+      </div>
+
+      <div class="cmp-bar" id="cmpBar" hidden><span id="cmpText"></span><button class="pc-btn small" type="button" id="cmpGo">Compare side by side</button><button class="pc-btn small" type="button" id="cmpClear">Clear</button></div>
+
+      <div class="modal-bg" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal" id="modalBox">
+          <div class="mh"><h3 id="modalTitle"></h3><button class="icon-btn" type="button" id="modalClose" aria-label="Close">✕</button></div>
+          <div class="mb" id="modalBody"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function msg(e, fb){ return window.CGP_errorMessage ? window.CGP_errorMessage(e, fb) : fb; }
+  function api(url, method, body) {
+    var o = { method: method || 'GET', headers: {} };
+    if (body !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+    return window.CGP_api(url, o);
+  }
+  function fmtDate(iso){
+    if (!iso) return '';
+    var p = String(iso).slice(0,10).split('-'); if (p.length !== 3) return '';
+    return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+  }
+  var STATUS = { DRAFT:'Draft', READY:'Ready', PREACHED:'Preached', ARCHIVED:'Archived' };
+  var KIND = { INTRODUCTION:'Introduction', POINT:'Main point', SUBPOINT:'Sub-point', ILLUSTRATION:'Illustration', EXPLANATION:'Explanation',
+               APPLICATION:'Application', CONCLUSION:'Conclusion', PRAYER:'Prayer', DISCUSSION:'Discussion questions', NOTES:'Private notes' };
+  var params = new URLSearchParams(location.search);
+  var L = { meta:null, scope:'all', offset:0, searching:false, terms:[], compare:[], canWrite:false, seq:0 };
+
+  function showErr(text) { $('err').textContent = text; $('err').hidden = !text; }
+  function showOk(text, undo) {
+    $('okText').textContent = text; $('okBox').hidden = false;
+    $('undoBtn').hidden = !undo; $('undoBtn').onclick = undo || null;
+    clearTimeout(L.okT); L.okT = setTimeout(function () { $('okBox').hidden = true; }, 9000);
+  }
+
+  function filters() {
+    var f = { scope: L.scope, view: $('view').value, status: $('status').value, seriesId: $('seriesF').value, tagId: $('tagF').value,
+              bookNo: $('bookF').value, from: $('from').value, to: $('to').value, q: $('title').value.trim(), sort: $('sort').value };
+    if ($('favF').checked) f.favorite = 'true';
+    return f;
+  }
+  function qs(o) { return Object.keys(o).filter(function (k) { return o[k] !== '' && o[k] != null; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+
+  function init() {
+    api('/api/pastor/meta').then(function (m) {
+      L.meta = m || {};
+      var acc = L.meta.access || {};
+      L.canWrite = L.meta.church || acc['pastor.sermons'] === true;
+      $('newBtn').hidden = !L.canWrite; $('seriesBtn').hidden = !L.canWrite;
+      if (!(L.meta.church || acc['pastor.sermons.shared'] === true)) $('sharedOpt').hidden = true;
+      if (!L.canWrite) { setScope('shared'); }
+      fillSelect('seriesF', L.meta.series, 'id', 'name');
+      fillSelect('tagF', L.meta.tags, 'id', 'name');
+      fillSelect('bookF', L.meta.books, 'no', 'name');
+      applyUrl();
+      loadRecent();
+    }, function (e) { showErr(msg(e, 'The Sermon Library could not be loaded.')); $('list').innerHTML = ''; });
+  }
+  function fillSelect(id, rows, v, t) {
+    var el = $(id); var keep = el.value; el.length = 1;
+    (rows || []).forEach(function (r) { var o = document.createElement('option'); o.value = r[v]; o.textContent = r[t]; el.appendChild(o); });
+    el.value = keep;
+  }
+  function applyUrl() {
+    if (params.get('scope')) setScope(params.get('scope'));
+    if (params.get('favorite') === '1' || params.get('favorite') === 'true') $('favF').checked = true;
+    if (params.get('view') === 'recent') { $('recentCard').scrollIntoView({ block:'start' }); }
+    else if (params.get('view')) $('view').value = params.get('view');
+    if (params.get('deleted')) {
+      var id = params.get('deleted');
+      if (/^\d+$/.test(id)) showOk('The sermon was moved to Recently deleted.', function () { undelete(+id); });
+    }
+    if (params.get('q')) { $('q').value = params.get('q'); if (params.get('mode')) $('mode').value = params.get('mode'); search(); }
+    else load(true);
+    if (params.get('series') === 'manage' && L.canWrite) openSeries();
+    var c = params.get('compare');
+    if (c && /^\d+,\d+$/.test(c)) { var p = c.split(','); openCompare(+p[0], +p[1]); }
+  }
+  function setScope(v) {
+    L.scope = ['all','mine','shared'].indexOf(v) >= 0 ? v : 'all';
+    document.querySelectorAll('#scopeSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === L.scope ? 'true' : 'false'); });
+  }
+
+  /* ── list ─────────────────────────────────────────────────────────────── */
+  function load(reset) {
+    if (reset) { L.offset = 0; L.searching = false; L.terms = []; $('clearSearch').hidden = true; $('searchInfo').hidden = true; }
+    var seq = ++L.seq;
+    showErr('');
+    if (reset) $('list').innerHTML = '<div class="empty">Loading…</div>';
+    var f = filters(); f.offset = L.offset; f.limit = 25;
+    api('/api/pastor/sermons?' + qs(f)).then(function (r) {
+      if (seq !== L.seq) return;
+      var view = $('view').value;
+      $('listTitle').textContent = view === 'deleted' ? 'Recently deleted' : view === 'archived' ? 'Archived sermons' : 'Sermons';
+      if (r.total != null) $('count').textContent = r.total + ' sermon' + (r.total === 1 ? '' : 's');
+      if (reset) $('list').innerHTML = '';
+      if (reset && !(r.rows || []).length) {
+        $('list').innerHTML = '<div class="empty">' + (view === 'deleted' ? 'Nothing in Recently deleted.' : 'No sermons match. ' + (L.canWrite ? '<a href="/pastorsCorner/sermon">Start a new sermon</a>.' : '')) + '</div>';
+      }
+      (r.rows || []).forEach(function (row) { $('list').appendChild(rowEl(row, null)); });
+      L.offset += (r.rows || []).length;
+      $('moreBox').hidden = !r.hasMore;
+    }, function (e) { if (seq === L.seq) { $('list').innerHTML = ''; showErr(msg(e, 'Sermons could not be loaded.')); } });
+  }
+
+  function highlight(text, terms) {
+    var out = esc(text);
+    (terms || []).filter(function (t) { return t && t.length >= 2; }).sort(function (a, b) { return b.length - a.length; }).forEach(function (t) {
+      var re = new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      out = out.replace(/(^|>)([^<]+)/g, function (m, p1, p2) { return p1 + p2.replace(re, '<mark>$1</mark>'); });
+    });
+    return out;
+  }
+
+  function rowEl(r, hit) {
+    var div = document.createElement('div'); div.className = 'row';
+    var deleted = !!r.deletedAt;
+    var meta = [];
+    if (r.preachDate) meta.push('Preaching ' + fmtDate(r.preachDate));
+    if (r.mainRef) meta.push(r.mainRef);
+    if (r.seriesName) meta.push('Series: ' + r.seriesName);
+    if (hit) { if ((hit.refs || []).length) meta.push(hit.refs.slice(0, 3).join(', ')); meta.push('match ' + hit.score + '%'); }
+    if (!r.mine) meta.push('Shared by ' + (r.ownerName || 'another pastor'));
+    div.innerHTML = '<input type="checkbox" class="cmp" aria-label="Choose for compare" />' +
+      '<div class="main"><a class="t" href="/pastorsCorner/sermon?id=' + encodeURIComponent(r.id) + '">' + esc(r.title || 'Untitled sermon') + '</a> ' +
+      (r.favorite ? '<span title="Favourite">⭐</span> ' : '') +
+      '<div class="m"><span class="pill ' + esc(r.status) + '">' + esc(STATUS[r.status] || r.status) + '</span>' +
+      (r.visibility === 'STAFF' || !r.mine ? '<span class="pill shared">Shared</span>' : '') + esc(meta.join(' · ')) + '</div>' +
+      (r.tags && r.tags.length ? '<div>' + r.tags.map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+      (hit && hit.excerpt ? '<div class="x">' + (hit.excerptSection ? '<b>' + esc(hit.excerptSection) + ':</b> ' : '') + highlight(hit.excerpt, L.terms) + '</div>' : '') +
+      (hit && hit.matchedRefs && hit.matchedRefs.length ? '<div class="m">Preached from ' + esc(hit.matchedRefs.join(', ')) + '</div>' : '') +
+      '<div class="acts"></div></div>';
+    var acts = div.querySelector('.acts');
+    function b(label, fn, cls) { var e = document.createElement('button'); e.type = 'button'; e.className = 'pc-btn small' + (cls ? ' ' + cls : ''); e.textContent = label; e.addEventListener('click', function () { fn(e); }); acts.appendChild(e); return e; }
+    var cmp = div.querySelector('.cmp');
+    cmp.checked = L.compare.indexOf(r.id) >= 0;
+    cmp.hidden = deleted;
+    cmp.addEventListener('change', function () { toggleCompare(r.id, cmp.checked, cmp); });
+    if (deleted) {
+      b('Undo delete', function () { undelete(r.id); });
+      return div;
+    }
+    b('Open', function () { location.href = '/pastorsCorner/sermon?id=' + r.id; });
+    if (r.mine) {
+      b(r.favorite ? '★ Unfavourite' : '☆ Favourite', function (btn) {
+        api('/api/pastor/sermons/' + r.id + '/favorite', 'POST', { favorite: !r.favorite }).then(function (x) {
+          r.favorite = x.favorite; btn.textContent = r.favorite ? '★ Unfavourite' : '☆ Favourite';
+          if ($('favF').checked && !r.favorite) div.remove();
+        }, function (e) { showErr(msg(e, 'That did not work.')); });
+      });
+    }
+    if (L.canWrite) b('⎘ Duplicate', function () {
+      api('/api/pastor/sermons/' + r.id + '/duplicate', 'POST').then(function (x) { location.href = '/pastorsCorner/sermon?id=' + x.id; },
+        function (e) { showErr(msg(e, 'The sermon could not be copied.')); });
+    });
+    if (r.mine) {
+      if (r.status === 'ARCHIVED') b('Restore', function () { act(r.id, 'unarchive', 'Restored.'); });
+      else b('🗄 Archive', function () { act(r.id, 'archive', 'Archived. Find it under Show → Archived.'); });
+      b('🗑 Delete', function (btn) {
+        if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Delete — sure?'; setTimeout(function () { delete btn.dataset.armed; btn.textContent = '🗑 Delete'; }, 4000); return; }
+        api('/api/pastor/sermons/' + r.id, 'DELETE').then(function () {
+          div.remove(); showOk('“' + (r.title || 'Sermon') + '” was moved to Recently deleted.', function () { undelete(r.id); });
+        }, function (e) { showErr(msg(e, 'The sermon could not be deleted.')); });
+      }, 'danger');
+    }
+    return div;
+  }
+  function act(id, what, ok) {
+    api('/api/pastor/sermons/' + id + '/' + what, 'POST').then(function () { showOk(ok); refresh(); }, function (e) { showErr(msg(e, 'That did not work.')); });
+  }
+  function undelete(id) {
+    api('/api/pastor/sermons/' + id + '/undelete', 'POST').then(function () { showOk('The sermon is back.'); refresh(); },
+      function (e) { showErr(msg(e, 'The sermon could not be restored.')); });
+  }
+  function refresh() { if (L.searching) search(); else load(true); loadRecent(); }
+
+  /* ── search ───────────────────────────────────────────────────────────── */
+  function search() {
+    var q = $('q').value.trim();
+    if (!q) { load(true); return; }
+    var seq = ++L.seq;
+    L.searching = true; showErr(''); $('moreBox').hidden = true; $('clearSearch').hidden = false;
+    $('list').innerHTML = '<div class="empty">Searching…</div>';
+    var meaning = $('mode').value === 'meaning';
+    var req = meaning ? api('/api/pastor/ai/meaning-search', 'POST', { q: q, scope: L.scope })
+                      : api('/api/pastor/search?' + qs({ q: q, mode: $('mode').value, scope: L.scope }));
+    req.then(function (r) {
+      if (seq !== L.seq) return;
+      L.terms = r.terms || [];
+      $('listTitle').textContent = 'Search results';
+      var info = [];
+      if (r.themes && r.themes.length) info.push('Topics: ' + r.themes.join(', ') + '.');
+      if (r.passages && r.passages.length) info.push('Passages: ' + r.passages.slice(0, 8).join(', ') + (r.passages.length > 8 ? '…' : '') + '.');
+      if (r.mode === 'meaning') info.push('Ranked by meaning — sermons about the same idea even when the words differ.');
+      if (r.answer) info.push(r.answer);
+      if (r.note) info.push(r.note);
+      $('searchInfo').textContent = info.join(' '); $('searchInfo').hidden = !info.length;
+      var rows = r.results || [];
+      $('count').textContent = rows.length + ' found';
+      $('list').innerHTML = rows.length ? '' : '<div class="empty">Nothing found. Try “Topic” to include related words and passages.</div>';
+      rows.forEach(function (x) {
+        $('list').appendChild(rowEl({ id:x.id, title:x.title, mainRef:x.mainRef, status:x.status, preachDate:x.preachDate, mine:x.mine, ownerName:x.ownerName, visibility: x.mine ? null : 'STAFF' }, x));
+      });
+    }, function (e) { if (seq === L.seq) { $('list').innerHTML = ''; showErr(msg(e, 'The search did not work.')); } });
+  }
+
+  /* ── compare ──────────────────────────────────────────────────────────── */
+  function toggleCompare(id, on, box) {
+    var i = L.compare.indexOf(id);
+    if (on && i < 0) { if (L.compare.length >= 2) { box.checked = false; showErr('Choose two sermons at most. Clear one first.'); return; } L.compare.push(id); }
+    if (!on && i >= 0) L.compare.splice(i, 1);
+    $('cmpBar').hidden = !L.compare.length;
+    $('cmpText').textContent = L.compare.length === 1 ? 'Choose one more sermon to compare.' : 'Two sermons chosen.';
+    $('cmpGo').disabled = L.compare.length !== 2;
+  }
+  $('cmpGo').addEventListener('click', function () { if (L.compare.length === 2) openCompare(L.compare[0], L.compare[1]); });
+  $('cmpClear').addEventListener('click', function () { L.compare = []; document.querySelectorAll('.row .cmp').forEach(function (c) { c.checked = false; }); $('cmpBar').hidden = true; });
+  function side(s) {
+    var h = '<div class="cmp-col"><h4>' + esc(s.title) + '</h4><div class="muted">' + esc([s.preachDate ? fmtDate(s.preachDate) : '', s.mainRef || '', (s.refs || []).join(', '), s.mine ? '' : 'Shared by ' + (s.ownerName || 'another pastor')].filter(Boolean).join(' · ')) + '</div>';
+    (s.sections || []).forEach(function (x) { h += '<h5>' + esc(x.title || KIND[x.kind] || x.kind) + '</h5><p>' + esc(x.text || '') + '</p>'; });
+    return h + '</div>';
+  }
+  function openCompare(a, b) {
+    openModal('Compare sermons', '<p class="muted">Loading…</p>', false);
+    api('/api/pastor/sermons/compare?a=' + a + '&b=' + b).then(function (r) {
+      $('modalBody').innerHTML = '<div class="cmp-grid">' + side(r.a) + side(r.b) + '</div>';
+    }, function (e) { $('modalBody').textContent = msg(e, 'These sermons could not be compared.'); });
+  }
+
+  /* ── recent ───────────────────────────────────────────────────────────── */
+  function loadRecent() {
+    api('/api/pastor/recent').then(function (r) {
+      var rows = r.recent || [];
+      $('recent').innerHTML = rows.length ? '' : '<li class="muted">Sermons you open appear here.</li>';
+      rows.forEach(function (x) {
+        var li = document.createElement('li');
+        li.innerHTML = '<a href="/pastorsCorner/sermon?id=' + encodeURIComponent(x.id) + '">' + esc(x.title || 'Untitled sermon') + '</a>' +
+          '<div class="muted">' + esc([x.mainRef || '', x.mine ? '' : 'Shared by ' + (x.ownerName || 'another pastor')].filter(Boolean).join(' · ')) + '</div>';
+        $('recent').appendChild(li);
+      });
+    }, function () { $('recent').innerHTML = '<li class="muted">Could not load.</li>'; });
+  }
+
+  /* ── series ───────────────────────────────────────────────────────────── */
+  function openSeries() {
+    openModal('Sermon series', '', true);
+    renderSeries();
+  }
+  function renderSeries() {
+    var list = L.meta.series || [];
+    var h = '<p class="muted" style="margin-top:0;">Group sermons into a series. Removing a series keeps its sermons.</p><div id="serList">';
+    list.forEach(function (s) {
+      h += '<div class="ser-row" data-id="' + esc(s.id) + '"><input class="in" maxlength="200" value="' + esc(s.name) + '" aria-label="Series name" />' +
+           '<button class="pc-btn small" type="button" data-a="save">Save</button><button class="pc-btn small danger" type="button" data-a="del">Remove</button></div>';
+    });
+    if (!list.length) h += '<p class="muted">No series yet.</p>';
+    h += '</div><div class="ser-row"><input class="in" id="serNew" maxlength="200" placeholder="New series name, e.g. Romans: Life in the Spirit" aria-label="New series name" />' +
+         '<button class="pc-btn small primary" type="button" id="serAdd">Add</button></div><div id="serMsg" class="muted"></div>';
+    $('modalBody').innerHTML = h;
+    $('serAdd').addEventListener('click', function () {
+      var name = $('serNew').value.trim(); if (!name) return;
+      api('/api/pastor/series', 'POST', { name: name }).then(reloadSeries, function (e) { $('serMsg').textContent = msg(e, 'The series could not be added.'); });
+    });
+    document.querySelectorAll('#serList .ser-row').forEach(function (row) {
+      var id = row.dataset.id;
+      row.querySelector('[data-a="save"]').addEventListener('click', function () {
+        api('/api/pastor/series/' + id, 'PUT', { name: row.querySelector('input').value }).then(reloadSeries, function (e) { $('serMsg').textContent = msg(e, 'The series could not be saved.'); });
+      });
+      row.querySelector('[data-a="del"]').addEventListener('click', function () {
+        var btn = this;
+        if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Remove — sure?'; return; }
+        api('/api/pastor/series/' + id, 'DELETE').then(reloadSeries, function (e) { $('serMsg').textContent = msg(e, 'The series could not be removed.'); });
+      });
+    });
+  }
+  function reloadSeries() {
+    api('/api/pastor/series').then(function (r) { L.meta.series = r.series || []; fillSelect('seriesF', L.meta.series, 'id', 'name'); renderSeries(); refresh(); });
+  }
+  $('seriesBtn').addEventListener('click', openSeries);
+
+  /* ── modal ────────────────────────────────────────────────────────────── */
+  var lastFocus = null;
+  function openModal(title, html, narrow) { lastFocus = document.activeElement; $('modalBox').className = 'modal' + (narrow ? ' narrow' : ''); $('modalTitle').textContent = title; $('modalBody').innerHTML = html; $('modal').hidden = false; $('modalClose').focus(); }
+  function closeModal() { $('modal').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  $('modalClose').addEventListener('click', closeModal);
+  $('modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+
+  /* ── wiring ───────────────────────────────────────────────────────────── */
+  document.querySelectorAll('#scopeSeg button').forEach(function (b) { b.addEventListener('click', function () { setScope(b.dataset.v); refresh(); }); });
+  ['view','status','seriesF','tagF','bookF','from','to','sort'].forEach(function (id) { $(id).addEventListener('change', function () { load(true); }); });
+  $('favF').addEventListener('change', function () { load(true); });
+  var tT; $('title').addEventListener('input', function () { clearTimeout(tT); tT = setTimeout(function () { load(true); }, 350); });
+  $('goSearch').addEventListener('click', search);
+  $('askHistory').addEventListener('click', function () {
+    var q = $('q').value.trim();
+    if (!q) { showErr('Type a topic or passage first, then ask.'); $('q').focus(); return; }
+    var seq = ++L.seq;
+    L.searching = true; showErr(''); $('moreBox').hidden = true; $('clearSearch').hidden = false;
+    $('list').innerHTML = '<div class="empty">Looking through your sermons…</div>';
+    api('/api/pastor/ai/ask-history', 'POST', { question: q }).then(function (r) {
+      if (seq !== L.seq) return;
+      L.terms = r.terms || [];
+      $('listTitle').textContent = 'Have I preached on “' + q + '”?';
+      $('searchInfo').textContent = [r.answer, r.note].filter(Boolean).join(' '); $('searchInfo').hidden = false;
+      var rows = r.results || [];
+      $('count').textContent = rows.length + ' found';
+      $('list').innerHTML = rows.length ? '' : '<div class="empty">No matching sermons of yours.</div>';
+      rows.forEach(function (x) {
+        $('list').appendChild(rowEl({ id:x.id, title:x.title, mainRef:x.mainRef, status:x.status, preachDate:x.preachDate, mine:x.mine, ownerName:x.ownerName, visibility: x.mine ? null : 'STAFF' }, x));
+      });
+    }, function (e) { if (seq === L.seq) { $('list').innerHTML = ''; showErr(msg(e, 'That did not work.')); } });
+  });
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') search(); });
+  $('clearSearch').addEventListener('click', function () { $('q').value = ''; load(true); });
+  $('moreBtn').addEventListener('click', function () { load(false); });
+
+  window.CGP_pastorLibrary = { state: L, load: load, search: search };   // for tests
+  init();
+})();
+</script>
+
+<script>
+window.CGP_PAGE = { activePage: 'pastor/library', pageTitle: 'Sermon Library', openSection: 'pastor' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

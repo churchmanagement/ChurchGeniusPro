@@ -204,6 +204,19 @@ window.CGP_memberNameHtml = function (first, last, nick) {
         { id: 'more/workflows',      label: 'Automations',    icon: '&#x2699;',  href: '/workflows'     },
         { id: 'more/songbook-access',label: 'Song Book Access',icon: '&#x1F3B5;', href: '/admin/songbook-access' }
     ]},
+    // PASTOR'S CORNER (2026-12-02): its own main section. Shown only to logins the server allows
+    // (opt-in permission 'pastor' + plan feature 'pastorsCorner') — session.js applyPastorNav and
+    // the server's navAccess hide it otherwise. Never for Member / Kids Portal logins.
+    { id: 'pastor', label: 'Pastor\u2019s Corner', icon: '&#x271D;', children: [
+        { id: 'pastor/dashboard', label: 'Dashboard', icon: '&#x1F4D6;', href: '/pastorsCorner' },
+        { id: 'pastor/new',       label: 'New Sermon', icon: '&#x2795;', href: '/pastorsCorner/sermon' },
+        { id: 'pastor/library',   label: 'Sermon Library', icon: '&#x1F4DA;', href: '/pastorsCorner/library' },
+        { id: 'pastor/bible',     label: 'Bible Research', icon: '&#x1F4D6;', href: '/pastorsCorner/bible' },
+        { id: 'pastor/calendar',  label: 'Preaching Calendar', icon: '&#x1F4C5;', href: '/pastorsCorner/calendar' },
+        { id: 'pastor/books',     label: 'Book Library', icon: '&#x1F4D7;', href: '/pastorsCorner/books' },
+        { id: 'pastor/insights',  label: 'Preaching Insights', icon: '&#x1F4CA;', href: '/pastorsCorner/insights' },
+        { id: 'pastor/documents', label: 'My Documents', icon: '&#x1F4C4;', href: '/pastorsCorner/documents' }
+    ]},
     // REMINDERS section kept for backward-compat active-page detection only.
     // Its items now live under GENERAL → Reminders hub page (/reminders).
     { id: 'reminders', label: 'Reminders', icon: '&#x1F514;', hidden: true, children: [
@@ -222,11 +235,11 @@ window.CGP_memberNameHtml = function (first, last, nick) {
   // 'reminders' is no longer a top-level rendered section (it's now under GENERAL)
   // but is kept in the allowed list for session.js compatibility.
   var ROLE_SECTIONS = {
-    'SuperAdmin': ['admin','accounting','general','more','members','activity'],
-    'Church':     ['admin'],
-    'Admin':      ['admin','accounting','general','more','members','activity'],
-    'Accountant': ['accounting','general','more','admin','members','activity'],
-    'User':       ['general','more','members','activity'],
+    'SuperAdmin': ['admin','accounting','general','more','members','activity','pastor'],
+    'Church':     ['admin','pastor'],
+    'Admin':      ['admin','accounting','general','more','members','activity','pastor'],
+    'Accountant': ['accounting','general','more','admin','members','activity','pastor'],
+    'User':       ['general','more','members','activity','pastor'],
     'Member':     ['general','members','activity','more']
   };
 
@@ -355,14 +368,14 @@ window.CGP_memberNameHtml = function (first, last, nick) {
     // Reads localStorage.role so Member users never see sections they lack access to,
     // even during the brief window before session.js's applyRoleNavFilter() runs.
     var ROLE_ALLOWED = {
-      'SuperAdmin': ['admin', 'accounting', 'general', 'more', 'members', 'activity'],
+      'SuperAdmin': ['admin', 'accounting', 'general', 'more', 'members', 'activity', 'pastor'],
       // Admin: Accounting only when the permission map grants it (session.js shows it then).
-      'Admin':      ['admin', 'general', 'more', 'members', 'activity'],
-      'Accountant': ['accounting', 'general', 'more', 'admin', 'members', 'activity'],
-      'User':       ['general', 'more', 'members', 'activity'],
+      'Admin':      ['admin', 'general', 'more', 'members', 'activity', 'pastor'],
+      'Accountant': ['accounting', 'general', 'more', 'admin', 'members', 'activity', 'pastor'],
+      'User':       ['general', 'more', 'members', 'activity', 'pastor'],
       'Member':     ['general', 'more', 'members', 'activity'],
-      'Limited':    ['general'],
-      'Church':     ['admin']
+      'Limited':    ['general', 'pastor'],
+      'Church':     ['admin', 'pastor']
     };
     var localRole   = (localStorage.getItem('role') || '').trim();
     var isChurchRole = (localStorage.getItem('church') === 'true');

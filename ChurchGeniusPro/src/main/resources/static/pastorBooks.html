@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <link rel="stylesheet" href="/pastor.css" />
+  <title>Book Library — Pastor's Corner — Church Genius Pro</title>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <div class="head"><h1>📗 Book Library<small>Your commentaries and books, with notes and the sermons you used them in. Private to your login.</small></h1>
+        <button class="pc-btn primary" type="button" id="addBtn">➕ Add a book</button></div>
+      <div class="err" id="err" role="alert" hidden></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><h2>Books</h2><input class="in" id="q" maxlength="100" placeholder="Search title, author or category" style="max-width:240px;" aria-label="Search books" /></div>
+          <div id="list"><p class="muted" style="padding:12px 16px;">Loading…</p></div>
+        </div>
+        <div>
+          <div class="card" id="formCard" hidden>
+            <div class="card-header"><h2 id="formTitle">Add a book</h2></div>
+            <div class="card-body">
+              <div class="row" style="margin-bottom:8px;"><div><label class="f" for="bTitle">Title *</label><input class="in" id="bTitle" maxlength="300" /></div></div>
+              <div class="row" style="margin-bottom:8px;"><div><label class="f" for="bAuthor">Author</label><input class="in" id="bAuthor" maxlength="200" /></div><div><label class="f" for="bPub">Publisher</label><input class="in" id="bPub" maxlength="200" /></div></div>
+              <div class="row" style="margin-bottom:8px;"><div><label class="f" for="bIsbn">ISBN</label><input class="in" id="bIsbn" maxlength="20" /></div><div><label class="f" for="bCat">Category</label><input class="in" id="bCat" maxlength="100" placeholder="e.g. Commentary — Luke" /></div></div>
+              <div style="margin-bottom:8px;"><label class="f" for="bLink">Link (optional)</label><input class="in" id="bLink" maxlength="500" placeholder="https://" /></div>
+              <div style="margin-bottom:8px;"><label class="f" for="bNotes">Notes</label><textarea class="in" id="bNotes" rows="3" maxlength="20000"></textarea></div>
+              <button class="pc-btn primary" type="button" id="save">Save</button> <button class="pc-btn" type="button" id="cancel">Cancel</button>
+            </div>
+          </div>
+          <div class="card" id="detailCard" hidden>
+            <div class="card-header"><h2 id="dTitle"></h2><button class="pc-btn small" type="button" id="edit">Edit</button><button class="pc-btn small danger" type="button" id="del">Delete</button></div>
+            <div class="card-body">
+              <div class="muted" id="dMeta"></div>
+              <h3 style="font-size:13px; margin:12px 0 4px;">Notes and quotations</h3>
+              <div class="row" style="margin-bottom:6px;"><div style="flex:0 0 90px; min-width:90px;"><input class="in" id="nPage" maxlength="40" placeholder="Page" aria-label="Page" /></div><div style="flex:4;"><input class="in" id="nText" maxlength="20000" placeholder="A note or quotation from this book" aria-label="Note" /></div><button class="pc-btn small" type="button" id="nAdd">Add</button></div>
+              <div id="notes"></div>
+              <h3 style="font-size:13px; margin:12px 0 4px;">Used in sermons</h3>
+              <div id="sermons"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function msg(e, fb){ return window.CGP_errorMessage ? window.CGP_errorMessage(e, fb) : fb; }
+  function api(url, method, body) { var o = { method: method || "GET", headers: {} }; if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); } return window.CGP_api(url, o); }
+  function showErr(t) { $("err").textContent = t || ""; $("err").hidden = !t; }
+  function fmtDate(iso){ if (!iso) return ""; var p = String(iso).slice(0,10).split("-"); if (p.length !== 3) return ""; return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }); }
+  var B = { editing: null, open: null, t: null };
+  function load() {
+    api('/api/pastor/books?q=' + encodeURIComponent($('q').value.trim())).then(function (r) {
+      var bs = r.books || [];
+      $('list').innerHTML = bs.length ? '' : '<p class="muted" style="padding:12px 16px;">No books yet. Add the books you use for sermon preparation.</p>';
+      bs.forEach(function (b) {
+        var d = document.createElement('div'); d.className = 'item';
+        d.innerHTML = '<a href="#" class="t">' + esc(b.title) + '</a>' + (b.author ? ' <span class="muted">— ' + esc(b.author) + '</span>' : '') +
+          '<div class="muted">' + esc([b.category, b.noteCount ? b.noteCount + ' note(s)' : '', b.sermonCount ? 'used in ' + b.sermonCount + ' sermon(s)' : ''].filter(Boolean).join(' · ')) + '</div>';
+        d.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); openBook(b.id); });
+        $('list').appendChild(d);
+      });
+    }, function (e) { showErr(msg(e, 'Your books could not be loaded.')); });
+  }
+  function openBook(id) {
+    showErr(''); $('formCard').hidden = true;
+    api('/api/pastor/books/' + id).then(function (r) {
+      var b = r.book || {}; B.open = b;
+      $('detailCard').hidden = false; $('dTitle').textContent = b.title || '';
+      var meta = [b.author, b.publisher, b.isbn ? 'ISBN ' + b.isbn : '', b.category].filter(Boolean).map(esc).join(' · ');
+      if (b.link && /^https?:\/\//i.test(b.link)) meta += ' · <a href="' + esc(b.link) + '" target="_blank" rel="noopener noreferrer">Link</a>';
+      if (b.notes) meta += '<div style="margin-top:6px; color:#444; white-space:pre-wrap;">' + esc(b.notes) + '</div>';
+      $('dMeta').innerHTML = meta;
+      $('notes').innerHTML = (r.notes || []).length ? '' : '<p class="muted">No notes yet.</p>';
+      (r.notes || []).forEach(function (n) {
+        var d = document.createElement('div'); d.className = 'item'; d.style.padding = '6px 0';
+        d.innerHTML = (n.page ? '<b>p. ' + esc(n.page) + '</b> ' : '') + '<span style="white-space:pre-wrap;">' + esc(n.note) + '</span> <button class="pc-btn small" type="button">Delete</button>';
+        d.querySelector('button').addEventListener('click', function () { api('/api/pastor/books/' + id + '/notes/' + n.id, 'DELETE').then(function () { openBook(id); load(); }, function (e) { showErr(msg(e, 'Not deleted.')); }); });
+        $('notes').appendChild(d);
+      });
+      $('sermons').innerHTML = (r.sermons || []).length ? (r.sermons || []).map(function (s) { return '<div><a class="t" href="/pastorsCorner/sermon?id=' + s.id + '">' + esc(s.title) + '</a> <span class="muted">' + esc([fmtDate(s.preachDate), s.pages ? 'p. ' + s.pages : ''].filter(Boolean).join(' · ')) + '</span></div>'; }).join('')
+        : '<p class="muted">Not linked to a sermon yet. Link books from a sermon’s 📅 Plan tab.</p>';
+    }, function (e) { showErr(msg(e, 'That book could not be opened.')); });
+  }
+  function form(b) {
+    B.editing = b ? b.id : null; $('detailCard').hidden = true; $('formCard').hidden = false;
+    $('formTitle').textContent = b ? 'Edit book' : 'Add a book';
+    $('bTitle').value = b ? b.title || '' : ''; $('bAuthor').value = b ? b.author || '' : ''; $('bPub').value = b ? b.publisher || '' : '';
+    $('bIsbn').value = b ? b.isbn || '' : ''; $('bCat').value = b ? b.category || '' : ''; $('bLink').value = b ? b.link || '' : ''; $('bNotes').value = b ? b.notes || '' : '';
+    $('bTitle').focus();
+  }
+  $('addBtn').addEventListener('click', function () { form(null); });
+  $('cancel').addEventListener('click', function () { $('formCard').hidden = true; });
+  $('edit').addEventListener('click', function () { form(B.open); });
+  $('save').addEventListener('click', function () {
+    var body = { title: $('bTitle').value, author: $('bAuthor').value, publisher: $('bPub').value, isbn: $('bIsbn').value, category: $('bCat').value, link: $('bLink').value, notes: $('bNotes').value };
+    var btn = this; btn.disabled = true; showErr('');
+    api(B.editing ? '/api/pastor/books/' + B.editing : '/api/pastor/books', B.editing ? 'PUT' : 'POST', body).then(function () {
+      btn.disabled = false; $('formCard').hidden = true; load(); if (B.editing) openBook(B.editing);
+    }, function (e) { btn.disabled = false; showErr(msg(e, 'The book could not be saved.')); });
+  });
+  $('del').addEventListener('click', function () {
+    var btn = this;
+    if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Delete — sure?'; setTimeout(function () { delete btn.dataset.armed; btn.textContent = 'Delete'; }, 4000); return; }
+    api('/api/pastor/books/' + B.open.id, 'DELETE').then(function () { $('detailCard').hidden = true; load(); }, function (e) { showErr(msg(e, 'Not deleted.')); });
+  });
+  $('nAdd').addEventListener('click', function () {
+    if (!B.open) return;
+    api('/api/pastor/books/' + B.open.id + '/notes', 'POST', { page: $('nPage').value, note: $('nText').value }).then(function () {
+      $('nPage').value = ''; $('nText').value = ''; openBook(B.open.id); load();
+    }, function (e) { showErr(msg(e, 'The note could not be saved.')); });
+  });
+  $('q').addEventListener('input', function () { clearTimeout(B.t); B.t = setTimeout(load, 300); });
+  load();
+})();
+</script>
+    </main>
+  </div>
+</div>
+<script>
+window.CGP_PAGE = { activePage: 'pastor/books', pageTitle: "Book Library", openSection: 'pastor' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

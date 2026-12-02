@@ -90,6 +90,17 @@ public final class PermissionCatalog {
         k("more.ministryreport", "Ministry Report", "more"),
         k("more.workflows", "Automations", "more"),
 
+        // Pastor's Corner (2026-12-02): its own main section, OFF by default for every role
+        // (RolePermissionDefaults.OPT_IN_SECTIONS) — a church administrator ticks it per login.
+        k("pastor", "Pastor's Corner", "pastor"),
+        k("pastor.sermons", "My Sermons", "pastor"),
+        k("pastor.sermons.shared", "View Shared Sermons", "pastor"),
+        k("pastor.ai", "AI Sermon Assistant", "pastor"),
+        k("pastor.bible", "Bible Research", "pastor"),
+        k("pastor.books", "Book & Reference Library", "pastor"),
+        k("pastor.calendar", "Preaching Calendar", "pastor"),
+        k("pastor.insights", "Ministry Insights", "pastor"),
+
         k("member", "Member Portal", "member"),
         k("member.family", "My Family", "member"),
         k("member.contributions", "My Contributions", "member"),

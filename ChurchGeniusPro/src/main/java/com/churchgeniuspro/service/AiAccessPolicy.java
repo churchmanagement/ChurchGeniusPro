@@ -179,7 +179,10 @@ public class AiAccessPolicy {
         for (AiNavigationCatalog.Page p : AiNavigationCatalog.PAGES) {
             AiNavigationCatalog.Rule r = p.rule();
             boolean ok;
-            if (r.optInKey() != null) {
+            if (r.optInKey() != null && (r.optInKey().equals("pastor") || r.optInKey().startsWith("pastor."))) {
+                // Pastor's Corner: its own opt-in rule (explicit true for staff; never members). 2026-12-02
+                ok = com.churchgeniuspro.pastor.PastorAccess.allowed(req, r.optInKey().equals("pastor") ? null : r.optInKey());
+            } else if (r.optInKey() != null) {
                 ok = RoleGuard.featureAllowed(req, r.optInKey());
             } else if (member) {
                 ok = r.memberKey() != null && memberKeyTrue(s, r.memberKey());

@@ -1812,6 +1812,22 @@
         { key: 'more.workflows',     label: 'Automations',    standalone: true },
       ]
     },
+    // ── 11. Pastor's Corner (2026-12-02) ─────────────────────────────────────
+    // Its own main section. OPT-IN: off for every role, SuperAdmin included, until a church
+    // administrator ticks it for a login (OPT_IN_SECTIONS below; the server requires an explicit
+    // true — pastor/PastorAccess). Never offered for Member Portal / Kids Portal logins.
+    {
+      key: 'pastor', label: "Pastor's Corner", optIn: true, staffOnly: true,
+      children: [
+        { key: 'pastor.sermons',        label: 'My Sermons',               standalone: true },
+        { key: 'pastor.sermons.shared', label: 'View Shared Sermons',      standalone: true },
+        { key: 'pastor.ai',             label: 'AI Sermon Assistant',      standalone: true },
+        { key: 'pastor.bible',          label: 'Bible Research',           standalone: true },
+        { key: 'pastor.books',          label: 'Book & Reference Library', standalone: true },
+        { key: 'pastor.calendar',       label: 'Preaching Calendar',       standalone: true },
+        { key: 'pastor.insights',       label: 'Ministry Insights',        standalone: true },
+      ]
+    },
     // (Help removed from permissions — Help Center already lives under the More section.)
     // ── 12. MY PROFILE ───────────────────────────────────────────────────────
     {
@@ -1863,13 +1879,32 @@
     return keys;
   }
 
+  /* ── Opt-in sections (2026-12-02): never on by default, not even for SuperAdmin ('*').
+       Mirrored server-side by RolePermissionDefaults.OPT_IN_SECTIONS. ── */
+  const OPT_IN_SECTIONS = ['pastor'];
+  function isOptInKey(key) {
+    return OPT_IN_SECTIONS.some(sec => key === sec || key.startsWith(sec + '.'));
+  }
+  /** Every opt-in key not saved as a boolean is written as false, so "missing" never reads as "allowed". */
+  function fillOptInKeys(map) {
+    PERM_TREE.forEach(sec => {
+      if (!sec.optIn) return;
+      if (typeof map[sec.key] !== 'boolean') map[sec.key] = false;
+      getLeafKeys(sec).forEach(k => { if (typeof map[k] !== 'boolean') map[k] = false; });
+    });
+    return map;
+  }
+  window.CGP_fillOptInKeys = fillOptInKeys;   // for tests
+
   /* ── Build default permission map for a role ── */
   function getDefaultPermissions(role) {
     const prefixes = ROLE_DEFAULTS[role] || [];
     const all      = getAllLeafKeys();
     const result   = {};
     all.forEach(key => {
-      if (prefixes.includes('*')) {
+      if (isOptInKey(key)) {
+        result[key] = false;
+      } else if (prefixes.includes('*')) {
         result[key] = true;
       } else {
         result[key] = prefixes.some(p => key === p || key.startsWith(p + '.'));
@@ -1963,6 +1998,7 @@
     } catch { /* ignore, use defaults */ }
 
     _permMap = saved || getDefaultPermissions(role || 'MemberPortal');
+    fillOptInKeys(_permMap);
 
     // Hide noAutoLogout row for member portal users (session control doesn't apply)
     const noAutoLogoutRow = document.querySelector('#permModal [style*="padding:10px 18px"]') ||
@@ -2036,6 +2072,7 @@
     'more.certificates':      'certificates',
     'more.publicscreens':     'publicScreens',
     'more.followups':         'followUps',
+    'pastor':                 'pastorsCorner',
     'member.groups':          'groups',
     'member.volunteer':       'volunteers',
     'member.contributions':   'accounting'
@@ -2057,6 +2094,7 @@
   function visiblePermTree() {
     const out = [];
     PERM_TREE.forEach(sec => {
+      if (sec.staffOnly && _permIsMember) return;   // Pastor's Corner: staff logins only
       if (sec.standalone) {
         if (featureAllowsPerm(sec.key)) out.push(sec);
         return;
@@ -2287,7 +2325,9 @@
       sec.children.forEach(sub => {
         if (sub.actions) map[sub.key] = sub.actions.some(a => map[a.key] !== false);
       });
-      map[sec.key] = getLeafKeys(sec).some(k => map[k] !== false);
+      // Opt-in sections are on only when a sub-permission is explicitly ticked.
+      map[sec.key] = sec.optIn ? getLeafKeys(sec).some(k => map[k] === true)
+                               : getLeafKeys(sec).some(k => map[k] !== false);
     });
     return map;
   }

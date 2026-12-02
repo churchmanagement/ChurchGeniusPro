@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <link rel="stylesheet" href="/pastor.css" />
+  <title>Preaching Calendar — Pastor's Corner — Church Genius Pro</title>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <div class="head"><h1>📅 Preaching Calendar<small>Your sermons by preaching date and preparation deadline, with the church's events and meetings you can see.</small></h1>
+        <button class="pc-btn" type="button" id="prevM">‹</button><strong id="month" style="min-width:150px; text-align:center;"></strong><button class="pc-btn" type="button" id="nextM">›</button>
+        <button class="pc-btn" type="button" id="todayB">Today</button>
+        <a class="pc-btn primary" href="/pastorsCorner/sermon">➕ New Sermon</a></div>
+      <div class="err" id="err" role="alert" hidden></div>
+      <div class="muted" style="margin-bottom:8px;"><span class="pill" style="background:#673147;color:#fff;">Sermon</span><span class="pill" style="background:#fff4e0;color:#7a5200;">Prepare by</span><span class="pill EVENT">Event</span><span class="pill MEETING">Meeting</span> <span id="note"></span></div>
+      <div class="card"><div class="cal" id="cal" aria-live="polite"></div></div>
+      <div class="card"><div class="card-header"><h2>This month</h2></div><div id="list"><p class="muted" style="padding:12px 16px;">Loading…</p></div></div>
+      <p class="muted">To link a sermon to an event or meeting, open the sermon and use the 📅 Plan tab.</p>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function msg(e, fb){ return window.CGP_errorMessage ? window.CGP_errorMessage(e, fb) : fb; }
+  function api(url, method, body) { var o = { method: method || "GET", headers: {} }; if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); } return window.CGP_api(url, o); }
+  function showErr(t) { $("err").textContent = t || ""; $("err").hidden = !t; }
+  function fmtDate(iso){ if (!iso) return ""; var p = String(iso).slice(0,10).split("-"); if (p.length !== 3) return ""; return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }); }
+  var base = new Date(); base.setDate(1);
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function load() {
+    var first = new Date(base.getFullYear(), base.getMonth(), 1), last = new Date(base.getFullYear(), base.getMonth() + 1, 0);
+    $('month').textContent = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    showErr('');
+    api('/api/pastor/calendar?from=' + iso(first) + '&to=' + iso(last)).then(function (r) { render(r, first, last); },
+      function (e) { showErr(msg(e, 'The calendar could not be loaded.')); });
+  }
+  function render(r, first, last) {
+    var byDay = {};
+    function put(day, html) { (byDay[day] = byDay[day] || []).push(html); }
+    (r.sermons || []).forEach(function (s) {
+      var a = '<a class="e s' + (s.mine ? '' : ' other') + '" href="/pastorsCorner/sermon?id=' + s.id + '" title="' + esc(s.title) + '">' + esc(s.title) + '</a>';
+      if (s.preachDate) put(s.preachDate, a);
+      if (s.prepDeadline && s.mine && s.status === 'DRAFT') put(s.prepDeadline, '<a class="e dl" href="/pastorsCorner/sermon?id=' + s.id + '" title="Prepare by: ' + esc(s.title) + '">⏰ ' + esc(s.title) + '</a>');
+    });
+    (r.targets || []).forEach(function (t) { put(t.date, '<span class="e ' + t.kind + '" title="' + esc(t.name) + '">' + esc((t.time ? t.time + ' ' : '') + t.name) + '</span>'); });
+    $('note').textContent = (!r.canEvents || !r.canMeetings) ? 'Events or meetings your login cannot open are not shown.' : '';
+    var cal = $('cal'), h = '';
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(function (d) { h += '<div class="dh">' + d + '</div>'; });
+    var start = new Date(first); start.setDate(1 - first.getDay());
+    var today = iso(new Date());
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start); d.setDate(start.getDate() + i);
+      if (i >= 35 && d > last) break;
+      var key = iso(d), other = d.getMonth() !== first.getMonth();
+      h += '<div class="d' + (other ? ' other' : '') + (key === today ? ' today' : '') + '"><div class="n">' + d.getDate() + '</div>' + (other ? '' : (byDay[key] || []).join('')) + '</div>';
+    }
+    cal.innerHTML = h;
+    var list = (r.sermons || []).filter(function (s) { return s.preachDate; });
+    $('list').innerHTML = list.length ? list.map(function (s) {
+      return '<div class="item"><a class="t" href="/pastorsCorner/sermon?id=' + s.id + '">' + esc(s.title) + '</a> <span class="pill ' + esc(s.status) + '">' + esc(s.status) + '</span>' +
+        '<div class="muted">' + esc([fmtDate(s.preachDate), s.mainRef, s.prepDeadline ? 'prepare by ' + fmtDate(s.prepDeadline) : '', s.mine ? '' : 'shared by ' + (s.ownerName || 'another pastor')].filter(Boolean).join(' · ')) + '</div></div>';
+    }).join('') : '<p class="muted" style="padding:12px 16px;">No sermons scheduled this month.</p>';
+  }
+  $('prevM').addEventListener('click', function () { base.setMonth(base.getMonth() - 1); load(); });
+  $('nextM').addEventListener('click', function () { base.setMonth(base.getMonth() + 1); load(); });
+  $('todayB').addEventListener('click', function () { base = new Date(); base.setDate(1); load(); });
+  load();
+})();
+</script>
+    </main>
+  </div>
+</div>
+<script>
+window.CGP_PAGE = { activePage: 'pastor/calendar', pageTitle: "Preaching Calendar", openSection: 'pastor' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

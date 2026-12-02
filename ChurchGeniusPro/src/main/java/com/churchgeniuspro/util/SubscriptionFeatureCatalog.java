@@ -52,7 +52,7 @@ public final class SubscriptionFeatureCatalog {
      * (aiSearch, aiVoice, aiConverse, scanCheck) keep the per-plan settings each plan already has — the seeder
      * never touches them.
      */
-    public static final List<String> AI_PRO_ONLY_FEATURES = List.of("aiWrite", "aiActions", "mcp", "workflows");
+    public static final List<String> AI_PRO_ONLY_FEATURES = List.of("aiWrite", "aiActions", "mcp", "workflows", "pastorsCorner");
 
     /** Every feature in the AI group (for the Service Admin editor's new-plan default). */
     public static List<String> aiFeatureKeys() {
@@ -158,6 +158,10 @@ public final class SubscriptionFeatureCatalog {
         // AI Phase 6 (2026-11-05): trigger → condition → action automations (engine + page). PRO/TRIAL only.
         new Feature("workflows",      "Automations",            "AI",         List.of(
                 "/api/workflows")),
+        // Pastor's Corner (2026-12-02): sermon preparation and ministry workspace — page + every /api/pastor
+        // endpoint. On by default for Pro and Trial only (user decision 1); a Service Admin can tick it per plan.
+        new Feature("pastorsCorner",  "Pastor's Corner",        "AI",         List.of(
+                "/pastorsCorner", "/api/pastor")),
         // Every gpt-4o vision call: checks on Expense AND Income, bank-statement scans, membership-form
         // and kids-form extraction (AI Phase 0: the last four were outside plan gating).
         new Feature("scanCheck",      "Scan Check",             "AI",         List.of(

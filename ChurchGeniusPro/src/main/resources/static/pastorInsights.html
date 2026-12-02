@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <link rel="stylesheet" href="/pastor.css" />
+  <title>Preaching Insights — Pastor's Corner — Church Genius Pro</title>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <div class="head"><h1>📊 Preaching History &amp; Insights<small>What you have preached, recorded in Pastor's Corner — for planning, not for scoring.</small></h1>
+        <select class="in" id="scope" style="width:auto;" aria-label="Whose sermons"><option value="mine">My sermons</option><option value="all">Mine and shared</option></select></div>
+      <div class="err" id="err" role="alert" hidden></div>
+      <div id="body"><p class="muted">Loading…</p></div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function msg(e, fb){ return window.CGP_errorMessage ? window.CGP_errorMessage(e, fb) : fb; }
+  function api(url, method, body) { var o = { method: method || "GET", headers: {} }; if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); } return window.CGP_api(url, o); }
+  function showErr(t) { $("err").textContent = t || ""; $("err").hidden = !t; }
+  function fmtDate(iso){ if (!iso) return ""; var p = String(iso).slice(0,10).split("-"); if (p.length !== 3) return ""; return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString(undefined, { month:"short", day:"numeric", year:"numeric" }); }
+  var STATUS = { DRAFT:'Draft', READY:'Ready', PREACHED:'Preached', ARCHIVED:'Archived' };
+  function card(title, inner) { return '<div class="card"><div class="card-header"><h2>' + title + '</h2></div><div class="card-body">' + inner + '</div></div>'; }
+  function load() {
+    showErr('');
+    api('/api/pastor/insights?scope=' + $('scope').value).then(render, function (e) { $('body').innerHTML = ''; showErr(msg(e, 'Insights could not be loaded.')); });
+  }
+  function render(r) {
+    var h = '';
+    var sc = r.statusCounts || {};
+    h += '<div class="cols" style="margin-bottom:14px;">' + ['DRAFT','READY','PREACHED','ARCHIVED'].map(function (k) {
+      return '<div class="card" style="margin:0;"><div class="card-body"><div class="muted">' + STATUS[k] + '</div><div style="font-size:26px; font-weight:800; color:#1e2139;">' + (sc[k] || 0) + '</div></div></div>'; }).join('') + '</div>';
+    var books = r.books || [], max = books.length ? books[0].sermons : 1;
+    var bh = books.length ? '<table class="tbl"><thead><tr><th>Book</th><th>Sermons</th><th style="width:45%"></th></tr></thead><tbody>' + books.slice(0, 20).map(function (b) {
+      return '<tr><td>' + esc(b.book) + ' <span class="pill">' + b.testament + '</span></td><td>' + b.sermons + '</td><td><div class="bar"><span style="width:' + Math.round(100 * b.sermons / max) + '%"></span></div></td></tr>'; }).join('') + '</tbody></table>'
+      : '<p class="muted">Add Bible references to your sermons to see this.</p>';
+    var t = r.testaments || {};
+    bh += '<p class="muted">Old Testament: ' + (t.OT || 0) + ' · New Testament: ' + (t.NT || 0) + ' (sermon–book pairs)</p>';
+    var left = '', right = '';
+    left += card('📖 Books of the Bible', bh);
+    left += card('📜 Passages used more than once', (r.passages || []).length ? r.passages.map(function (p) { return '<span class="chip">' + esc(p.ref) + ' × ' + p.sermons + '</span>'; }).join('') : '<p class="muted">None.</p>');
+    left += card('🏷️ Topics (tags)', (r.topics || []).length ? r.topics.map(function (x) { return '<span class="chip">' + esc(x.tag) + ' × ' + x.sermons + '</span>'; }).join('') : '<p class="muted">Tag your sermons to see topics here.</p>');
+    left += card('📆 Preached by year', (r.perYear || []).length ? r.perYear.map(function (y) { return '<div>' + y.year + ': <b>' + y.count + '</b></div>'; }).join('') : '<p class="muted">No preaching dates recorded yet.</p>');
+    right += card('⏭ Coming up', (r.upcoming || []).length ? r.upcoming.map(function (s) {
+      return '<div style="margin-bottom:6px;"><a class="t" href="/pastorsCorner/sermon?id=' + s.id + '">' + esc(s.title) + '</a> <span class="pill ' + esc(s.status) + '">' + esc(STATUS[s.status] || s.status) + '</span><div class="muted">' + esc(fmtDate(s.preachDate)) + (s.prepDeadline ? ' · prepare by ' + esc(fmtDate(s.prepDeadline)) : '') + '</div></div>'; }).join('') : '<p class="muted">Nothing scheduled.</p>');
+    right += card('🗂️ Series', (r.series || []).length ? r.series.map(function (s) {
+      return '<div style="margin-bottom:8px;"><b>' + esc(s.name) + '</b> ' + (s.completed ? '<span class="pill PREACHED">Completed</span>' : '') + '<div class="muted">' + s.preached + ' of ' + s.sermons + ' preached</div>' +
+        '<div class="bar"><span style="width:' + (s.sermons ? Math.round(100 * s.preached / s.sermons) : 0) + '%"></span></div></div>'; }).join('') : '<p class="muted">No series yet.</p>');
+    right += card('🔁 Illustrations used in more than one sermon', (r.repeatedIllustrations || []).length ? r.repeatedIllustrations.map(function (x) {
+      return '<div style="margin-bottom:8px;"><div class="muted" style="font-style:italic;">“' + esc(x.excerpt) + '”</div>' + x.sermons.map(function (s) { return '<a class="chip" href="/pastorsCorner/sermon?id=' + s.id + '">' + esc(s.title) + '</a>'; }).join('') + '</div>'; }).join('') : '<p class="muted">None found.</p>');
+    right += card('🌱 Themes not covered yet', '<p class="muted" style="margin-top:0;">Themes from the topic list that none of these sermons mention — ideas, not gaps.</p>' + ((r.themesNotCovered || []).slice(0, 60).map(function (x) {
+      return '<a class="chip" href="/pastorsCorner/sermon?subject=' + encodeURIComponent(x) + '" title="Start a sermon on this theme">' + esc(x) + '</a>'; }).join('') || '<p class="muted">Every theme in the list is mentioned somewhere.</p>'));
+    right += card('📕 Books of the Bible not used yet', (r.booksNotYetUsed || []).length ? '<p class="muted" style="margin:0;">' + esc(r.booksNotYetUsed.join(', ')) + '</p>' : '<p class="muted">You have used every book.</p>');
+    $('body').innerHTML = '<div class="grid2"><div>' + left + '</div><div>' + right + '</div></div><p class="notice">' + esc(r.note || '') + '</p>';
+  }
+  $('scope').addEventListener('change', load);
+  load();
+})();
+</script>
+    </main>
+  </div>
+</div>
+<script>
+window.CGP_PAGE = { activePage: 'pastor/insights', pageTitle: "Preaching Insights", openSection: 'pastor' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

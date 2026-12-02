@@ -178,7 +178,11 @@ class AiConsentD6Test {
         Map<String, Type> expected = new java.util.LinkedHashMap<>();
         expected.put("/api/voice/command", Type.VOICE);
         for (String p : List.of("/api/ai-search", "/api/ai-search/data", "/api/ai/write", "/api/ai/write/tax-letter", "/api/ai/forms/draft", "/api/workflows/draft",
-                "/api/ai-assist", "/api/help/assist", "/api/voice/extract")) expected.put(p, Type.ASSISTANT);
+                "/api/ai-assist", "/api/help/assist", "/api/voice/extract",
+                // Pastor's Corner (2026-12-02)
+                "/api/pastor/ai/run", "/api/pastor/ai/prepare", "/api/pastor/ai/chat", "/api/pastor/ai/voice/organize", "/api/pastor/ai/meaning-search",
+                "/api/pastor/ai/ask-history", "/api/pastor/ai/documents", "/api/pastor/ai/documents/ask")) expected.put(p, Type.ASSISTANT);
+        expected.put("/api/pastor/ai/voice/transcribe", Type.VOICE);
         for (String p : List.of("/api/income/check-scan", "/api/expense/check-scan", "/api/bank-import/scan", "/api/family/scan-extract",
                 "/api/kids-ministry/child-scan-extract")) expected.put(p, Type.SCAN);
         assertThat(AiConsentPaths.all().keySet()).containsExactlyInAnyOrderElementsOf(expected.keySet());

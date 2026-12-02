@@ -177,7 +177,9 @@ class AiMeetingCreateServiceTest {
     @Test @DisplayName("the confirmation token is single-use: a second click (or a repeated \"yes\") creates nothing")
     void tokenSingleUse() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Schedule a Prayer Meeting on 2026-12-01 from 6 to 7:30pm at the church");
+        // always a future date (the fixed 2026-12-01 became a past date and asked "keep the past date?" first)
+        String day = com.churchgeniuspro.util.AppClock.today().plusDays(30).toString();
+        Map<String, Object> m = svc.handle(r, MINE, "Schedule a Prayer Meeting on " + day + " from 6 to 7:30pm at the church");
         @SuppressWarnings("unchecked") String token = String.valueOf(((Map<String, Object>) m.get("confirm")).get("token"));
         assertThat(svc.confirm(same(r), MINE, token).get("intent")).isEqualTo("meeting.created");
         assertThat(svc.confirm(same(r), MINE, token).get("intent")).isEqualTo("meeting.expired");
@@ -187,7 +189,7 @@ class AiMeetingCreateServiceTest {
         verify(meetingService).save(bo.capture(), eq(MINE));
         assertThat(bo.getValue().getStartTime()).isEqualTo("18:00");
         assertThat(bo.getValue().getEndTime()).isEqualTo("19:30");
-        assertThat(bo.getValue().getMeetingDate()).isEqualTo("2026-12-01");
+        assertThat(bo.getValue().getMeetingDate()).isEqualTo(day);
     }
 
     @Test @DisplayName("a wrong, foreign or missing token creates nothing; the token is bound to the session that received it")

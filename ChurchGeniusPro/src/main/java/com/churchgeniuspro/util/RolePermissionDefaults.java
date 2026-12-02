@@ -37,6 +37,19 @@ public final class RolePermissionDefaults {
             "User",       List.of("favorites", "general", "more", "activity", "member"),
             "Limited",    List.of("favorites", "general", "more", "activity", "member"));
 
+    /**
+     * Sections that are never on by default, not even for SuperAdmin's '*' (2026-12-02, Pastor's Corner):
+     * a church administrator must tick them for each login. Mirrored by OPT_IN_SECTIONS in viewUsers.html.
+     */
+    public static final java.util.Set<String> OPT_IN_SECTIONS = java.util.Set.of("pastor");
+
+    /** True for a key inside an opt-in section (or the section key itself). */
+    public static boolean isOptInKey(String key) {
+        if (key == null) return false;
+        for (String sec : OPT_IN_SECTIONS) if (key.equals(sec) || key.startsWith(sec + ".")) return true;
+        return false;
+    }
+
     /** True for the staff roles that have a defaults entry. */
     public static boolean isStaffRole(String role) {
         return role != null && ROLE_DEFAULTS.containsKey(role);
@@ -67,7 +80,7 @@ public final class RolePermissionDefaults {
         boolean all = prefixes.contains("*");
         Map<String, Boolean> out = new LinkedHashMap<>();
         for (String k : PermissionCatalog.keys()) {
-            out.put(k, all || prefixes.stream().anyMatch(p -> k.equals(p) || k.startsWith(p + ".")));
+            out.put(k, !isOptInKey(k) && (all || prefixes.stream().anyMatch(p -> k.equals(p) || k.startsWith(p + "."))));
         }
         for (String k : PermissionCatalog.keys()) {
             if (out.get(k)) continue;

@@ -54,6 +54,12 @@ public class HelpAssistantService {
         }
         if (a.permKey == null || a.permKey.isBlank()) return true;
         if (church) return true;                                   // church bypass
+        // Opt-in sections (Pastor's Corner, 2026-12-02): only an explicit true counts.
+        if (com.churchgeniuspro.util.RolePermissionDefaults.isOptInKey(a.permKey)) {
+            if (privilegesJson == null || privilegesJson.isBlank()) return false;
+            try { JsonNode v = MAPPER.readTree(privilegesJson).get(a.permKey); return v != null && v.isBoolean() && v.asBoolean(); }
+            catch (Exception e) { return false; }
+        }
         if (privilegesJson == null || privilegesJson.isBlank()) return true; // full access
         try {
             JsonNode map = MAPPER.readTree(privilegesJson);

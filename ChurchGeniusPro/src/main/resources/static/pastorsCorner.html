@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <title>Pastor's Corner — Church Genius Pro</title>
+  <style>
+    *,*::before,*::after { box-sizing:border-box; }
+    button { cursor:pointer; font-family:inherit; border:none; background:none; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f6fa; color:#333; }
+    .pc-hero { background:linear-gradient(135deg,#673147,#4f2538); color:#fff; border-radius:16px; padding:22px 24px; margin-bottom:16px; }
+    .pc-hero h1 { margin:0; font-size:22px; font-weight:800; letter-spacing:.2px; }
+    .pc-tag { font-size:15px; font-weight:700; margin-top:4px; color:#f3dbe5; }
+    .pc-sub { font-size:12.5px; margin-top:6px; color:#e6cfd9; line-height:1.5; }
+    .pc-greet { font-size:13px; margin-top:10px; color:#fff; opacity:.9; }
+    .card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:16px; overflow:hidden; }
+    .card-header { display:flex; align-items:center; gap:10px; padding:13px 20px; border-bottom:1px solid #eef0f6; background:#fafbfe; }
+    .card-header h2 { font-size:14px; font-weight:700; color:#1e2139; flex:1; margin:0; }
+    .card-body { padding:16px 20px; }
+    .muted { color:#8a8a8a; font-size:12.5px; line-height:1.55; }
+    .tiles { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr)); }
+    .tile { border:1px solid #eef0f6; border-radius:12px; padding:12px 14px; background:#fff; }
+    .tile .k { font-size:10.5px; text-transform:uppercase; letter-spacing:.4px; color:#9fa8c4; font-weight:700; }
+    .tile .v { font-size:26px; font-weight:800; color:#1e2139; margin-top:4px; }
+    .actions { display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr)); }
+    .act { text-decoration:none; display:flex; gap:10px; align-items:flex-start; text-align:left; border:1px solid #eef0f6; border-radius:12px; padding:12px; background:#fff; color:#1e2139; min-height:64px; }
+    .act .ic { font-size:22px; line-height:1; }
+    .act .t { font-size:13.5px; font-weight:700; }
+    .act .d { font-size:11.5px; color:#8a8a8a; margin-top:2px; line-height:1.4; }
+    .act .soon { display:inline-block; font-size:10px; font-weight:700; color:#673147; background:#f6edf1; border-radius:20px; padding:1px 8px; margin-left:6px; vertical-align:middle; }
+    .act[aria-disabled="true"] { cursor:default; }
+    a.act:hover { border-color:#d9b8c6; background:#fbf6f8; }
+    .act:focus-visible { outline:2px solid #673147; outline-offset:2px; }
+    .act.primary { border-color:#d9b8c6; background:#fbf6f8; }
+    .cols { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+    .cols .card { margin-bottom:0; }
+    ul.list { list-style:none; margin:0; padding:0; }
+    ul.list li { padding:9px 0; border-bottom:1px solid #f1f2f7; font-size:13px; display:flex; justify-content:space-between; gap:8px; }
+    ul.list li:last-child { border-bottom:none; }
+    ul.list .when { color:#8a8a8a; font-size:12px; white-space:nowrap; }
+    .empty { color:#9fa8c4; font-size:13px; padding:6px 0; }
+    .note { background:#f8f4f6; border-left:3px solid #673147; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#4a3a41; line-height:1.55; margin-bottom:16px; }
+    .bible { font-size:12px; color:#8a8a8a; text-align:center; margin:8px 0 4px; }
+    .err { display:none; background:#fdecea; color:#8a1c1c; border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:14px; }
+    .err button { margin-left:8px; background:#8a1c1c; color:#fff; border-radius:6px; padding:4px 10px; font-size:12px; font-weight:700; }
+    .loading { color:#9fa8c4; font-size:13px; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <section class="pc-hero" aria-labelledby="pcTitle">
+        <h1 id="pcTitle">✝️ Pastor’s Corner</h1>
+        <div class="pc-tag">Prepare. Study. Preach. Preserve.</div>
+        <div class="pc-sub">Your Ministry. Your Sermons. Your AI Assistant. Powered by ChurchGeniusPro.</div>
+        <div class="pc-greet" id="pcGreet"></div>
+      </section>
+
+      <div class="err" id="err" role="alert"><span id="errText"></span><button type="button" id="retryBtn">Try again</button></div>
+
+      <div class="note" id="privacyNote">Everything you add here is private to your login. Another pastor, an administrator or the church login cannot read it — unless you mark a sermon “Shared with church staff”, and even then your private notes stay private.</div>
+
+      <div class="card">
+        <div class="card-header"><span aria-hidden="true">📊</span><h2>At a glance</h2></div>
+        <div class="card-body"><div class="tiles" id="tiles"><span class="loading">Loading…</span></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span aria-hidden="true">🧭</span><h2>Start here</h2></div>
+        <div class="card-body">
+          <div class="actions" id="actions"></div>
+          <p class="muted" style="margin:12px 0 0;">The AI assistant, Bible research, book library and preaching calendar arrive in the next releases of Pastor’s Corner.</p>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="card"><div class="card-header"><span aria-hidden="true">📅</span><h2>Upcoming preaching dates</h2></div><div class="card-body"><ul class="list" id="upcoming"></ul></div></div>
+        <div class="card"><div class="card-header"><span aria-hidden="true">✏️</span><h2>Recently edited</h2></div><div class="card-body"><ul class="list" id="recent"></ul></div></div>
+        <div class="card"><div class="card-header"><span aria-hidden="true">⏰</span><h2>Preparation reminders</h2></div><div class="card-body"><ul class="list" id="deadlines"></ul></div></div>
+      </div>
+
+      <p class="bible" id="bibleNotice">Bible text: King James Version (KJV), World English Bible (WEB) and American Standard Version (ASV) — public domain.</p>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function fmtDate(iso){
+    if (!iso) return '';
+    var p = String(iso).slice(0,10).split('-');
+    if (p.length !== 3) return '';
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return d.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+  }
+
+  // The entry points of the dashboard. `key` = the permission that opens it; `soon` = arrives in a later phase.
+  var ACTIONS = [
+    { ic:'➕', t:'Create New Sermon',        d:'Start a sermon from a subject or a Bible passage.', key:'pastor.sermons', primary:true, href:'/pastorsCorner/sermon' },
+    { ic:'📄', t:'My Sermons',               d:'Your drafts, ready and preached sermons.',          key:'pastor.sermons', href:'/pastorsCorner/library?scope=mine' },
+    { ic:'📚', t:'Sermon Library',           d:'Search and filter everything you have preached.',  key:'pastor.sermons', alt:'pastor.sermons.shared', href:'/pastorsCorner/library' },
+    { ic:'✨', t:'Prepare My Sunday Sermon', d:'A complete AI draft you review before it is saved.',  key:'pastor.ai', href:'/pastorsCorner/sermon?prepare=1' },
+    { ic:'📖', t:'Bible Research',           d:'KJV, WEB and ASV, cross-references, comparisons.',  key:'pastor.bible', href:'/pastorsCorner/bible' },
+    { ic:'🔖', t:'Book & Reference Library', d:'Your own books, notes and page references.',        key:'pastor.books', href:'/pastorsCorner/books' },
+    { ic:'📅', t:'Preaching Calendar',       d:'Link sermons to church events and meetings.',       key:'pastor.calendar', href:'/pastorsCorner/calendar' },
+    { ic:'🗂️', t:'Sermon Series',            d:'Plan and group sermons into series.',               key:'pastor.sermons', href:'/pastorsCorner/library?series=manage' },
+    { ic:'🎙️', t:'Voice Sermon Creation',    d:'Open a sermon, then use 🗣 Voice to sermon in the ✨ AI tab.', key:'pastor.ai', href:'/pastorsCorner/library?scope=mine' },
+    { ic:'⭐', t:'Favorites',                 d:'Sermons you starred.',                              key:'pastor.sermons', href:'/pastorsCorner/library?scope=mine&favorite=1' },
+    { ic:'📊', t:'Preaching Insights',       d:'Books, topics, series and themes you have covered.', key:'pastor.insights', href:'/pastorsCorner/insights' },
+    { ic:'📄', t:'My Documents',             d:'Ask questions of books you own, with page citations.', key:'pastor.ai', href:'/pastorsCorner/documents' },
+    { ic:'🕘', t:'Recently Accessed',        d:'The sermons you opened last.',                       key:'pastor.sermons', alt:'pastor.sermons.shared', href:'/pastorsCorner/library?view=recent' }
+  ];
+
+  function renderActions(access) {
+    var html = ACTIONS.filter(function (a) { return !access || access[a.key] === true || (a.alt && access[a.alt] === true); }).map(function (a) {
+      var inner = '<span class="ic" aria-hidden="true">' + a.ic + '</span><span><span class="t">' + esc(a.t) + '</span>' +
+             (a.soon ? '<span class="soon">Coming next</span>' : '') +
+             '<div class="d">' + esc(a.d) + '</div></span>';
+      if (a.href && !a.soon) return '<a class="act' + (a.primary ? ' primary' : '') + '" href="' + esc(a.href) + '">' + inner + '</a>';
+      return '<button type="button" class="act' + (a.primary ? ' primary' : '') + '" aria-disabled="true" title="Coming in the next release of Pastor’s Corner">' + inner + '</button>';
+    }).join('');
+    document.getElementById('actions').innerHTML = html ||
+      '<div class="empty">No part of Pastor’s Corner is enabled for your login yet. A church administrator can tick My Sermons, Bible Research and the other parts under Users → Permissions.</div>';
+  }
+
+  function renderTiles(d) {
+    var c = d.counts || {};
+    var tiles = [
+      ['Total sermons', c.total], ['Drafts', c.draft], ['Completed', c.completed],
+      ['Upcoming preaching dates', (d.upcoming || []).length]
+    ];
+    if (c.sharedByOthers != null)  tiles.push(['Shared with staff by others', c.sharedByOthers]);
+    if (c.privateOfOthers != null) tiles.push(['Private sermons of other logins', c.privateOfOthers]);
+    document.getElementById('tiles').innerHTML = tiles.map(function (t) {
+      return '<div class="tile"><div class="k">' + esc(t[0]) + '</div><div class="v">' + esc(t[1] == null ? 0 : t[1]) + '</div></div>';
+    }).join('');
+  }
+
+  function renderList(id, rows, dateKey, empty) {
+    var el = document.getElementById(id);
+    if (!rows || !rows.length) { el.innerHTML = '<li class="empty">' + esc(empty) + '</li>'; return; }
+    el.innerHTML = rows.map(function (r) {
+      var when = dateKey === 'updatedAt' ? fmtDate(r.updatedAt) : fmtDate(r[dateKey]);
+      return '<li><span><a href="/pastorsCorner/sermon?id=' + encodeURIComponent(r.id) + '" style="color:#1e2139;font-weight:600;text-decoration:none;">' + esc(r.title || 'Untitled sermon') + '</a>' + (r.mainRef ? ' <span class="muted">· ' + esc(r.mainRef) + '</span>' : '') + '</span>' +
+             '<span class="when">' + esc(when) + '</span></li>';
+    }).join('');
+  }
+
+  function showError(msg) {
+    document.getElementById('errText').textContent = msg;
+    document.getElementById('err').style.display = 'block';
+  }
+
+  function load() {
+    document.getElementById('err').style.display = 'none';
+    window.CGP_api('/api/pastor/dashboard').then(function (d) {
+      d = d || {};
+      if (d.name) document.getElementById('pcGreet').textContent = 'Welcome, ' + d.name + '.';
+      if (d.bibleNotice) document.getElementById('bibleNotice').textContent = d.bibleNotice;
+      renderTiles(d);
+      renderActions(d.access);
+      renderList('upcoming', d.upcoming, 'preachDate', 'No upcoming preaching dates yet.');
+      renderList('recent', d.recentlyEdited, 'updatedAt', 'No sermons edited yet.');
+      renderList('deadlines', d.deadlines, 'prepDeadline', 'No preparation reminders.');
+    }, function (e) {
+      document.getElementById('tiles').innerHTML = '';
+      document.getElementById('actions').innerHTML = '';
+      showError(window.CGP_errorMessage ? window.CGP_errorMessage(e, 'Pastor’s Corner could not be loaded.') : 'Pastor’s Corner could not be loaded.');
+    });
+  }
+
+  document.getElementById('retryBtn').addEventListener('click', load);
+  window.CGP_pastorDashboard = { load: load };   // for tests
+  load();
+})();
+</script>
+
+<script>
+window.CGP_PAGE = { activePage: 'pastor/dashboard', pageTitle: 'Pastor’s Corner', openSection: 'pastor' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

@@ -625,14 +625,14 @@
      */
     function applyRoleNavFilter(role) {
         var ALLOWED = {
-            'SuperAdmin': ['admin', 'admin-settings', 'accounting', 'account-settings', 'general', 'more', 'reminders', 'help'],
+            'SuperAdmin': ['admin', 'admin-settings', 'accounting', 'account-settings', 'general', 'more', 'reminders', 'help', 'pastor'],
             // Admin: no Accounting by role (2026-11-06) — it appears only when the permission
             // map grants at least one Accounting page (applyPermissions re-shows it then).
-            'Admin':      ['admin', 'admin-settings', 'general', 'more', 'reminders', 'help'],
-            'Accountant': ['accounting', 'account-settings', 'general', 'more', 'admin', 'help'],
-            'User':       ['general', 'more', 'reminders', 'help'],
+            'Admin':      ['admin', 'admin-settings', 'general', 'more', 'reminders', 'help', 'pastor'],
+            'Accountant': ['accounting', 'account-settings', 'general', 'more', 'admin', 'help', 'pastor'],
+            'User':       ['general', 'more', 'reminders', 'help', 'pastor'],
             'Member':     ['general', 'more', 'reminders', 'members', 'help'],
-            'Limited':    ['general', 'reminders', 'help']
+            'Limited':    ['general', 'reminders', 'help', 'pastor']
         };
 
         var allowed = ALLOWED[role];
@@ -704,9 +704,9 @@
             if (!btn) { navItem.style.display = 'none'; return; }
             var onclick = btn.getAttribute('onclick') || '';
             var match   = onclick.match(/onNavClick\('([^']+)'/);
-            // Church accounts use ONLY the Admin section. Accounting is intentionally
-            // hidden for church logins.
-            var show = match && match[1] === 'admin';
+            // Church accounts use ONLY the Admin section (and Pastor's Corner, 2026-12-02).
+            // Accounting is intentionally hidden for church logins.
+            var show = match && (match[1] === 'admin' || match[1] === 'pastor');
             navItem.style.display = show ? '' : 'none';
         });
 
@@ -726,7 +726,9 @@
             var isHelp     = onclick.indexOf('/helpCenter') !== -1;
             // App Store D7: Account & Privacy (privacy links, church deletion request) for the Church role.
             var isAcct     = onclick.indexOf('/accountPrivacy') !== -1;
-            var show = isUsers || isStripe || isWhatsapp || isTickets || isAi || isAiLog || isHelp || isAcct;
+            // Pastor's Corner (2026-12-02): the church login sees its own work and sermons shared with staff.
+            var isPastor   = onclick.indexOf('/pastorsCorner') !== -1;
+            var show = isUsers || isStripe || isWhatsapp || isTickets || isAi || isAiLog || isHelp || isAcct || isPastor;
             btn.style.display = show ? '' : 'none';
         });
     }
@@ -746,10 +748,10 @@
     function reorderNav(role) {
         var ORDER = {
             // MY PROFILE → ADMIN → ACCOUNTING → GENERAL → ACTIVITY CORNER → MORE
-            'SuperAdmin': ['members', 'admin', 'accounting', 'general', 'activity', 'more'],
-            'Admin':      ['members', 'admin', 'accounting', 'general', 'activity', 'more'],
-            'Accountant': ['members', 'accounting', 'general', 'admin', 'activity', 'more'],
-            'User':       ['members', 'general', 'activity', 'more'],
+            'SuperAdmin': ['members', 'admin', 'accounting', 'general', 'pastor', 'activity', 'more'],
+            'Admin':      ['members', 'admin', 'accounting', 'general', 'pastor', 'activity', 'more'],
+            'Accountant': ['members', 'accounting', 'general', 'admin', 'pastor', 'activity', 'more'],
+            'User':       ['members', 'general', 'pastor', 'activity', 'more'],
             'Member':     ['members', 'general', 'activity', 'more'],
             'Limited':    ['general']
         };
@@ -1460,6 +1462,9 @@
         '/savedLists': 'aiSearch', '/ai-assistant': 'aiSearch',
         '/apiTokens': 'mcp',
         '/workflows': 'workflows',
+        '/pastorsCorner': 'pastorsCorner', '/pastorsCorner/sermon': 'pastorsCorner', '/pastorsCorner/library': 'pastorsCorner',
+        '/pastorsCorner/bible': 'pastorsCorner', '/pastorsCorner/calendar': 'pastorsCorner', '/pastorsCorner/books': 'pastorsCorner',
+        '/pastorsCorner/insights': 'pastorsCorner', '/pastorsCorner/documents': 'pastorsCorner',
         '/worshipPlanning': 'worship', '/event-volunteers': 'volunteers', '/volunteers': 'volunteers',
         '/guessIt': 'activityCorner', '/memberHome?tab=guessit': 'activityCorner'
     };
@@ -1512,9 +1517,40 @@
     }
     window.CGP_applyNavAccess = applyNavAccess;
 
+    /**
+     * Pastor's Corner (2026-12-02) is OPT-IN for every staff role: its links show only when the saved
+     * permissions tick the section AND the page's key explicitly (missing = hidden, unlike the older
+     * keys). Church logins see it; Member / Kids Portal logins never do. The server applies the same
+     * rule to the page and every /api/pastor call (pastor/PastorAccess) and to navAccess.
+     */
+    var PASTOR_NAV = {
+        '/pastorsCorner': ['pastor'],
+        '/pastorsCorner/sermon': ['pastor.sermons'],
+        '/pastorsCorner/library': ['pastor.sermons', 'pastor.sermons.shared'],
+        '/pastorsCorner/bible': ['pastor.bible'],
+        '/pastorsCorner/calendar': ['pastor.calendar'],
+        '/pastorsCorner/books': ['pastor.books'],
+        '/pastorsCorner/insights': ['pastor.insights'],
+        '/pastorsCorner/documents': ['pastor.ai']
+    };
+    function applyPastorNav() {
+        var isChurchLogin = localStorage.getItem('church') === 'true';
+        var r = (localStorage.getItem('role') || '').trim();
+        var p = window.CGP_PERMS;
+        document.querySelectorAll('#sidebarNav .nav-sub-btn').forEach(function (btn) {
+            var path = navPathOf(btn);
+            if (!path || !PASTOR_NAV[path]) return;
+            var ok = isChurchLogin || (r !== 'Member' && p && typeof p === 'object'
+                     && p.pastor === true && PASTOR_NAV[path].some(function (k) { return p[k] === true; }));
+            if (!ok) btn.style.display = 'none';
+        });
+    }
+    window.CGP_applyPastorNav = applyPastorNav;
+
     function applySubscriptionNav() {
         applySubscriptionNavFeatures();
         applyNavAccess();
+        applyPastorNav();
         hideEmptyNavSections();
     }
 

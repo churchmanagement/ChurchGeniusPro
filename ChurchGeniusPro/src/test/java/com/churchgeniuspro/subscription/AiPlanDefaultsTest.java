@@ -49,10 +49,10 @@ class AiPlanDefaultsTest {
         when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
 
         int added = SubscriptionPlanSeeder.denyAiFeaturesOutsideProAndTrial(repo);
-        assertThat(added).isEqualTo(4 + 4 + 4 + 3);   // FREE, STANDARD, ENTERPRISE all four; BASIC three (aiWrite already saved)
+        assertThat(added).isEqualTo(5 + 5 + 5 + 4);   // FREE, STANDARD, ENTERPRISE all five; BASIC four (aiWrite already saved) — Pastor's Corner added 2026-12-02
         for (SubscriptionPlan p : List.of(free, standard, enterprise))
             for (String k : SubscriptionFeatureCatalog.AI_PRO_ONLY_FEATURES) assertThat(json(p)).as(p.getPlanCode() + " " + k).containsEntry(k, false);
-        assertThat(json(basic)).containsEntry("aiWrite", true).containsEntry("aiActions", false).containsEntry("mcp", false).containsEntry("workflows", false).containsEntry("groups", false);
+        assertThat(json(basic)).containsEntry("aiWrite", true).containsEntry("aiActions", false).containsEntry("mcp", false).containsEntry("workflows", false).containsEntry("pastorsCorner", false).containsEntry("groups", false);
         assertThat(pro.getFeaturesJson()).isEqualTo("{}");
         assertThat(trial.getFeaturesJson()).isEqualTo("{}");
         assertThat(odd.getFeaturesJson()).isEqualTo("not json");
@@ -61,8 +61,8 @@ class AiPlanDefaultsTest {
         assertThat(json(free)).containsEntry("aiSearch", false).containsEntry("accounting", false);
         // second start adds nothing
         assertThat(SubscriptionPlanSeeder.denyAiFeaturesOutsideProAndTrial(repo)).isZero();
-        assertThat(SubscriptionFeatureCatalog.AI_PRO_ONLY_FEATURES).containsExactly("aiWrite", "aiActions", "mcp", "workflows");
-        assertThat(SubscriptionFeatureCatalog.aiFeatureKeys()).containsExactlyInAnyOrder("aiSearch", "aiVoice", "aiConverse", "aiWrite", "aiActions", "mcp", "workflows", "scanCheck");
+        assertThat(SubscriptionFeatureCatalog.AI_PRO_ONLY_FEATURES).containsExactly("aiWrite", "aiActions", "mcp", "workflows", "pastorsCorner");
+        assertThat(SubscriptionFeatureCatalog.aiFeatureKeys()).containsExactlyInAnyOrder("aiSearch", "aiVoice", "aiConverse", "aiWrite", "aiActions", "mcp", "workflows", "pastorsCorner", "scanCheck");
     }
 
     @Test @DisplayName("Service Admin creates a plan: outside PRO/TRIAL every AI-group key is false unless the editor sent true; PRO/TRIAL and non-AI keys untouched")

@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableScheduling
-@EntityScan(basePackages = {"com.churchgeniuspro.hibernate", "com.churchgeniuspro.payroll.entity", "com.churchgeniuspro.plaid.entity"})
+@EntityScan(basePackages = {"com.churchgeniuspro.hibernate", "com.churchgeniuspro.payroll.entity", "com.churchgeniuspro.plaid.entity", "com.churchgeniuspro.pastor.entity"})
 public class ChurchGeniusProApplication {
 
 	public static void main(String[] args) {

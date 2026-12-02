@@ -2826,3 +2826,256 @@ BEGIN
     ALTER TABLE pledge_campaign ADD COLUMN IF NOT EXISTS fund_exclusive BOOLEAN NOT NULL DEFAULT false;
   END IF;
 END $$;
+
+-- ── Pastor's Corner, Phase A (2026-12-02) ──
+-- New tables only; no existing table or row is touched. Hibernate (ddl-auto) creates the same tables on
+-- start; this block is the production mirror. Safe to re-run (IF NOT EXISTS everywhere).
+-- Every row carries its church (app_client_id) and, for the top-level records, the owning login
+-- (owner_login_id = signup.id): Pastor's Corner data is private to the login that created it.
+CREATE TABLE IF NOT EXISTS pc_sermon (
+    id                BIGSERIAL PRIMARY KEY,
+    app_client_id     VARCHAR(100) NOT NULL,
+    owner_login_id    BIGINT       NOT NULL,
+    owner_name        VARCHAR(200),
+    title             VARCHAR(300) NOT NULL,
+    subject           VARCHAR(300),
+    main_ref          VARCHAR(120),
+    status            VARCHAR(12)  NOT NULL DEFAULT 'DRAFT',
+    visibility        VARCHAR(10)  NOT NULL DEFAULT 'PRIVATE',
+    preach_date       DATE,
+    preacher_name     VARCHAR(200),
+    preacher_member_id BIGINT,
+    series_id         BIGINT,
+    event_id          BIGINT,
+    meeting_id        BIGINT,
+    occurrence_date   DATE,
+    prep_deadline     DATE,
+    est_minutes       INTEGER,
+    favorite          BOOLEAN      NOT NULL DEFAULT false,
+    created_at        TIMESTAMP    NOT NULL DEFAULT now(),
+    updated_at        TIMESTAMP,
+    status_before_archive VARCHAR(12),
+    archived_at       TIMESTAMP,
+    deleted_at        TIMESTAMP,
+    row_version       BIGINT       NOT NULL DEFAULT 0
+);
+-- Phase B (2026-12-02): the status a sermon had when archived (so Restore puts it back).
+ALTER TABLE pc_sermon ADD COLUMN IF NOT EXISTS status_before_archive VARCHAR(12);
+CREATE INDEX IF NOT EXISTS ix_pc_sermon_owner  ON pc_sermon (app_client_id, owner_login_id, updated_at);
+CREATE INDEX IF NOT EXISTS ix_pc_sermon_preach ON pc_sermon (app_client_id, owner_login_id, preach_date);
+CREATE INDEX IF NOT EXISTS ix_pc_sermon_shared ON pc_sermon (app_client_id, visibility);
+
+CREATE TABLE IF NOT EXISTS pc_sermon_section (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    sermon_id     BIGINT       NOT NULL,
+    kind          VARCHAR(20)  NOT NULL,
+    parent_id     BIGINT,
+    sort_order    INTEGER      NOT NULL DEFAULT 0,
+    title         VARCHAR(300),
+    body_html     TEXT,
+    body_text     TEXT,
+    created_at    TIMESTAMP    NOT NULL DEFAULT now(),
+    updated_at    TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ix_pc_section_sermon ON pc_sermon_section (app_client_id, sermon_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS pc_sermon_ref (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    sermon_id     BIGINT       NOT NULL,
+    section_id    BIGINT,
+    book_no       INTEGER      NOT NULL,
+    chapter       INTEGER      NOT NULL,
+    verse_from    INTEGER,
+    verse_to      INTEGER,
+    translation   VARCHAR(8),
+    ref_role      VARCHAR(12)  NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pc_ref_sermon ON pc_sermon_ref (app_client_id, sermon_id);
+CREATE INDEX IF NOT EXISTS ix_pc_ref_book   ON pc_sermon_ref (app_client_id, book_no, chapter);
+
+CREATE TABLE IF NOT EXISTS pc_sermon_version (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    sermon_id     BIGINT       NOT NULL,
+    version_no    INTEGER      NOT NULL,
+    snapshot_json TEXT         NOT NULL,
+    reason        VARCHAR(12)  NOT NULL,
+    created_by    VARCHAR(200),
+    created_at    TIMESTAMP    NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_pc_version_sermon ON pc_sermon_version (app_client_id, sermon_id, version_no);
+
+CREATE TABLE IF NOT EXISTS pc_series (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    name           VARCHAR(200) NOT NULL,
+    description    TEXT,
+    start_date     DATE,
+    end_date       DATE,
+    created_at     TIMESTAMP    NOT NULL DEFAULT now(),
+    deleted_at     TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ix_pc_series_owner ON pc_series (app_client_id, owner_login_id);
+
+CREATE TABLE IF NOT EXISTS pc_tag (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    name           VARCHAR(80)  NOT NULL,
+    CONSTRAINT uq_pc_tag_owner_name UNIQUE (app_client_id, owner_login_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS pc_sermon_tag (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    sermon_id     BIGINT       NOT NULL,
+    tag_id        BIGINT       NOT NULL,
+    CONSTRAINT uq_pc_sermon_tag UNIQUE (sermon_id, tag_id)
+);
+CREATE INDEX IF NOT EXISTS ix_pc_sermon_tag_client ON pc_sermon_tag (app_client_id, tag_id);
+
+CREATE TABLE IF NOT EXISTS pc_recent (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    sermon_id      BIGINT       NOT NULL,
+    viewed_at      TIMESTAMP    NOT NULL,
+    CONSTRAINT uq_pc_recent UNIQUE (app_client_id, owner_login_id, sermon_id)
+);
+CREATE INDEX IF NOT EXISTS ix_pc_recent_owner ON pc_recent (app_client_id, owner_login_id, viewed_at);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Pastor's Corner Phases C–G (2026-12-02): Bible text + cross-references
+-- (loaded at start-up by BibleTextLoader, no tenant), favourites, book library,
+-- voice captures, meaning-search chunks, private documents. Additive only.
+-- ─────────────────────────────────────────────────────────────────────────────
+ALTER TABLE pc_sermon ADD COLUMN IF NOT EXISTS embedded_at TIMESTAMP;
+
+CREATE TABLE IF NOT EXISTS pc_bible_verse (
+    id          BIGSERIAL PRIMARY KEY,
+    translation VARCHAR(8) NOT NULL,
+    book_no     INTEGER    NOT NULL,
+    chapter     INTEGER    NOT NULL,
+    verse       INTEGER    NOT NULL,
+    text        TEXT       NOT NULL,
+    CONSTRAINT uq_pc_bible_verse UNIQUE (translation, book_no, chapter, verse)
+);
+
+CREATE TABLE IF NOT EXISTS pc_bible_xref (
+    id            BIGSERIAL PRIMARY KEY,
+    from_book     INTEGER NOT NULL,
+    from_chapter  INTEGER NOT NULL,
+    from_verse    INTEGER NOT NULL,
+    to_book       INTEGER NOT NULL,
+    to_chapter    INTEGER NOT NULL,
+    to_verse_from INTEGER NOT NULL,
+    to_verse_to   INTEGER NOT NULL,
+    votes         INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pc_xref_from ON pc_bible_xref (from_book, from_chapter, from_verse);
+
+CREATE TABLE IF NOT EXISTS pc_favorite_ref (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    book_no        INTEGER      NOT NULL,
+    chapter        INTEGER      NOT NULL,
+    verse_from     INTEGER,
+    verse_to       INTEGER,
+    translation    VARCHAR(8),
+    note           VARCHAR(1000),
+    created_at     TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pc_fav_ref_owner ON pc_favorite_ref (app_client_id, owner_login_id);
+
+CREATE TABLE IF NOT EXISTS pc_book (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    title          VARCHAR(300) NOT NULL,
+    author         VARCHAR(200),
+    publisher      VARCHAR(200),
+    isbn           VARCHAR(20),
+    category       VARCHAR(100),
+    link           VARCHAR(500),
+    notes          TEXT,
+    created_at     TIMESTAMP    NOT NULL,
+    updated_at     TIMESTAMP,
+    deleted_at     TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ix_pc_book_owner ON pc_book (app_client_id, owner_login_id);
+
+CREATE TABLE IF NOT EXISTS pc_book_note (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    book_id       BIGINT       NOT NULL,
+    page          VARCHAR(40),
+    note          TEXT         NOT NULL,
+    created_at    TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pc_book_note_book ON pc_book_note (app_client_id, book_id);
+
+CREATE TABLE IF NOT EXISTS pc_sermon_book (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    sermon_id     BIGINT       NOT NULL,
+    book_id       BIGINT       NOT NULL,
+    pages         VARCHAR(200),
+    CONSTRAINT uq_pc_sermon_book UNIQUE (sermon_id, book_id)
+);
+CREATE INDEX IF NOT EXISTS ix_pc_sermon_book_client ON pc_sermon_book (app_client_id, book_id);
+
+CREATE TABLE IF NOT EXISTS pc_voice_capture (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    sermon_id      BIGINT,
+    transcript     TEXT         NOT NULL,
+    created_at     TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pc_voice_owner ON pc_voice_capture (app_client_id, owner_login_id, created_at);
+
+CREATE TABLE IF NOT EXISTS pc_document (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    title          VARCHAR(300) NOT NULL,
+    file_name      VARCHAR(300),
+    content_type   VARCHAR(120),
+    size_bytes     BIGINT,
+    page_count     INTEGER,
+    status         VARCHAR(20),
+    file_data      BYTEA,
+    created_at     TIMESTAMP    NOT NULL,
+    deleted_at     TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ix_pc_document_owner ON pc_document (app_client_id, owner_login_id);
+
+CREATE TABLE IF NOT EXISTS pc_doc_page (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    document_id   BIGINT       NOT NULL,
+    page_no       INTEGER      NOT NULL,
+    text          TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_pc_doc_page_doc ON pc_doc_page (app_client_id, document_id, page_no);
+
+CREATE TABLE IF NOT EXISTS pc_chunk (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    owner_login_id BIGINT       NOT NULL,
+    source_kind    VARCHAR(10)  NOT NULL,
+    source_id      BIGINT       NOT NULL,
+    section_id     BIGINT,
+    section_kind   VARCHAR(20),
+    page_no        INTEGER,
+    chunk_text     TEXT         NOT NULL,
+    embedding      BYTEA,
+    model          VARCHAR(60),
+    created_at     TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_pc_chunk_owner  ON pc_chunk (app_client_id, owner_login_id, source_kind);
+CREATE INDEX IF NOT EXISTS ix_pc_chunk_source ON pc_chunk (app_client_id, source_kind, source_id);
