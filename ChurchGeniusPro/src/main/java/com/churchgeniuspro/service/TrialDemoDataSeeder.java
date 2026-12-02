@@ -64,6 +64,12 @@ public class TrialDemoDataSeeder {
     private final WorshipInstrumentRepository       worshipInstrumentRepo;
     private final WorshipGroupMemberRepository      worshipMemberRepo;
 
+    /** Pastor's Corner sample sermons (2026-12-02). Absent in unit tests that build this class by hand. */
+    private PastorDemoSeeder pastorDemo;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPastorDemo(PastorDemoSeeder pastorDemo) { this.pastorDemo = pastorDemo; }
+
     /** Used only to back-date creation timestamps the entities force to "now". Absent in unit tests. */
     @PersistenceContext
     private EntityManager em;
@@ -119,6 +125,7 @@ public class TrialDemoDataSeeder {
         counts.put("prayerRequests",     seedPrayer(clientId, today));
         counts.put("unsubscribed",       seedUnsubscribed(clientId, members, today));
         counts.put("worship",            seedWorship(clientId, members));
+        if (pastorDemo != null) counts.put("pastorsCorner", pastorDemo.seed(clientId, today));
         log.info("TrialDemoDataSeeder: {} → {}", clientId, counts);
         return counts;
     }
@@ -137,6 +144,7 @@ public class TrialDemoDataSeeder {
         m.put("prayerRequests",     !hasPrayer(clientId));
         m.put("unsubscribed",       !hasUnsubscribed(clientId));
         m.put("worship",            !hasWorship(clientId));
+        if (pastorDemo != null) m.put("pastorsCorner", pastorDemo.wouldFill(clientId));
         return m;
     }
 
