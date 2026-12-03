@@ -4442,6 +4442,39 @@ async function loadFamilyData() {
   }
 }
 
+/* Family photo for the member portal "My Family" view — mirrors the staff View Family page. */
+var FAMILY_DEFAULT_SVG =
+  '<svg viewBox="0 0 80 80" style="width:100%;height:100%;display:block;" role="img" aria-label="No family photo">' +
+    '<defs><linearGradient id="mhFamBg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#f7eef3"/><stop offset="1" stop-color="#e9d6e0"/></linearGradient></defs>' +
+    '<rect width="80" height="80" fill="url(#mhFamBg)"/>' +
+    '<g fill="#673147">' +
+      '<circle cx="25" cy="30" r="8" opacity=".38"/><path d="M11 62c0-9 6.3-15 14-15s14 6 14 15z" opacity=".38"/>' +
+      '<circle cx="55" cy="30" r="8" opacity=".38"/><path d="M41 62c0-9 6.3-15 14-15s14 6 14 15z" opacity=".38"/>' +
+      '<circle cx="40" cy="39" r="7" opacity=".7"/><path d="M28 66c0-8 5.4-13 12-13s12 5 12 13z" opacity=".7"/>' +
+    '</g></svg>';
+function famSafePhotoSrc(src) {
+  if (!src || typeof src !== 'string') return null;
+  if (/^data:image\/(png|jpe?g|gif|webp|bmp);base64,[a-z0-9+/=\s]+$/i.test(src)) return src;
+  if (/^\/[^\s"'<>]*$/.test(src)) return src;
+  return null;
+}
+function buildFamilyPhotoHeader(ordered) {
+  if (!ordered || !ordered.length) return '';
+  var head = ordered[0];
+  var photo = famSafePhotoSrc(head && head.photoData);
+  var lastName = head && head.lastName ? String(head.lastName).trim() : '';
+  var famName = lastName ? (lastName + ' Family') : 'Our Family';
+  var inner = photo
+    ? '<img src="' + esc(photo) + '" alt="Family photo" style="width:100%;height:100%;object-fit:cover;" />'
+    : FAMILY_DEFAULT_SVG;
+  return '<div style="display:flex;flex-direction:column;align-items:center;margin-bottom:18px;">'
+    + '<div style="width:96px;height:96px;border-radius:16px;overflow:hidden;border:2px solid #f0e0e7;background:#faf3f7;box-shadow:0 1px 4px rgba(0,0,0,.06);">'
+    + inner + '</div>'
+    + '<div style="margin-top:8px;font-size:13px;font-weight:700;color:#673147;">' + esc(famName) + '</div>'
+    + '</div>';
+}
+
 function renderFamilyTable(members) {
   var container = document.getElementById('familyCards');
   if (!container) return;
@@ -4462,7 +4495,7 @@ function renderFamilyTable(members) {
       + '<span style="width:110px;font-weight:600;color:#888;flex-shrink:0;">' + label + '</span>'
       + '<span style="color:#333;">' + esc(val) + '</span></div>';
   }
-  var html = ordered.map(function(m, i) {
+  var html = buildFamilyPhotoHeader(ordered) + ordered.map(function(m, i) {
     var name = m.displayName || ((m.firstName||'')+' '+(m.lastName||'')).trim();
     var isPrimary = i === 0 && (m.role==='Head'||m.role==='Head of Household');
     var roleBadge = isPrimary
@@ -4512,9 +4545,9 @@ async function loadFamilyViewData() {
     function row(label,val) { return val ? '<div style="display:flex;gap:8px;margin-bottom:6px;font-size:13px;"><span style="width:120px;font-weight:600;color:#888;flex-shrink:0;">' + label + '</span><span>' + esc(val) + '</span></div>' : ''; }
     var MONTHS_V = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
 
-    var html = '';
     var ordered = members.filter(function(m){ return m.role==='Head'||m.role==='Head of Household'; })
                          .concat(members.filter(function(m){ return m.role!=='Head'&&m.role!=='Head of Household'; }));
+    var html = buildFamilyPhotoHeader(ordered);
     ordered.forEach(function(m, i) {
       var name = m.displayName || ((m.firstName||'')+' '+(m.lastName||'')).trim();
       var bday = m.birthdayMonth ? ((MONTHS_V[m.birthdayMonth]||'')+' '+(m.birthdayDay||'')+' '+(m.birthdayYear||'')).trim() : '';
