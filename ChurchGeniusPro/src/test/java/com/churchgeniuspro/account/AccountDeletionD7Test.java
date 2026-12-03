@@ -77,7 +77,7 @@ class AccountDeletionD7Test {
             when(dash.findByUsernameAndClientId(any(), any())).thenReturn(Optional.empty());
         }
 
-        @Test @DisplayName("deletes the login, erases contact details, revokes tokens and devices, tells the church")
+        @Test @DisplayName("closes the login (soft delete, restorable), revokes tokens and devices, tells the church")
         void deletes() {
             StaffAccountDeletionService.Outcome o = svc.deleteOwnLogin(REF, 7, CID, PW);
             assertThat(o.ok()).isTrue();
@@ -90,9 +90,17 @@ class AccountDeletionD7Test {
             assertThat(user.isDeleteFlag()).isTrue();
             assertThat(user.isEnabled()).isFalse();
             assertThat(user.getEmail()).isEqualTo("deleted-7@deleted.invalid");
-            assertThat(user.getPhone()).isNull();
-            assertThat(user.getAddress1()).isNull();
-            assertThat(user.getCity()).isNull();
+            // soft delete (2026-12-03): the e-mail is released on the staff record but kept on the
+            // login row for a Service Admin restore; phone, address and permissions stay
+            assertThat(login.getDeletedUsername()).isEqualTo("ruth");
+            assertThat(login.getDeletedEmail()).isEqualTo("ruth@example.org");
+            assertThat(login.getDeletedKind()).isEqualTo("STAFF");
+            assertThat(login.getDeletedAt()).isNotNull();
+            assertThat(user.getPhone()).isEqualTo("913-555-0100");
+            assertThat(user.getAddress1()).isEqualTo("1 Main");
+            assertThat(user.getCity()).isEqualTo("Olathe");
+            verify(perms, never()).delete(any());
+            verify(consents, never()).deleteAll(any());
             assertThat(user.getFirstName()).isEqualTo("Ruth");           // kept for history
             assertThat(tok.getRevokedAt()).isNotNull();
             verify(remember).revokeAllFor(55);

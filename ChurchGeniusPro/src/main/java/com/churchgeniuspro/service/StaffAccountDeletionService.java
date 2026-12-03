@@ -27,11 +27,12 @@ import java.util.HexFormat;
 /**
  * App Store readiness D7 — a staff login deletes ITSELF (Apple 5.1.1(v)).
  *
- * <h3>Deleted</h3>
- * The {@code signup} login (password erased, username and client id released, unlinked, every
- * remembered device revoked), the {@code app_user} staff record (marked deleted and disabled,
- * e-mail / phone / address erased), the person's saved permissions, personal access tokens,
- * push subscriptions, AI-consent answers, favourites, dashboard layout and trial-tip state.
+ * <h3>Closed (soft delete, 2026-12-03)</h3>
+ * The {@code signup} login (password erased, username and client id released, every remembered
+ * device revoked; original username and e-mail kept on the row for a Service Admin restore —
+ * {@link DeletedAccountService}), the {@code app_user} staff record (marked deleted and disabled,
+ * its e-mail released), personal access tokens (revoked) and push subscriptions. Saved
+ * permissions, AI-consent answers, favourites, dashboard layout and alert settings are kept.
  *
  * <h3>Kept</h3>
  * Records the person entered for the church (gifts, expenses, follow-ups …) keep the name they
@@ -121,9 +122,12 @@ public class StaffAccountDeletionService {
         String toEmail = user.getEmail();
         String name = ((user.getFirstName() == null ? "" : user.getFirstName()) + " "
                 + (user.getLastName() == null ? "" : user.getLastName())).trim();
-        String username = login.getUsername();
 
-        // 1. The login.
+        // 1. The login. Closed, not erased (2026-12-03): what a restore needs is kept on the row.
+        login.setDeletedUsername(login.getUsername());
+        login.setDeletedAt(java.time.Instant.now());
+        login.setDeletedKind(DeletedAccountService.KIND_STAFF);
+        login.setDeletedEmail(toEmail);
         login.setDeleted(true);
         login.setActive(false);
         login.setPassword("");
@@ -135,20 +139,17 @@ public class StaffAccountDeletionService {
         logins.save(login);
         rememberMe.revokeAllFor(login.getId());
 
-        // 2. The staff record: off, contact details erased, name kept for history.
+        // 2. The staff record: off. Its e-mail is released (the address can be invited again);
+        //    the original is on the login row for a restore. Phone, address and permissions stay.
         user.setDeleteFlag(true);
         user.setEnabled(false);
-        user.setLinkGroup(null);
         user.setEmail("deleted-" + user.getId() + "@deleted.invalid");
-        user.setPhone(null);
-        user.setAddress1(null); user.setAddress2(null); user.setCity(null);
-        user.setState(null); user.setCountry(null); user.setPinCode(null);
-        user.setPrivileges(null);
         user.setInviteToken(null);
         users.save(user);
 
-        // 3. Everything that exists only for this login.
-        permissions.findByAppUserId(appUserId).ifPresent(permissions::delete);
+        // 3. Access ends: API tokens revoked (never restored), push notifications off.
+        //    Permissions, AI data-sharing answers, favourites, dashboard layout and alert
+        //    settings are KEPT (soft delete) so a restored login finds them again.
         tokens.findByAppClientIdAndAppUserIdOrderByCreatedAtDesc(appClientId, appUserId).forEach(t -> {
             if (t.getRevokedAt() == null) { t.setRevokedAt(LocalDateTime.now()); t.setRevokedBy("account-deleted"); tokens.save(t); }
         });
@@ -156,19 +157,12 @@ public class StaffAccountDeletionService {
             ps.setActive(false);
             pushSubs.save(ps);
         }
-        consents.deleteAll(consents.findByAppClientIdAndLoginId(appClientId, login.getId()));
-        if (username != null) {
-            favorites.findByClientIdAndUserRefOrderBySortOrderAscIdAsc(appClientId, "user:" + username).forEach(favorites::delete);
-            dashboardPrefs.findByUsernameAndClientId(username, appClientId).ifPresent(dashboardPrefs::delete);
-            tipState.findByClientIdAndUsername(appClientId, username).forEach(tipState::delete);
-            if (entryAlerts != null) entryAlerts.deleteForLogin(appClientId, username);
-        }
 
         // 4. Tell the church owner (bell on /viewusers) — never blocks.
         notifications.record(appClientId, PublicSubmissionNotificationService.Type.ACCOUNT_DELETION,
                 "Staff login deleted",
-                (name.isBlank() ? "A staff member" : name) + " deleted their own staff login (" + user.getRole()
-                        + "). Records they entered keep their name.",
+                (name.isBlank() ? "A staff member" : name) + " closed their own staff login (" + user.getRole()
+                        + "). Records they entered keep their name. ChurchGeniusPro support can restore the login if it is needed again.",
                 user.getId() == null ? null : user.getId().longValue());
 
         log.info("Staff login deleted by its owner: signup id={} app_user id={} church={}", login.getId(), appUserId, appClientId);
@@ -182,7 +176,8 @@ public class StaffAccountDeletionService {
             String safe = name == null ? "" : name.replace("<", "&lt;").replace(">", "&gt;");
             String html = "<p>Hello " + safe + ",</p>"
                     + "<p>Your ChurchGeniusPro staff login has been deleted as you requested. You can no longer "
-                    + "sign in with it, and every device it was remembered on has been signed out.</p>"
+                    + "sign in with it, and every device it was remembered on has been signed out. The closed login is "
+                    + "kept on file; if you need it back, write to support@churchgeniuspro.com.</p>"
                     + "<p>Records you entered for your church (for example gifts or expenses) stay in the church's "
                     + "history with your name, because the church needs them for its accounts.</p>"
                     + "<p>If you did not request this, contact your church immediately.</p>";

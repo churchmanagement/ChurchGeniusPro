@@ -30,6 +30,7 @@
     .ap-btn.ghost { background:#fff; color:#b71c1c; }
     .ap-btn[disabled] { opacity:.6; cursor:default; }
     .ap-msg { margin-top:10px; font-size:13px; }
+    .ap-warn { margin-top:12px; padding:10px 12px; border:1.5px solid #b71c1c; border-radius:8px; background:#fdecea; color:#7f1d1d; font-size:13px; }
     .ap-msg.err { color:#b71c1c; }
     .ap-msg.ok { color:#1b5e20; }
     .ap-status { background:#fdf5f7; border:1px solid #f0d9e0; border-radius:10px; padding:12px 14px; font-size:14px; margin:8px 0; }
@@ -64,12 +65,15 @@
           <p>Deletes <b>your</b> staff login straight away:</p>
           <ul>
             <li>you can no longer sign in, and every device you are signed in on is signed out;</li>
-            <li>your e-mail, phone and address are removed from your staff record, with your permissions, access tokens, push notifications and AI data-sharing answers.</li>
+            <li>your staff record is switched off, your access tokens are revoked and push notifications stop.</li>
           </ul>
+          <p>The closed login is kept on file. If it is needed again, ChurchGeniusPro support can restore it.</p>
           <p>Records you entered for the church (for example gifts, expenses or follow-ups) stay in the church's history with your name, because the church needs them for its accounts.</p>
           <label class="ap-field">Your password<input type="password" id="apStaffPw" autocomplete="current-password" /></label>
-          <label class="ap-check"><input type="checkbox" id="apStaffConfirm" /> <span>I understand my login will be deleted and cannot be restored.</span></label>
+          <label class="ap-check"><input type="checkbox" id="apStaffConfirm" /> <span>I understand my login will be deleted and I will no longer be able to sign in.</span></label>
+          <div class="ap-warn ap-hidden" id="apStaffWarn" role="alert"><b>⚠️ Warning: your login will be deleted.</b> You will be signed out now and will not be able to sign in again. Press <b>Yes, delete my login</b> to continue, or <b>Cancel</b> to keep it.</div>
           <button class="ap-btn" id="apStaffBtn" type="button">Delete my login</button>
+          <button class="ap-btn ghost ap-hidden" id="apStaffCancel" type="button">Cancel</button>
           <div class="ap-msg" id="apStaffMsg" role="status" aria-live="polite"></div>
         </section>
 
@@ -139,18 +143,33 @@
       }).catch(function () { show($('apOtherCard'), true); });
     }
 
+    /* Final warning step (2026-12-03): the first press shows the warning, the second one deletes. */
+    var staffArmed = false;
+    function staffDisarm() {
+      staffArmed = false;
+      show($('apStaffWarn'), false); show($('apStaffCancel'), false);
+      var b = $('apStaffBtn'); b.disabled = false; b.textContent = 'Delete my login';
+    }
+    $('apStaffCancel').addEventListener('click', function () { staffDisarm(); msg('apStaffMsg', ''); });
     $('apStaffBtn').addEventListener('click', function () {
       var pw = $('apStaffPw').value, ok = $('apStaffConfirm').checked;
       if (!pw) return msg('apStaffMsg', 'Enter your password.');
       if (!ok) return msg('apStaffMsg', 'Tick the box to confirm.');
-      var b = this; b.disabled = true; b.textContent = 'Deleting…'; msg('apStaffMsg', '');
+      var b = this;
+      if (!staffArmed) {
+        staffArmed = true; msg('apStaffMsg', '');
+        show($('apStaffWarn'), true); show($('apStaffCancel'), true);
+        b.textContent = 'Yes, delete my login';
+        return;
+      }
+      b.disabled = true; b.textContent = 'Deleting…'; msg('apStaffMsg', '');
       api('/api/account/staff/delete', { password: pw, confirm: true }).then(function (res) {
-        if (!res.ok) { b.disabled = false; b.textContent = 'Delete my login'; return msg('apStaffMsg', res.d.error || 'Could not delete the login.'); }
+        if (!res.ok) { staffDisarm(); return msg('apStaffMsg', res.d.error || 'Could not delete the login.'); }
         msg('apStaffMsg', res.d.message || 'Your staff login has been deleted.', true);
         try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
         // the session is gone: leave at once, before any background call reports it as "expired"
         window.location.replace('/login');
-      }).catch(function () { b.disabled = false; b.textContent = 'Delete my login'; msg('apStaffMsg', 'Could not reach the server. Try again.'); });
+      }).catch(function () { staffDisarm(); msg('apStaffMsg', 'Could not reach the server. Try again.'); });
     });
 
     $('apChurchBtn').addEventListener('click', function () {

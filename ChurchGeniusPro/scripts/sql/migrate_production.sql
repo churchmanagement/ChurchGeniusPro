@@ -3079,3 +3079,21 @@ CREATE TABLE IF NOT EXISTS pc_chunk (
 );
 CREATE INDEX IF NOT EXISTS ix_pc_chunk_owner  ON pc_chunk (app_client_id, owner_login_id, source_kind);
 CREATE INDEX IF NOT EXISTS ix_pc_chunk_source ON pc_chunk (app_client_id, source_kind, source_id);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-03: Soft delete of a login by its own user ("Delete my account" in the
+-- Member Portal, "Delete my login" on Account & Privacy). Four NEW nullable columns
+-- on signup hold what a Service Admin restore needs (Service Admin → Deleted
+-- Accounts). No existing row is changed; logins closed before this change keep
+-- NULL here and are not restorable. Hibernate adds the same columns on start.
+-- Safe to run twice.
+-- ─────────────────────────────────────────────────────────────────────────────
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'signup') THEN
+        ALTER TABLE signup ADD COLUMN IF NOT EXISTS deleted_username VARCHAR(255);
+        ALTER TABLE signup ADD COLUMN IF NOT EXISTS deleted_at       TIMESTAMP(6) WITH TIME ZONE;
+        ALTER TABLE signup ADD COLUMN IF NOT EXISTS deleted_kind     VARCHAR(16);
+        ALTER TABLE signup ADD COLUMN IF NOT EXISTS deleted_email    VARCHAR(255);
+    END IF;
+END $$;

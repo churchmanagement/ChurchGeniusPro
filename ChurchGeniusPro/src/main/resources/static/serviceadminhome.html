@@ -877,6 +877,25 @@
     </div>
   </div>
 
+  <!-- ── Deleted accounts (soft delete + restore, 2026-12-03) ───────────── -->
+  <div class="list-card" id="deletedAccountsCard">
+    <div class="list-card-header">
+      <span class="list-card-title">♻️ Deleted Accounts</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" style="font-size:12px;padding:6px 16px;" onclick="loadDeletedAccounts()">↻ Refresh</button>
+      </div>
+    </div>
+    <div style="padding:0 24px 20px;">
+      <div style="font-size:12px;color:#888;padding:12px 0 10px;">
+        Logins closed by their own user: <b>Delete my account</b> in the Member Portal and <b>Delete my login</b> on Account &amp; Privacy.
+        The login is kept until you decide. <b>Restore</b> makes it active again with the same username; the old password was erased,
+        so the person sets a new one with Forgot Password (they get an e-mail saying so).
+      </div>
+      <div id="deletedAccountsBody"><div style="color:#aaa;font-size:13px;">Loading…</div></div>
+      <div id="deletedAccountsMsg" style="font-size:13px;margin-top:10px;" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
   <!-- ── Event Retention (dry run, 2026-11-02) ───────────── -->
   <div class="list-card" id="eventRetentionCard">
     <div class="list-card-header">
@@ -3267,6 +3286,64 @@
       loadChurchDeletions();
     } catch (e) { msg.style.color = '#c62828'; msg.textContent = e.message; }
   }
+  /* ── Deleted accounts: soft delete + restore (2026-12-03) ── */
+  let deletedAccountArmed = null;
+  async function loadDeletedAccounts() {
+    const el = document.getElementById('deletedAccountsBody');
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const th = 'text-align:left;padding:7px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#888;border-bottom:2px solid #e8eaf0;';
+    const td = 'padding:7px 10px;border-bottom:1px solid #f0f1f5;vertical-align:top;';
+    const when = v => v ? esc(String(v).replace('T', ' ').slice(0, 16)) : '';
+    deletedAccountArmed = null;
+    try {
+      const r = await fetch('/api/serviceadmin/deleted-accounts', { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
+      const rows = d.accounts || [];
+      if (!rows.length) { el.innerHTML = '<div style="color:#aaa;font-size:13px;">No deleted accounts.</div>'; return; }
+      el.innerHTML = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>'
+        + '<th style="' + th + '">Church</th><th style="' + th + '">Person</th><th style="' + th + '">Type</th><th style="' + th + '">Username</th><th style="' + th + '">Deleted</th><th style="' + th + '">Action</th></tr></thead><tbody>'
+        + rows.map(x => '<tr><td style="' + td + '"><b>' + esc(x.churchName || '—') + '</b><br><span style="color:#888;font-size:12px;">' + esc(x.churchClientId) + '</span></td>'
+          + '<td style="' + td + '">' + esc(x.name || '—') + '<br><span style="color:#888;font-size:12px;">' + esc(x.email) + '</span></td>'
+          + '<td style="' + td + '">' + (x.kind === 'STAFF' ? 'Staff' + (x.role ? ' (' + esc(x.role) + ')' : '') : 'Member Portal') + '</td>'
+          + '<td style="' + td + '">' + esc(x.username) + '</td>'
+          + '<td style="' + td + '">' + when(x.deletedAt) + '</td>'
+          + '<td style="' + td + '">' + (x.recordFound
+              ? '<button class="btn-primary" id="daBtn' + Number(x.id) + '" style="font-size:12px;padding:4px 12px;" onclick="restoreDeletedAccount(' + Number(x.id) + ')">Restore</button>'
+              : '<span style="color:#888;font-size:12px;">The member or staff record no longer exists</span>') + '</td></tr>').join('')
+        + '</tbody></table></div>';
+    } catch (e) {
+      el.innerHTML = '<div style="color:#c62828;font-size:13px;">Could not load deleted accounts: ' + esc(e.message) + '</div>';
+    }
+  }
+  /* Two presses: the first asks, the second restores (no browser dialog). */
+  async function restoreDeletedAccount(id) {
+    const msg = document.getElementById('deletedAccountsMsg');
+    const btn = document.getElementById('daBtn' + id);
+    if (deletedAccountArmed !== id) {
+      deletedAccountArmed = id;
+      document.querySelectorAll('[id^="daBtn"]').forEach(b => { b.textContent = 'Restore'; });
+      if (btn) btn.textContent = 'Press again to restore';
+      msg.style.color = '#555'; msg.textContent = 'Press the button again to make this login active.';
+      return;
+    }
+    deletedAccountArmed = null;
+    if (btn) { btn.disabled = true; btn.textContent = 'Restoring…'; }
+    try {
+      const r = await fetch('/api/serviceadmin/deleted-accounts/' + id + '/restore', { method: 'POST' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      await loadDeletedAccounts();
+      msg.style.color = '#2e7d32'; msg.textContent = d.message || 'Restored.';
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Restore'; }
+      msg.style.color = '#c62828'; msg.textContent = e.message;
+    }
+  }
+  window.loadDeletedAccounts = loadDeletedAccounts;
+  window.restoreDeletedAccount = restoreDeletedAccount;
+  loadDeletedAccounts();
+
   window.loadChurchDeletions = loadChurchDeletions;
   window.churchDeletionDryRun = churchDeletionDryRun;
   window.churchDeletionExecute = churchDeletionExecute;
@@ -7577,7 +7654,7 @@
   var TABS = {
     client:   ['registerPanelWrap', 'registeredClientsCard', 'trialRequestCard', 'trialLinkCard', 'subscriptionRequestCard', 'testDataCard'],
     data:     ['etlOverviewCard', 'backupCard', 'trialBackfillCard'],
-    platform: ['churchDeletionCard', 'eventRetentionCard', 'platformSettingsCard'],
+    platform: ['churchDeletionCard', 'deletedAccountsCard', 'eventRetentionCard', 'platformSettingsCard'],
     health:   ['acctHealthCard'],
     billing:  ['billingCard', 'plansCard', 'promoCard', 'promoReportCard'],
     support:  ['ticketCard', 'messagingCard']

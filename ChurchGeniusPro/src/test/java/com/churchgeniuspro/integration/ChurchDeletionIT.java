@@ -65,6 +65,7 @@ class ChurchDeletionIT {
     @Autowired TestDataService testData;
     @Autowired ChurchDeletionService churchDeletion;
     @Autowired StaffAccountDeletionService staffDeletion;
+    @Autowired com.churchgeniuspro.service.DeletedAccountService deletedAccounts;
     @Autowired JdbcTemplate jdbc;
 
     String churchA, churchB;
@@ -118,8 +119,25 @@ class ChurchDeletionIT {
         assertThat(after.get("delete_flag")).isEqualTo(true);
         assertThat(after.get("enabled")).isEqualTo(false);
         assertThat((String) after.get("email")).endsWith("@deleted.invalid");
-        assertThat(after.get("phone")).isNull();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM signup WHERE username = ?", Integer.class, admin.get("username"))).isZero();
+
+        // 2026-12-03: soft delete — the closed login is listed for the Service Admin and can be restored
+        Map<String, Object> closed = jdbc.queryForMap("SELECT id, deleted_kind, deleted_email FROM signup WHERE deleted_username = ?", admin.get("username"));
+        assertThat(closed.get("deleted_kind")).isEqualTo("STAFF");
+        int signupId = ((Number) closed.get("id")).intValue();
+        assertThat(deletedAccounts.list()).anySatisfy(m -> {
+            assertThat(((Number) m.get("id")).intValue()).isEqualTo(signupId);
+            assertThat(m.get("churchClientId")).isEqualTo(churchB);
+            assertThat(m.get("recordFound")).isEqualTo(true);
+        });
+        assertThat(deletedAccounts.restore(signupId, "service-admin:it").ok()).isTrue();
+        Map<String, Object> back = jdbc.queryForMap("SELECT delete_flag, enabled, email FROM app_user WHERE id = ?", appUserId);
+        assertThat(back.get("delete_flag")).isEqualTo(false);
+        assertThat(back.get("enabled")).isEqualTo(true);
+        assertThat(back.get("email")).isEqualTo(closed.get("deleted_email"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM signup WHERE username = ? AND deleted = false AND active = true "
+                + "AND client_id = ? AND deleted_username IS NULL", Integer.class, admin.get("username"), ref)).isEqualTo(1);
+        assertThat(deletedAccounts.restore(signupId, "service-admin:it").status()).isEqualTo(404);
 
         Map<String, Object> sa = cred(credsB, "SuperAdmin");
         Map<String, Object> saRow = jdbc.queryForMap("SELECT u.id, u.user_id FROM app_user u JOIN signup s ON s.client_id = u.user_id "

@@ -470,6 +470,7 @@ public class FamilyController {
         HttpSession fs = request.getSession(false);
         if (fs != null && !isFamilyManager(fs) && !memberHasFamilyGrant(fs)) {
             keepRecordedRoleAndBirthDate(bo, appClientId);
+            keepChurchManagedSettings(bo, id, appClientId);
         }
 
         try {
@@ -691,6 +692,33 @@ public class FamilyController {
                 m.setBirthdayMonth(null);
                 m.setBirthdayDay(null);
                 m.setBirthdayYear(null);
+            }
+        }
+    }
+
+    /**
+     * Member Portal rule (2026-12-03): Category (Member / Guest / Visitor), Inactive and
+     * Disable Alerts are the church's settings. On the "own family" path every saved person
+     * keeps what the church recorded, a person added here starts as an active Member with
+     * alerts on, and the family's own Inactive flag is not changed. The page greys these
+     * fields out; this is the rule that actually holds when a request is sent by hand.
+     */
+    void keepChurchManagedSettings(com.churchgeniuspro.model.FamilyBO bo, Integer familyId, String appClientId) {
+        if (bo == null) return;
+        bo.setInactive(familyService.isFamilyInactive(familyId, appClientId));
+        if (bo.getMembers() == null) return;
+        for (com.churchgeniuspro.model.FamilyMemberBO m : bo.getMembers()) {
+            if (m == null) continue;
+            com.churchgeniuspro.hibernate.FamilyMember stored = (m.getId() == null || m.getId() == 0) ? null
+                    : familyMemberRepository.findByIdAndTenant(m.getId(), appClientId).orElse(null);
+            if (stored != null) {
+                m.setMemberType(stored.getMemberType());
+                m.setInactive(stored.isInactive());
+                m.setDisableAlerts(stored.isDisableAlerts());
+            } else {
+                m.setMemberType("Member");
+                m.setInactive(false);
+                m.setDisableAlerts(false);
             }
         }
     }
