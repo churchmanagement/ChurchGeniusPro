@@ -251,9 +251,9 @@ public class ClientPromotionService {
                 requireCovers(deal, s.planCode, s.plan);
                 LocalDate start = nextBillingDate(sc);
                 Granted g = adjust ? adjusted(deal, f.terms(), start, notes) : standard(deal, start);
-                requireLower(g.type, g.value, s.regular);
+                requireLower(g.type, g.value, s.regular, s.plan, s.frequency, s.negotiated);
                 fillDeal(a, deal);
-                fillDated(a, s.planCode, s.frequency, start, g, s.regular);
+                fillDated(a, s.planCode, s.frequency, start, g, s.regular, s.plan, s.negotiated);
             }
         } else if (ClientPromotion.MANUAL.equals(kind)) {
             if (notes == null) {
@@ -275,8 +275,8 @@ public class ClientPromotionService {
             } else {
                 LocalDate start = nextBillingDate(sc);
                 Granted g = manual(f.terms(), start);
-                requireLower(g.type, g.value, s.regular);
-                fillDated(a, s.planCode, s.frequency, start, g, s.regular);
+                requireLower(g.type, g.value, s.regular, s.plan, s.frequency, s.negotiated);
+                fillDated(a, s.planCode, s.frequency, start, g, s.regular, s.plan, s.negotiated);
             }
         } else {
             throw new IllegalArgumentException("Choose a promotional deal or a manual discount.");
@@ -335,13 +335,13 @@ public class ClientPromotionService {
             if (g.end.isBefore(AppClock.today()) && ClientPromotion.ACTIVE.equals(a.getStatus())) {
                 throw new IllegalArgumentException("The end date cannot be in the past. To stop the discount now, cancel it.");
             }
-            requireLower(g.type, g.value, regular);
+            requireLower(g.type, g.value, regular, s.plan, s.frequency, s.negotiated);
             a.setDiscountType(g.type);
             a.setDiscountValue(g.value);
             a.setDurationAmount(g.amount);
             a.setDurationUnit(g.unit);
             a.setEndDate(g.end);
-            a.setPromotionalPrice(PromotionService.promotionalPrice(g.type, g.value, regular));
+            a.setPromotionalPrice(AnnualPricing.bestPrice(g.type, g.value, regular, s.plan, s.frequency, s.negotiated));
         }
         a.setManuallyAdjusted(true);
         a.setNotes(notes);
@@ -452,7 +452,7 @@ public class ClientPromotionService {
             if (adjust && notes == null) throw new IllegalArgumentException("Enter a note explaining the changed terms.");
             g = manual(t, start);
         }
-        requireLower(g.type, g.value, regular);
+        requireLower(g.type, g.value, regular, plan, freq, custom != null);
         return new ConversionPlan(a.getId(), true, null, deal, plan.getPlanCode(), freq, start, g.end,
                 g.type, g.value, g.amount, g.unit, adjust, notes);
     }
@@ -481,7 +481,9 @@ public class ClientPromotionService {
         if (plan.adjusted()) a.setManuallyAdjusted(true);
         if (plan.notes() != null) a.setNotes(plan.notes());
         a.setRegularPrice(regular);
-        a.setPromotionalPrice(PromotionService.promotionalPrice(plan.discountType(), plan.discountValue(), regular));
+        a.setPromotionalPrice(AnnualPricing.bestPrice(plan.discountType(), plan.discountValue(), regular,
+                plan.planCode() == null ? null : plans.findByPlanCodeIgnoreCase(plan.planCode()).orElse(null),
+                plan.frequency(), converted != null && Boolean.TRUE.equals(converted.getPriceOverridden())));
         a.setStatus(ClientPromotion.ACTIVE);
         a.setAppliedBy(actor(actor));
         a.setAppliedAt(LocalDateTime.now());
@@ -542,7 +544,7 @@ public class ClientPromotionService {
             a.setPlanCode(s.planCode);
             a.setBillingFrequency(s.frequency);
             a.setRegularPrice(s.regular);
-            a.setPromotionalPrice(PromotionService.promotionalPrice(a.getDiscountType(), a.getDiscountValue(), s.regular));
+            a.setPromotionalPrice(AnnualPricing.bestPrice(a.getDiscountType(), a.getDiscountValue(), s.regular, s.plan, s.frequency, s.negotiated));
             a.setUpdatedAt(LocalDateTime.now());
             a.setUpdatedBy(actor(actor));
             ClientPromotion kept = assignments.save(a);
@@ -587,7 +589,8 @@ public class ClientPromotionService {
                 if (Boolean.TRUE.equals(bo.getPriceOverridden())) custom = SubscriptionLifecycleService.parsePrice(bo.getSubscriptionPrice());
             } catch (IllegalArgumentException ignored) { }
             BigDecimal regular = custom != null ? custom : SubscriptionLifecycleService.listPrice(plan, newFreq);
-            BigDecimal price = regular == null ? null : PromotionService.promotionalPrice(a.getDiscountType(), a.getDiscountValue(), regular);
+            BigDecimal price = regular == null ? null
+                    : AnnualPricing.bestPrice(a.getDiscountType(), a.getDiscountValue(), regular, plan, newFreq, custom != null);
             if (regular == null || regular.signum() <= 0 || price == null || price.compareTo(regular) >= 0) {
                 problem = "On the new " + what + " this discount would no longer lower the price.";
             }
@@ -730,7 +733,9 @@ public class ClientPromotionService {
                 || a.getDiscountType() == null || a.getDiscountValue() == null) {
             return new Quote(regular, regular, null);
         }
-        BigDecimal price = PromotionService.promotionalPrice(a.getDiscountType(), a.getDiscountValue(), regular);
+        // An annual discount and a promotion are never stacked: the customer pays the lower of the two.
+        BigDecimal price = AnnualPricing.bestPrice(a.getDiscountType(), a.getDiscountValue(), regular, plan, freq,
+                Boolean.TRUE.equals(sc.getPriceOverridden()));
         if (price == null || price.compareTo(regular) >= 0) return new Quote(regular, regular, null);   // never raises a price
         return new Quote(regular, price, a);
     }
@@ -784,7 +789,8 @@ public class ClientPromotionService {
                 g = manual(new Terms(a.getDiscountType(), a.getDiscountValue().toPlainString(),
                         a.getDurationAmount(), a.getDurationUnit(), null), start);
             }
-            BigDecimal price = PromotionService.promotionalPrice(g.type, g.value, regular);
+            // regularIn is the plan's list price for the request, never a negotiated one.
+            BigDecimal price = AnnualPricing.bestPrice(g.type, g.value, regular, plan, freq, false);
             if (price == null || price.compareTo(regular) >= 0) return null;
             return new InvoicePromotion(a.getId(), invoiceLabel(a), regular, price,
                     regular.subtract(price).setScale(2, RoundingMode.HALF_UP), g.end, true);
@@ -815,7 +821,9 @@ public class ClientPromotionService {
                 if (freq != null && a.getBillingFrequency() != null && !freq.equals(a.getBillingFrequency())) {
                     return "the discount is for " + word(a.getBillingFrequency()) + " billing";
                 }
-                BigDecimal price = PromotionService.promotionalPrice(a.getDiscountType(), a.getDiscountValue(), regular);
+                SubscriptionPlan datedPlan = planCode == null ? null : plans.findByPlanCodeIgnoreCase(planCode).orElse(null);
+                BigDecimal price = AnnualPricing.bestPrice(a.getDiscountType(), a.getDiscountValue(), regular, datedPlan,
+                        freq != null ? freq : a.getBillingFrequency(), sc != null && Boolean.TRUE.equals(sc.getPriceOverridden()));
                 expected = price == null ? null : regular.subtract(price).setScale(2, RoundingMode.HALF_UP);
             } else {
                 SubscriptionPlan plan = planCode == null ? null : plans.findByPlanCodeIgnoreCase(planCode).orElse(null);
@@ -897,14 +905,23 @@ public class ClientPromotionService {
         return (Promotion.YEARS.equals(unit) ? start.plusYears(amount) : start.plusMonths(amount)).minusDays(1);
     }
 
-    private static void requireLower(String type, BigDecimal value, BigDecimal regular) {
+    private static void requireLower(String type, BigDecimal value, BigDecimal regular,
+                                     SubscriptionPlan plan, String freq, boolean negotiated) {
         if (regular == null || regular.signum() <= 0) {
             throw new IllegalArgumentException("This client has no regular price to discount.");
         }
-        if (Promotion.AMOUNT_OFF.equals(type) && value.compareTo(regular) >= 0) {
-            throw new IllegalArgumentException("$" + value + " off is not less than the client's regular price of $" + regular + ".");
+        // For a yearly client on a discounted annual list price the discount is taken from
+        // the undiscounted annual price; for everyone else base == regular (no change).
+        BigDecimal base = AnnualPricing.promotionBase(plan, freq, regular, negotiated);
+        if (Promotion.AMOUNT_OFF.equals(type) && value.compareTo(base) >= 0) {
+            throw new IllegalArgumentException("$" + value + " off is not less than the client's regular price of $" + base + ".");
         }
-        BigDecimal price = PromotionService.promotionalPrice(type, value, regular);
+        BigDecimal price = AnnualPricing.bestPrice(type, value, regular, plan, freq, negotiated);
+        if (price.compareTo(regular) >= 0 && base.compareTo(regular) > 0) {
+            throw new IllegalArgumentException("This client's annual price of $" + regular + " is already as low as this discount "
+                    + "would make it ($" + PromotionService.promotionalPrice(type, value, base) + " from the regular annual price of $"
+                    + base + "). An annual discount and a promotion are not combined; the client pays whichever is lower.");
+        }
         if (price.compareTo(regular) >= 0) {
             throw new IllegalArgumentException("This discount would not lower the client's regular price of $" + regular + ".");
         }
@@ -936,7 +953,8 @@ public class ClientPromotionService {
         a.setDealDurationUnit(deal.getDurationUnit());
     }
 
-    private static void fillDated(ClientPromotion a, String planCode, String freq, LocalDate start, Granted g, BigDecimal regular) {
+    private static void fillDated(ClientPromotion a, String planCode, String freq, LocalDate start, Granted g, BigDecimal regular,
+                                  SubscriptionPlan plan, boolean negotiated) {
         a.setPlanCode(planCode);
         a.setBillingFrequency(freq);
         a.setStartDate(start);
@@ -946,7 +964,7 @@ public class ClientPromotionService {
         a.setDurationAmount(g.amount);
         a.setDurationUnit(g.unit);
         a.setRegularPrice(regular);
-        a.setPromotionalPrice(PromotionService.promotionalPrice(g.type, g.value, regular));
+        a.setPromotionalPrice(AnnualPricing.bestPrice(g.type, g.value, regular, plan, freq, negotiated));
         if (ClientPromotion.DEAL.equals(a.getKind())) {
             a.setManuallyAdjusted(!Objects.equals(g.type, a.getDealDiscountType())
                     || g.value.compareTo(a.getDealDiscountValue()) != 0
@@ -958,6 +976,8 @@ public class ClientPromotionService {
 
     private static final class Situation {
         String planCode; SubscriptionPlan plan; boolean trial; String frequency; BigDecimal regular; String refusal;
+        /** True when the client pays a custom (negotiated) price rather than the plan's list price. */
+        boolean negotiated;
     }
 
     private Situation situation(ServiceClient sc) {
@@ -966,6 +986,7 @@ public class ClientPromotionService {
         s.plan = planOf(sc);
         s.trial = TrialPolicy.TRIAL_PLAN_CODE.equalsIgnoreCase(s.planCode);
         s.frequency = BillingService.frequencyOf(sc);
+        s.negotiated = Boolean.TRUE.equals(sc.getPriceOverridden());
         s.regular = s.trial ? null : BillingService.effectivePrice(sc, s.plan, s.frequency);
         if (Boolean.TRUE.equals(sc.getDeleteFlag())) {
             s.refusal = "This client has been deleted.";
@@ -1011,7 +1032,7 @@ public class ClientPromotionService {
             m.put("durationUnit", d.getDurationUnit());
             m.put("planCodes", PromotionService.planList(d));
             if (!s.trial) {
-                BigDecimal price = PromotionService.promotionalPrice(d.getDiscountType(), d.getDiscountValue(), s.regular);
+                BigDecimal price = AnnualPricing.bestPrice(d.getDiscountType(), d.getDiscountValue(), s.regular, s.plan, s.frequency, s.negotiated);
                 m.put("promotionalPrice", price);
                 m.put("lowersPrice", price != null && s.regular != null && price.compareTo(s.regular) < 0);
             }

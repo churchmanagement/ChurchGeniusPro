@@ -34,6 +34,23 @@
     .msg.ok  { display: block; background: #eaf7ee; border: 1px solid #bfe3c9; color: #256b38; }
     .step { display: none; }
     .step.on { display: block; }
+    /* Billing choice (annual billing, 2026-12-07) */
+    .bill-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 620px) { .bill-opts { grid-template-columns: 1fr; } }
+    .bill-opt { position: relative; display: block; border: 1.5px solid #d8d8e0; border-radius: 10px; padding: 14px 14px 12px 42px; cursor: pointer; margin: 0; min-height: 44px; font-weight: 400; }
+    .bill-opt input { position: absolute; left: 14px; top: 16px; width: 18px; height: 18px; padding: 0; accent-color: #673147; }
+    .bill-opt.sel { border-color: #673147; background: #faf5f7; box-shadow: 0 0 0 1px #673147 inset; }
+    .bill-opt:focus-within { outline: 2px solid #673147; outline-offset: 2px; }
+    .bill-opt .bo-title { font-size: 15px; font-weight: 700; color: #2b2b2b; }
+    .bill-opt .bo-price { font-size: 14px; color: #4a4a4a; margin-top: 3px; }
+    .bill-opt .bo-sub { font-size: 12.5px; color: #777; margin-top: 2px; }
+    .bill-opt .bo-badge { display: inline-block; margin-left: 8px; background: #256b38; color: #fff; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px; vertical-align: 1px; }
+    .price-box { margin-top: 12px; border: 1px solid #e3e3ea; border-radius: 10px; padding: 12px 14px; background: #fafafc; font-size: 14px; }
+    .price-box .pr { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+    .price-box .pr span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .price-box .pr.save span:last-child { color: #256b38; font-weight: 600; }
+    .price-box .pr.total { border-top: 1px solid #e3e3ea; margin-top: 6px; padding-top: 9px; font-weight: 700; font-size: 15px; }
+    .price-box .pnote { font-size: 12.5px; color: #777; margin-top: 6px; line-height: 1.5; }
     .done h2 { font-size: 20px; color: #256b38; margin-bottom: 12px; }
     .done p { font-size: 14.5px; line-height: 1.65; margin-bottom: 10px; }
   </style>
@@ -82,9 +99,11 @@
             <label class="req" for="planCode">Plan</label>
             <select id="planCode"><option value="">Choose a plan…</option></select>
           </div>
-          <div id="frequencyWrap">
-            <label for="billingFrequency">Billing</label>
-            <select id="billingFrequency"><option value="MONTHLY">Monthly</option></select>
+          <div id="frequencyWrap" class="full" hidden>
+            <label id="billingLabel">Billing</label>
+            <input type="hidden" id="billingFrequency" value="MONTHLY" />
+            <div class="bill-opts" id="billOpts" role="radiogroup" aria-labelledby="billingLabel"></div>
+            <div class="price-box" id="priceBox" aria-live="polite"></div>
           </div>
           <div class="full">
             <label for="note">Note <span class="opt">(optional)</span></label>
@@ -137,21 +156,71 @@
     document.head.appendChild(sc);
   }
 
-  // Monthly always; Yearly only when the chosen plan has a yearly price.
+  // Monthly is always offered. Annual is offered when the server says the plan has an
+  // annual price. Every figure shown comes from the server (p.annual); nothing is
+  // calculated here, and only the plan code and the frequency are sent back.
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function row(box, label, value, cls) {
+    var r = el('div', 'pr' + (cls ? ' ' + cls : ''));
+    r.appendChild(el('span', null, label));
+    r.appendChild(el('span', null, value));
+    box.appendChild(r);
+  }
+  function option(freq, title, price, sub, badge, checked) {
+    var lab = el('label', 'bill-opt' + (checked ? ' sel' : ''));
+    var inp = document.createElement('input');
+    inp.type = 'radio'; inp.name = 'billingChoice'; inp.value = freq; inp.checked = checked;
+    inp.addEventListener('change', function () { $('billingFrequency').value = freq; refreshFrequency(); });
+    lab.appendChild(inp);
+    var t = el('div', 'bo-title', title);
+    if (badge) t.appendChild(el('span', 'bo-badge', badge));
+    lab.appendChild(t);
+    lab.appendChild(el('div', 'bo-price', price));
+    if (sub) lab.appendChild(el('div', 'bo-sub', sub));
+    return lab;
+  }
+  function pct(v) { return String(Number(v)).replace(/\.0$/, '') + '%'; }
+
   function refreshFrequency() {
     var p = PLANS.filter(function (x) { return x.planCode === $('planCode').value; })[0];
-    var sel = $('billingFrequency');
-    var keep = sel.value;
-    sel.innerHTML = '';
-    var m = document.createElement('option');
-    m.value = 'MONTHLY'; m.textContent = 'Monthly' + (p ? ' — ' + money(p.monthlyPrice) + '/month' : '');
-    sel.appendChild(m);
-    if (p && p.yearlyPrice != null) {
-      var y = document.createElement('option');
-      y.value = 'YEARLY'; y.textContent = 'Yearly — ' + money(p.yearlyPrice) + '/year';
-      sel.appendChild(y);
+    var wrap = $('frequencyWrap'), opts = $('billOpts'), box = $('priceBox');
+    opts.innerHTML = ''; box.innerHTML = '';
+    if (!p) { wrap.hidden = true; $('billingFrequency').value = 'MONTHLY'; return; }
+    wrap.hidden = false;
+    var a = p.annual || (p.yearlyPrice != null ? { regularMonthly: p.monthlyPrice, regularAnnual: p.yearlyPrice,
+              discount: 0, discountActive: false, finalAnnual: p.yearlyPrice, monthlyEquivalent: p.yearlyPrice / 12 } : null);
+    var yearly = !!a && $('billingFrequency').value === 'YEARLY';
+    $('billingFrequency').value = yearly ? 'YEARLY' : 'MONTHLY';
+
+    opts.appendChild(option('MONTHLY', 'Monthly', money(p.monthlyPrice) + ' per month', 'Billed every month', null, !yearly));
+    if (a) {
+      opts.appendChild(option('YEARLY', 'Annual', money(a.finalAnnual) + ' per year',
+        'Works out to ' + money(a.monthlyEquivalent) + ' per month, billed once a year',
+        a.discountActive ? 'Save ' + pct(a.percentSaved) : null, yearly));
     }
-    sel.value = (keep === 'YEARLY' && p && p.yearlyPrice != null) ? 'YEARLY' : 'MONTHLY';
+
+    if (!yearly) {
+      row(box, 'Regular monthly price', money(p.monthlyPrice));
+      row(box, 'You pay', money(p.monthlyPrice) + ' per month', 'total');
+      if (a && a.discountActive) {
+        box.appendChild(el('div', 'pnote', 'Choose Annual to save ' + money(a.discount) + ' a year.'));
+      }
+    } else {
+      row(box, 'Regular monthly price', money(a.regularMonthly));
+      row(box, 'Regular annual price (12 months)', money(a.regularAnnual));
+      if (a.discountActive) row(box, 'Annual discount', '−' + money(a.discount) + ' (' + pct(a.percentSaved) + ')', 'save');
+      row(box, 'Annual price', money(a.finalAnnual) + ' per year', 'total');
+      row(box, 'Monthly equivalent', money(a.monthlyEquivalent) + ' per month');
+      if (a.discountActive && a.discountEnd) {
+        box.appendChild(el('div', 'pnote', 'This annual offer is available through ' + pretty(a.discountEnd) + '.'));
+      }
+    }
+    box.appendChild(el('div', 'pnote', 'No payment is taken on this page. The price is confirmed on the invoice we send you.'));
   }
 
   step('stepLoading');
@@ -174,7 +243,7 @@
         var o = document.createElement('option');
         o.value = p.planCode;
         o.textContent = p.planName + ' — ' + money(p.monthlyPrice) + '/month'
-                      + (p.yearlyPrice != null ? ' or ' + money(p.yearlyPrice) + '/year' : '');
+                      + (p.yearlyPrice != null ? ' or ' + money(p.yearlyPrice) + '/year' : '');   // server-calculated
         $('planCode').appendChild(o);
       });
       refreshFrequency();

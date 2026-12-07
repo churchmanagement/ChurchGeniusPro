@@ -518,7 +518,7 @@ public class SubscriptionService {
             limits.put("maxStaffUsers",            plan.getMaxStaffUsers());
             limits.put("maxBankAccounts",          plan.getMaxBankAccounts());
             out.put("monthlyPrice", plan.getMonthlyPrice() != null ? plan.getMonthlyPrice() : java.math.BigDecimal.ZERO);
-            out.put("yearlyPrice", plan.getYearlyPrice());
+            out.put("yearlyPrice", AnnualPricing.price(plan));
         }
         out.put("limits", limits);
         try {

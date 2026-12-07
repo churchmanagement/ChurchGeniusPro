@@ -117,7 +117,7 @@ public class PromotionService {
             m.put("planCode", p.getPlanCode());
             m.put("planName", p.getPlanName());
             m.put("monthlyPrice", p.getMonthlyPrice());
-            m.put("yearlyPrice", p.getYearlyPrice());
+            m.put("yearlyPrice", AnnualPricing.price(p));
             out.add(m);
         }
         return out;
@@ -445,7 +445,7 @@ public class PromotionService {
             BigDecimal regular = plan == null || !isPaidPlan(plan) ? null : regularPrice(plan, p.getBillingFrequency());
             row.put("regularPrice", regular);
             row.put("promotionalPrice", regular == null ? null
-                    : promotionalPrice(p.getDiscountType(), p.getDiscountValue(), regular));
+                    : AnnualPricing.bestPrice(p.getDiscountType(), p.getDiscountValue(), regular, plan, p.getBillingFrequency(), false));
             preview.add(row);
         }
         m.put("preview", preview);

@@ -111,7 +111,8 @@ public class SubscriptionLifecycleService {
     /** The plan's list price for a frequency; null when the plan has no yearly price. */
     public static BigDecimal listPrice(SubscriptionPlan p, String frequency) {
         if (p == null) return null;
-        if (YEARLY.equals(frequency)) return p.getYearlyPrice();
+        // Annual price = AnnualPricing (legacy plans: exactly their stored yearly price).
+        if (YEARLY.equals(frequency)) return AnnualPricing.price(p);
         return p.getMonthlyPrice() != null ? p.getMonthlyPrice() : BigDecimal.ZERO;
     }
 
@@ -168,7 +169,7 @@ public class SubscriptionLifecycleService {
                 BigDecimal price = listPrice(plan, freq);
                 if (price == null) {
                     throw new IllegalArgumentException("The " + plan.getPlanName() + " plan has no yearly price. "
-                            + "Choose Monthly billing, enter a custom price, or set a Yearly Price on the plan.");
+                            + "Choose Monthly billing, enter a custom price, or turn on annual billing for the plan.");
                 }
                 c.setSubscriptionPrice(price);
             }

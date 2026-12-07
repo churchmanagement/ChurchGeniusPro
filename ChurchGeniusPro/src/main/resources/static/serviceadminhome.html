@@ -964,9 +964,39 @@
           <label style="font-size:12px;font-weight:600;color:#555;">Monthly Price ($)<br/>
             <input type="number" id="plPrice" min="0" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="0.00" />
             <span style="font-weight:400;color:#999;font-size:11px;">Blank = $0/month</span></label>
-          <label style="font-size:12px;font-weight:600;color:#555;" title="Optional. A client's own price is copied from the monthly or yearly price when the plan is assigned; changing it later does not change existing clients.">Yearly Price ($)<br/>
-            <input type="number" id="plYearlyPrice" min="0" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="not offered" />
-            <span style="font-weight:400;color:#999;font-size:11px;">Blank = no yearly billing</span></label>
+          <!-- Annual billing (2026-12-07). The server (AnnualPricing) owns the calculation and
+               re-validates on save; the preview below only mirrors it for convenience. -->
+          <fieldset id="plAnnualBox" style="grid-column:1 / -1;border:1px solid #e0e0e6;border-radius:8px;padding:12px 14px;margin:0;">
+            <legend style="font-size:12px;font-weight:700;color:#555;padding:0 6px;">Annual billing</legend>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#333;cursor:pointer;">
+              <input type="checkbox" id="plAnnualEnabled" style="width:18px;height:18px;" />
+              Offer annual billing on this plan
+            </label>
+            <div style="font-weight:400;color:#888;font-size:11.5px;margin:4px 0 0 26px;line-height:1.5;">
+              The regular annual price is 12 &times; the monthly price. Monthly billing always stays available.
+              A client's price is copied when the plan is assigned, so changes here never alter existing clients, negotiated prices or invoices.
+            </div>
+            <div id="plAnnualFields" style="display:none;margin-top:12px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+                <label style="font-size:12px;font-weight:600;color:#555;">Annual discount<br/>
+                  <select id="plAnnualType" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+                    <option value="NONE">No discount (12 &times; monthly)</option>
+                    <option value="PERCENT">Percent off</option>
+                    <option value="AMOUNT_OFF">Amount off ($)</option>
+                    <option value="FIXED_PRICE">Fixed annual price ($)</option>
+                  </select></label>
+                <label id="plAnnualValueWrap" style="font-size:12px;font-weight:600;color:#555;"><span id="plAnnualValueLabel">Value</span><br/>
+                  <input type="number" id="plAnnualValue" min="0" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" /></label>
+                <label id="plAnnualStartWrap" style="font-size:12px;font-weight:600;color:#555;" title="Optional. Before this date the regular annual price applies.">Discount starts<br/>
+                  <input type="date" id="plAnnualStart" style="width:100%;padding:7px;border:1px solid #ddd;border-radius:6px;" />
+                  <span style="font-weight:400;color:#999;font-size:11px;">Blank = no start date</span></label>
+                <label id="plAnnualEndWrap" style="font-size:12px;font-weight:600;color:#555;" title="Optional. After this date the regular annual price applies to new subscriptions.">Discount ends<br/>
+                  <input type="date" id="plAnnualEnd" style="width:100%;padding:7px;border:1px solid #ddd;border-radius:6px;" />
+                  <span style="font-weight:400;color:#999;font-size:11px;">Blank = no end date</span></label>
+              </div>
+              <div id="plAnnualPreview" aria-live="polite" style="margin-top:12px;background:#fafafc;border:1px solid #e6e6ee;border-radius:8px;padding:10px 12px;font-size:13px;color:#333;line-height:1.7;"></div>
+            </div>
+          </fieldset>
           <label style="font-size:12px;font-weight:600;color:#555;" title="Individual bank accounts connected through Bank Sync; each account selected in Plaid Link counts">Bank Sync accounts<br/>
             <input type="number" id="plBankAccounts" min="0" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="unlimited" />
             <span id="plBankAccountsHint" style="font-weight:400;color:#999;font-size:11px;">Blank = unlimited · 0 = no Bank Sync</span></label>
@@ -3426,7 +3456,12 @@
     document.getElementById('plActive').value        = p ? String(p.active) : 'true';
     document.getElementById('plDesc').value          = p && p.description ? p.description : '';
     document.getElementById('plPrice').value         = p && p.monthlyPrice != null ? Number(p.monthlyPrice).toFixed(2) : '';
-    document.getElementById('plYearlyPrice').value   = p && p.yearlyPrice != null ? Number(p.yearlyPrice).toFixed(2) : '';
+    document.getElementById('plAnnualEnabled').checked = !!(p && p.annualEnabled);
+    document.getElementById('plAnnualType').value    = p && p.annualDiscountType ? p.annualDiscountType : 'NONE';
+    document.getElementById('plAnnualValue').value   = p && p.annualDiscountValue != null ? Number(p.annualDiscountValue).toFixed(2) : '';
+    document.getElementById('plAnnualStart').value   = p && p.annualDiscountStart ? p.annualDiscountStart : '';
+    document.getElementById('plAnnualEnd').value     = p && p.annualDiscountEnd ? p.annualDiscountEnd : '';
+    syncAnnualEditor();
     document.getElementById('plBankAccounts').value  = p && p.maxBankAccounts != null ? p.maxBankAccounts : '';
     syncBankAccountsHint();
     const isTrial = !!(p && String(p.planCode).toUpperCase() === 'TRIAL');
@@ -3471,6 +3506,66 @@
     h.textContent = v + ' days' + (v % 30 === 0 ? ' ≈ ' + months + ' month' + (months === 1 ? '' : 's') : '') + ' — applies to new trials and links only';
   }
   document.getElementById('plBankAccounts').addEventListener('input', syncBankAccountsHint);
+  /**
+   * Annual billing section of the plan editor: shows/hides the fields and previews
+   * the five figures. Mirrors AnnualPricing on the server, which re-checks on save.
+   * Returns a problem message when the settings are invalid, otherwise null.
+   */
+  function syncAnnualEditor() {
+    const g = id => document.getElementById(id);
+    const on = g('plAnnualEnabled').checked, type = g('plAnnualType').value;
+    g('plAnnualFields').style.display = on ? '' : 'none';
+    const hasDiscount = type !== 'NONE';
+    ['plAnnualValueWrap', 'plAnnualStartWrap', 'plAnnualEndWrap'].forEach(id => { g(id).style.display = hasDiscount ? '' : 'none'; });
+    g('plAnnualValueLabel').textContent = type === 'PERCENT' ? 'Percent off (%)'
+        : type === 'AMOUNT_OFF' ? 'Amount off the annual price ($)' : 'Fixed annual price ($)';
+    const out = g('plAnnualPreview');
+    if (!on) { out.textContent = ''; return null; }
+    const fmt = n => '$' + Number(n).toFixed(2);
+    const monthly = parseFloat(g('plPrice').value) || 0;
+    const regular = Math.round(monthly * 12 * 100) / 100;
+    const v = parseFloat(g('plAnnualValue').value);
+    let problem = null, final = regular;
+    if (type !== 'FIXED_PRICE' && regular <= 0) problem = 'Set a monthly price before offering annual billing.';
+    else if (hasDiscount && !(v > 0)) problem = type === 'FIXED_PRICE' ? 'Enter the fixed annual price.' : 'Enter the annual discount value.';
+    else if (type === 'PERCENT') { if (v >= 100) problem = 'The annual discount must be less than 100%.'; else final = Math.round(regular * (100 - v)) / 100; }
+    else if (type === 'AMOUNT_OFF') { if (v >= regular) problem = 'The annual discount must be less than the regular annual price (' + fmt(regular) + ').'; else final = Math.round((regular - v) * 100) / 100; }
+    else if (type === 'FIXED_PRICE') { if (regular > 0 && v > regular) problem = 'The fixed annual price cannot be more than the regular annual price (' + fmt(regular) + ').'; else final = v; }
+    const st = g('plAnnualStart').value, en = g('plAnnualEnd').value;
+    if (!problem && hasDiscount && st && en && en < st) problem = "The annual discount's end date cannot be before its start date.";
+    out.textContent = '';
+    if (problem) {
+      const e = document.createElement('span'); e.style.color = '#c62828'; e.textContent = problem; out.appendChild(e);
+      return problem;
+    }
+    const shownRegular = Math.max(regular, final);
+    const saved = Math.round((shownRegular - final) * 100) / 100;
+    const lines = [
+      ['Regular monthly price', fmt(monthly)],
+      ['Regular annual price (12 months)', fmt(shownRegular)],
+      ['Annual discount', saved > 0 ? '−' + fmt(saved) + ' (' + (Math.round(saved / shownRegular * 1000) / 10) + '%)' : 'none'],
+      ['Final annual price', fmt(final)],
+      ['Monthly equivalent', fmt(final / 12)]
+    ];
+    lines.forEach(([k, val], i) => {
+      const r = document.createElement('div');
+      r.style.cssText = 'display:flex;justify-content:space-between;gap:12px;' + (i === 3 ? 'font-weight:700;' : '');
+      const a = document.createElement('span'); a.textContent = k;
+      const b = document.createElement('span'); b.textContent = val;
+      r.appendChild(a); r.appendChild(b); out.appendChild(r);
+    });
+    if (hasDiscount && (st || en)) {
+      const n = document.createElement('div'); n.style.cssText = 'color:#888;font-size:11.5px;margin-top:4px;';
+      n.textContent = 'The discount applies ' + (st ? 'from ' + st + ' ' : '') + (en ? 'through ' + en : 'with no end date')
+          + '. Outside those dates new annual subscriptions pay the regular annual price.';
+      out.appendChild(n);
+    }
+    return null;
+  }
+  ['plAnnualEnabled', 'plAnnualType', 'plAnnualValue', 'plAnnualStart', 'plAnnualEnd', 'plPrice'].forEach(id => {
+    const e = document.getElementById(id);
+    e.addEventListener('input', syncAnnualEditor); e.addEventListener('change', syncAnnualEditor);
+  });
   document.getElementById('plTrialDays').addEventListener('input', syncTrialDaysHint);
 
   async function savePlan() {
@@ -3498,7 +3593,11 @@
       maxStaffUsers:  numOrNull('plStaffUsers'),
       maxBankAccounts: numOrNull('plBankAccounts'),
       monthlyPrice: (document.getElementById('plPrice').value.trim() === '' ? null : parseFloat(document.getElementById('plPrice').value)),
-      yearlyPrice: (document.getElementById('plYearlyPrice').value.trim() === '' ? null : parseFloat(document.getElementById('plYearlyPrice').value)),
+      annualEnabled: document.getElementById('plAnnualEnabled').checked,
+      annualDiscountType: document.getElementById('plAnnualType').value,
+      annualDiscountValue: (document.getElementById('plAnnualValue').value.trim() === '' ? null : parseFloat(document.getElementById('plAnnualValue').value)),
+      annualDiscountStart: document.getElementById('plAnnualStart').value || null,
+      annualDiscountEnd: document.getElementById('plAnnualEnd').value || null,
       active: document.getElementById('plActive').value === 'true',
       features: features
     };
@@ -3508,6 +3607,8 @@
         fb.textContent = 'Trial duration must be between 1 and 365 days.'; fb.style.color = '#c62828'; return;
       }
     }
+    const annualProblem = syncAnnualEditor();
+    if (annualProblem) { fb.textContent = annualProblem; fb.style.color = '#c62828'; return; }
     if (!body.planName || (editingPlanId == null && !body.planCode)) {
       fb.textContent = 'Plan code and plan name are required.';
       fb.style.color = '#c62828';

@@ -131,7 +131,11 @@ public class SubscriptionRequestService {
             pm.put("planCode", p.getPlanCode());
             pm.put("planName", p.getPlanName());
             pm.put("monthlyPrice", p.getMonthlyPrice() != null ? p.getMonthlyPrice() : BigDecimal.ZERO);
-            pm.put("yearlyPrice", p.getYearlyPrice());
+            // The annual figures are worked out here, never in the browser. yearlyPrice stays
+            // the final annual price (null = monthly only) so older page versions keep working.
+            AnnualPricing.Quote annual = AnnualPricing.quote(p);
+            pm.put("yearlyPrice", annual == null ? null : annual.finalAnnual());
+            pm.put("annual", annual == null ? null : annual.toMap());
             list.add(pm);
         }
         m.put("plans", list);
@@ -187,7 +191,7 @@ public class SubscriptionRequestService {
                 .orElseThrow(() -> new IllegalArgumentException("Please choose one of the plans listed."));
         String freq = "YEARLY".equalsIgnoreCase(blank(f.billingFrequency()) ? "" : f.billingFrequency().trim())
                 ? SubscriptionLifecycleService.YEARLY : SubscriptionLifecycleService.MONTHLY;
-        if (SubscriptionLifecycleService.YEARLY.equals(freq) && plan.getYearlyPrice() == null) {
+        if (SubscriptionLifecycleService.YEARLY.equals(freq) && !AnnualPricing.offered(plan)) {
             throw new IllegalArgumentException("The " + plan.getPlanName() + " plan is available monthly only.");
         }
         String regEmail = f.registeredEmail().trim().toLowerCase();

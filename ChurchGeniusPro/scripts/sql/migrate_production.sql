@@ -3079,3 +3079,16 @@ CREATE TABLE IF NOT EXISTS pc_chunk (
 );
 CREATE INDEX IF NOT EXISTS ix_pc_chunk_owner  ON pc_chunk (app_client_id, owner_login_id, source_kind);
 CREATE INDEX IF NOT EXISTS ix_pc_chunk_source ON pc_chunk (app_client_id, source_kind, source_id);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-07  Annual billing with a configurable discount, per plan.
+-- Five nullable columns on subscription_plan and nothing else. Every existing row
+-- keeps annual_enabled = NULL, which means "legacy": the plan is offered yearly
+-- only when yearly_price is set, at exactly that price — unchanged behaviour.
+-- No client, subscription, negotiated price or invoice is touched.
+-- ─────────────────────────────────────────────────────────────────────────────
+ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_enabled        BOOLEAN;         -- NULL = legacy, TRUE = offered, FALSE = not offered
+ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_type  VARCHAR(20);     -- NONE | PERCENT | AMOUNT_OFF | FIXED_PRICE
+ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_value NUMERIC(10,2);
+ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_start DATE;            -- optional promotional window (inclusive)
+ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_end   DATE;

@@ -2,6 +2,7 @@ package com.churchgeniuspro.controller;
 
 import com.churchgeniuspro.hibernate.SubscriptionPlan;
 import com.churchgeniuspro.repository.SubscriptionPlanRepository;
+import com.churchgeniuspro.service.AnnualPricing;
 import com.churchgeniuspro.service.SubscriptionService;
 import com.churchgeniuspro.util.SubscriptionFeatureCatalog;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -110,7 +111,11 @@ public class SubscriptionPlanAdminController {
 
         SubscriptionPlan p = new SubscriptionPlan();
         p.setPlanCode(code);
-        apply(p, body);
+        try {
+            apply(p, body);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("status", "error", "message", e.getMessage()));
+        }
         p.setPlanName(name);
         p.setFeaturesJson(aiOffByDefault(code, p.getFeaturesJson()));
         planRepo.save(p);
@@ -149,7 +154,11 @@ public class SubscriptionPlanAdminController {
             }
         }
 
-        apply(p, body);
+        try {
+            apply(p, body);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("status", "error", "message", e.getMessage()));
+        }
         if (str(body.get("planName")) != null) p.setPlanName(str(body.get("planName")));
         planRepo.save(p);
         subscriptionService.clearCache();
@@ -183,6 +192,7 @@ public class SubscriptionPlanAdminController {
         if (body.containsKey("maxBankAccounts"))         p.setMaxBankAccounts(intOrNull(body.get("maxBankAccounts")));
         if (body.containsKey("monthlyPrice"))            p.setMonthlyPrice(priceOrNull(body.get("monthlyPrice")));
         if (body.containsKey("yearlyPrice"))             p.setYearlyPrice(priceOrNull(body.get("yearlyPrice")));   // blank = not offered yearly
+        applyAnnual(p, body);
         if (body.containsKey("trialDays")) {
             Integer d = intOrNull(body.get("trialDays"));
             // Only the bounds are enforced; null clears it (TrialPolicy then falls back).
@@ -195,6 +205,55 @@ public class SubscriptionPlanAdminController {
         Object features = body.get("features");
         if (features instanceof Map<?, ?> m) {
             try { p.setFeaturesJson(MAPPER.writeValueAsString(m)); } catch (Exception ignored) { }
+        }
+    }
+
+    /**
+     * Annual billing settings (2026-12-07). Only touched when the request names
+     * {@code annualEnabled}, so a caller that still sends just {@code yearlyPrice}
+     * leaves a legacy plan exactly as it was. Invalid settings are refused here —
+     * the browser's own checks are a convenience, not the rule.
+     *
+     * @throws IllegalArgumentException with the message to show
+     */
+    private void applyAnnual(SubscriptionPlan p, Map<String, Object> body) {
+        if (!body.containsKey("annualEnabled")) {
+            // Nothing about annual billing was sent, but a changed monthly price can still
+            // make the stored annual discount impossible (e.g. $ off ≥ the new annual price).
+            String stale = AnnualPricing.problem(p);
+            if (stale != null) throw new IllegalArgumentException(stale);
+            return;
+        }
+        Object raw = body.get("annualEnabled");
+        boolean on = Boolean.TRUE.equals(raw) || "true".equalsIgnoreCase(str(raw));
+        p.setAnnualEnabled(on);
+        if (body.containsKey("annualDiscountType")) {
+            String t = str(body.get("annualDiscountType"));
+            p.setAnnualDiscountType(t == null ? AnnualPricing.NONE : t.toUpperCase());
+        }
+        if (body.containsKey("annualDiscountValue")) p.setAnnualDiscountValue(priceOrNull(body.get("annualDiscountValue")));
+        if (body.containsKey("annualDiscountStart")) p.setAnnualDiscountStart(dateOrNull(body.get("annualDiscountStart"), "start date"));
+        if (body.containsKey("annualDiscountEnd"))   p.setAnnualDiscountEnd(dateOrNull(body.get("annualDiscountEnd"), "end date"));
+        if (!on) return;
+        if (p.getAnnualDiscountType() == null) p.setAnnualDiscountType(AnnualPricing.NONE);
+        if (AnnualPricing.NONE.equals(p.getAnnualDiscountType())) {
+            p.setAnnualDiscountValue(null);
+            p.setAnnualDiscountStart(null);
+            p.setAnnualDiscountEnd(null);
+        }
+        String problem = AnnualPricing.problem(p);
+        if (problem != null) throw new IllegalArgumentException(problem);
+        // yearly_price keeps meaning "a fixed annual price" and nothing else.
+        p.setYearlyPrice(AnnualPricing.FIXED_PRICE.equals(p.getAnnualDiscountType()) ? p.getAnnualDiscountValue() : null);
+    }
+
+    private static java.time.LocalDate dateOrNull(Object o, String what) {
+        String s = str(o);
+        if (s == null) return null;
+        try {
+            return java.time.LocalDate.parse(s);
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new IllegalArgumentException("Enter the annual discount's " + what + " as a valid date.");
         }
     }
 
@@ -231,7 +290,21 @@ public class SubscriptionPlanAdminController {
         m.put("maxStaffUsers",           p.getMaxStaffUsers());
         m.put("maxBankAccounts",         p.getMaxBankAccounts());
         m.put("monthlyPrice",            p.getMonthlyPrice() != null ? p.getMonthlyPrice() : java.math.BigDecimal.ZERO);
-        m.put("yearlyPrice",             p.getYearlyPrice());                 // null = no yearly option
+        // yearlyPrice = today's annual list price (null = no annual option), from the one calculation.
+        AnnualPricing.Quote annual = AnnualPricing.quote(p);
+        m.put("yearlyPrice",             annual == null ? null : annual.finalAnnual());
+        m.put("annual",                  annual == null ? null : annual.toMap());
+        // The settings as stored, for the plan editor. A legacy plan (annualEnabled null) with a
+        // yearly price is presented as "on, fixed annual price" — which is what it has always been.
+        boolean legacyOn = p.getAnnualEnabled() == null && p.getYearlyPrice() != null;
+        m.put("annualEnabled",           Boolean.TRUE.equals(p.getAnnualEnabled()) || legacyOn);
+        m.put("annualLegacy",            p.getAnnualEnabled() == null);
+        m.put("annualDiscountType",      legacyOn ? AnnualPricing.FIXED_PRICE
+                                         : (p.getAnnualDiscountType() == null ? AnnualPricing.NONE : p.getAnnualDiscountType()));
+        m.put("annualDiscountValue",     legacyOn ? p.getYearlyPrice() : p.getAnnualDiscountValue());
+        m.put("annualDiscountStart",     p.getAnnualDiscountStart() == null ? null : p.getAnnualDiscountStart().toString());
+        m.put("annualDiscountEnd",       p.getAnnualDiscountEnd() == null ? null : p.getAnnualDiscountEnd().toString());
+        m.put("regularAnnual",           AnnualPricing.regularAnnual(p));
         m.put("trialDays",               p.getTrialDays());
         // The "N-day free trial · " prefix is rendered, never stored, so it always
         // follows the configured duration (configured on this plan, else the policy).

@@ -461,4 +461,57 @@ class SubscriptionRequestFlowTest {
         assertThat(byChurch.get("⏰ Paid Church")[0]).contains("subscription expires in 10 days");
         assertThat(byChurch.get("⏰ Paid Church")[1]).doesNotContain("subscriptionReq").contains("info@churchgeniuspro.com");
     }
+
+    // ── Annual billing (2026-12-07) ────────────────────────────────────────
+
+    @Test @DisplayName("annual billing: the form gets the five server-calculated figures; legacy plans are unchanged")
+    @SuppressWarnings("unchecked")
+    void annualFiguresOnTheForm() {
+        SubscriptionPlan pro = planRepo.findByPlanCodeIgnoreCase("PRO").orElseThrow();
+        pro.setMonthlyPrice(new BigDecimal("40.00"));
+        pro.setAnnualEnabled(true);
+        pro.setAnnualDiscountType(AnnualPricing.PERCENT);
+        pro.setAnnualDiscountValue(new BigDecimal("20"));
+
+        List<Map<String, Object>> plans = (List<Map<String, Object>>) service.formInfo(chr).get("plans");
+        Map<String, Object> proRow = plans.stream().filter(m -> "PRO".equals(m.get("planCode"))).findFirst().orElseThrow();
+        assertThat(proRow.get("yearlyPrice")).isEqualTo(new BigDecimal("384.00"));
+        Map<String, Object> a = (Map<String, Object>) proRow.get("annual");
+        assertThat(a.get("regularMonthly")).isEqualTo(new BigDecimal("40.00"));
+        assertThat(a.get("regularAnnual")).isEqualTo(new BigDecimal("480.00"));
+        assertThat(a.get("discount")).isEqualTo(new BigDecimal("96.00"));
+        assertThat(a.get("finalAnnual")).isEqualTo(new BigDecimal("384.00"));
+        assertThat(a.get("monthlyEquivalent")).isEqualTo(new BigDecimal("32.00"));
+        assertThat(a.get("discountActive")).isEqualTo(true);
+
+        // A legacy plan (annualEnabled null) keeps exactly its stored yearly price.
+        Map<String, Object> std = plans.stream().filter(m -> "STANDARD".equals(m.get("planCode"))).findFirst().orElseThrow();
+        assertThat(std.get("yearlyPrice")).isEqualTo(new BigDecimal("149.00"));
+        // A plan with no annual option says so with nulls, and Monthly is always there.
+        Map<String, Object> free = plans.stream().filter(m -> "FREE".equals(m.get("planCode"))).findFirst().orElseThrow();
+        assertThat(free.get("yearlyPrice")).isNull();
+        assertThat(free.get("annual")).isNull();
+        assertThat(free.get("monthlyPrice")).isNotNull();
+    }
+
+    @Test @DisplayName("annual billing: a sample-data trial sees and can request annual; a switched-off plan refuses a forged YEARLY")
+    @SuppressWarnings("unchecked")
+    void annualRequestRules() {
+        SubscriptionPlan pro = planRepo.findByPlanCodeIgnoreCase("PRO").orElseThrow();
+        pro.setAnnualEnabled(true);
+        pro.setAnnualDiscountType(AnnualPricing.NONE);
+
+        // Decision 4: sample-data trials can view and select annual pricing.
+        List<Map<String, Object>> plans = (List<Map<String, Object>>) service.formInfo(sample).get("plans");
+        assertThat(plans.stream().filter(m -> "PRO".equals(m.get("planCode"))).findFirst().orElseThrow().get("annual")).isNotNull();
+        SubscriptionRequest r = service.submit(sample, form("ann@hope.org", "PRO", "YEARLY"), "ip");
+        assertThat(r.getBillingFrequency()).isEqualTo("YEARLY");
+
+        // The browser only ever sends a plan code and a frequency; the server decides what is offered.
+        SubscriptionPlan std = planRepo.findByPlanCodeIgnoreCase("STANDARD").orElseThrow();
+        std.setAnnualEnabled(false);                       // switched off, even though a yearly price is stored
+        assertThatThrownBy(() -> service.submit(chr, form("pat@grace.org", "STANDARD", "YEARLY"), "ip"))
+                .hasMessageContaining("monthly only");
+        assertThat(service.submit(chr, form("pat@grace.org", "STANDARD", "MONTHLY"), "ip").getBillingFrequency()).isEqualTo("MONTHLY");
+    }
 }

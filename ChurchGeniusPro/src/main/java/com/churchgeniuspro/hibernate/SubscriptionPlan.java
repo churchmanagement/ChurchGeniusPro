@@ -88,6 +88,32 @@ public class SubscriptionPlan {
     @Column(name = "yearly_price", precision = 10, scale = 2)
     private java.math.BigDecimal yearlyPrice;
 
+    // ── Annual billing (2026-12-07) ───────────────────────────────────────
+    // All five columns are nullable and default to null, so every plan that
+    // existed before behaves exactly as it did: annualEnabled == null means
+    // "legacy" (offered on yearly billing only when yearlyPrice is set, at that
+    // price). The single place that turns these into a price is
+    // com.churchgeniuspro.service.AnnualPricing — never read them directly.
+
+    /** TRUE = annual billing offered with the discount below; FALSE = not offered; null = legacy. */
+    @Column(name = "annual_enabled")
+    private Boolean annualEnabled;
+
+    /** NONE, PERCENT, AMOUNT_OFF or FIXED_PRICE (see {@code AnnualPricing}). */
+    @Column(name = "annual_discount_type", length = 20)
+    private String annualDiscountType;
+
+    /** Percent (0–100), dollars off the regular annual price, or the fixed annual price. */
+    @Column(name = "annual_discount_value", precision = 10, scale = 2)
+    private java.math.BigDecimal annualDiscountValue;
+
+    /** Optional promotional window (inclusive). Outside it the regular annual price applies. */
+    @Column(name = "annual_discount_start")
+    private java.time.LocalDate annualDiscountStart;
+
+    @Column(name = "annual_discount_end")
+    private java.time.LocalDate annualDiscountEnd;
+
     /**
      * Length of a trial started on this plan, in days. Only meaningful on the TRIAL
      * plan; {@code TrialPolicy} reads it and is the single source of truth for every

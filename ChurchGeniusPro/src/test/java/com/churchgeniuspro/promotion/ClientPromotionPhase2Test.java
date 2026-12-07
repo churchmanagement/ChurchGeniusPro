@@ -303,6 +303,71 @@ class ClientPromotionPhase2Test {
                 new Terms(null, null, 1, "MONTHS", null), "n", false), "a")).contains("when you convert the trial"));
     }
 
+    // ── annual discount + promotion: never stacked (2026-12-07) ────────────
+
+    /** Standard at $20/month with a 20% annual discount: regular annual $240, annual price $192. */
+    private ServiceClient annualStandardClient() {
+        SubscriptionPlan std = planRows.stream().filter(p -> "STANDARD".equals(p.getPlanCode())).findFirst().orElseThrow();
+        std.setMonthlyPrice(new BigDecimal("20.00"));
+        std.setYearlyPrice(null);
+        std.setAnnualEnabled(true);
+        std.setAnnualDiscountType("PERCENT");
+        std.setAnnualDiscountValue(new BigDecimal("20"));
+        ServiceClient c = clientRows.get(STD_YEARLY);
+        c.setSubscriptionPrice(new BigDecimal("192.00"));
+        c.setEndDate(today.minusDays(1));                  // billing date passed: a discount starts today
+        return c;
+    }
+
+    @Test
+    @DisplayName("No stacking: a promotion is taken from the regular annual price and the customer pays the lower of the two")
+    void annualDiscountAndPromotionAreNotStacked() {
+        ServiceClient c = annualStandardClient();
+        // 50% promotion: 50% of $240 = $120, which beats the $192 annual price. Stacked would have been $96.
+        Map<String, Object> d = service.assign(STD_YEARLY, new AssignForm("MANUAL", null, new Terms("PERCENT", "50", 1, "YEARS", null), "Holiday", false), "anson");
+        assertEquals("192.00", d.get("regularPrice"));
+        assertEquals("120.00", d.get("promotionalPrice"));
+        ClientPromotionService.Quote q = service.quote(c, today);
+        assertTrue(q.discounted());
+        assertEquals(0, new BigDecimal("192.00").compareTo(q.regularPrice()));
+        assertEquals(0, new BigDecimal("120.00").compareTo(q.price()));
+        // After the promotion ends the customer is back on the annual price — never the undiscounted $240.
+        ClientPromotionService.Quote after = service.quote(c, today.plusYears(1).plusDays(1));
+        assertFalse(after.discounted());
+        assertEquals(0, new BigDecimal("192.00").compareTo(after.price()));
+    }
+
+    @Test
+    @DisplayName("No stacking: a promotion weaker than the annual discount is refused with the reason; the annual price stands")
+    void weakerPromotionThanAnnualDiscount() {
+        ServiceClient c = annualStandardClient();
+        // 10% of $240 = $216, worse than $192. Stacked it would have "lowered" $192 to $172.80.
+        String m = msg(() -> service.assign(STD_YEARLY, new AssignForm("MANUAL", null, new Terms("PERCENT", "10", 1, "YEARS", null), "x", false), "a"));
+        assertTrue(m.contains("not combined"), m);
+        assertEquals(0, new BigDecimal("192.00").compareTo(service.quote(c, today).price()));
+        // $60 off the regular annual price = $180, better than $192, so it is allowed.
+        Map<String, Object> d = service.assign(STD_YEARLY, new AssignForm("MANUAL", null, new Terms("AMOUNT_OFF", "60", 1, "YEARS", null), "x", false), "a");
+        assertEquals("180.00", d.get("promotionalPrice"));
+    }
+
+    @Test
+    @DisplayName("No stacking leaves negotiated prices and legacy yearly plans exactly as they were")
+    void negotiatedAndLegacyUnchanged() {
+        // Negotiated yearly price on an annual-discount plan: the promotion still comes off THEIR price.
+        ServiceClient c = annualStandardClient();
+        c.setSubscriptionPrice(new BigDecimal("150.00"));
+        c.setPriceOverridden(true);
+        Map<String, Object> d = service.assign(STD_YEARLY, new AssignForm("MANUAL", null, new Terms("PERCENT", "50", 1, "YEARS", null), "x", false), "a");
+        assertEquals("75.00", d.get("promotionalPrice"));
+
+        // Legacy plan (annualEnabled null, stored yearly price): unchanged behaviour.
+        SubscriptionPlan pro = planRows.stream().filter(p -> "PRO".equals(p.getPlanCode())).findFirst().orElseThrow();
+        assertNull(pro.getAnnualEnabled());
+        assertEquals(0, new BigDecimal("200.00").compareTo(
+                com.churchgeniuspro.service.AnnualPricing.bestPrice("PERCENT", new BigDecimal("50"), new BigDecimal("400.00"),
+                        pro, "YEARLY", false)));
+    }
+
     // ── paying clients ─────────────────────────────────────────────────────
 
     @Test
