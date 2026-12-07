@@ -371,3 +371,153 @@
     padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Phone layout, phase 4 (2026-12-07) — driven by mobile-shell.js
+   1. Bottom navigation   2. Cards for wide tables   3. 44 px touch targets
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Bottom navigation ──────────────────────────────────────────────────
+   The bar is the last child of .main-area (a column flex box of fixed height),
+   so it takes its own row under .page-content and never covers page content.
+   Hidden on desktop; mobile-shell.js only creates it for the staff shell. */
+.cgp-bnav-bar { display: none; }
+
+@media (max-width: 768px) {
+  .cgp-bnav-bar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    justify-content: space-around;
+    background: #fff;
+    border-top: 1px solid #e4dfe2;
+    box-shadow: 0 -1px 6px rgba(0, 0, 0, .06);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 240;                       /* under the slide-over sidebar (300) and its backdrop */
+  }
+  .cgp-bnav-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+    background: none;
+    border: 0;
+    border-top: 3px solid transparent;
+    color: #5d5560;
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cgp-bnav-icon { font-size: 20px; line-height: 1; }
+  .cgp-bnav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .cgp-bnav-tab.active { color: #673147; border-top-color: #673147; }
+  .cgp-bnav-tab:focus-visible { outline: 2px solid #673147; outline-offset: -3px; }
+
+  /* The bar now owns the bottom safe-area inset. */
+  body.cgp-bnav .page-content { padding-bottom: 14px; }
+
+  /* Floating buttons that sit in the bottom corner move up above the bar. */
+  body.cgp-bnav .ga-fab,
+  body.cgp-bnav #voiceListenIndicator,
+  body.cgp-bnav #editFab {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Never in print. */
+@media print { .cgp-bnav-bar { display: none !important; } }
+
+/* ── 2. Cards for wide tables (≤ 600 px) ──────────────────────────────────
+   Only tables marked data-cgp-cards. mobile-shell.js writes each cell's column
+   heading into data-label; here every row becomes a card with "Heading  value"
+   lines, so nothing has to be scrolled sideways. */
+@media (max-width: 600px) {
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    border: 0;
+  }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) thead {
+    /* kept for screen readers, taken out of the layout */
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) tbody,
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) tfoot { display: block; }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) tr {
+    display: block;
+    background: #fff;
+    border: 1px solid #e6e1e4;
+    border-radius: 10px;
+    margin: 0 0 10px;
+    padding: 6px 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .05);
+  }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 7px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #f3eff1 !important;
+    text-align: right !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) tr > td:last-child { border-bottom: 0 !important; }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 38%;
+    max-width: 38%;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: #6b6470;
+  }
+  /* A cell whose column has no heading (checkbox, action buttons) uses the full line. */
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) td[data-label=""] { justify-content: flex-end; flex-wrap: wrap; }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) td[data-label=""]::before { content: none; }
+  /* Empty cells take no room. */
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) td:empty { display: none; }
+  /* Message and detail rows (one spanning cell) stay a plain full-width block. */
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) tr.cgp-card-full { border: 0; box-shadow: none; background: transparent; padding: 0; }
+  table[data-cgp-cards]:not([data-cgp-cards="off"]) tr.cgp-card-full > td { display: block; text-align: center !important; }
+}
+
+/* ── 3. Touch targets: at least 44 × 44 px on touch screens ───────────────
+   Applies to the controls people tap; inline text links are left alone. */
+@media (max-width: 768px) and (pointer: coarse) {
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  select,
+  .btn, .btn-primary, .btn-secondary, .btn-clear, .card-link, .tb-logout, .btn-toggle {
+    min-height: 44px;
+  }
+  .btn-toggle, .modal-close, .fu-close, .cal-nav-btn { min-width: 44px; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+  input[type="date"], input[type="time"], input[type="search"], input[type="password"] {
+    min-height: 44px;
+  }
+  input[type="checkbox"], input[type="radio"] { min-width: 20px; min-height: 20px; }
+  label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+  /* Tiny inline controls inside dense widgets keep their own size. */
+  .cal-grid button, .fav-star, .sec-move-btn, .hs-chip-add, [data-cgp-compact] button { min-height: 0; min-width: 0; }
+}

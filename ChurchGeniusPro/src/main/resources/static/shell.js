@@ -849,6 +849,7 @@ window.CGP_memberNameHtml = function (first, last, nick) {
       var el = document.createElement('script'); el.src = src; if (id) el.id = id; el.defer = true;
       document.body.appendChild(el);
     }
+    add('/mobile-shell.js', 'mobile-shell-script');   // phone layout: bottom navigation + cards for wide tables (inert on desktop)
     add('/native-bridge.js', 'native-bridge-script'); // mobile app shell bridge (inert in a browser; see the file header)
     add('/ai-consent.js', 'ai-consent-script');       // App Store D6: AI data-sharing notices (inert in a browser)
     add('/devices.js', 'devices-script');             // "Signed-in devices" modal (opened from the notification bell)
