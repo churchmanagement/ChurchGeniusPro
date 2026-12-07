@@ -626,6 +626,9 @@
               </label>
             </div>
             <button class="btn-member-clear" onclick="clearMemberSearch()">Clear</button>
+            <!-- Possible duplicate people (2026-12-07, member-merge.js). The API allows it only for an
+                 administrator who may also delete people; anyone else gets "Permission denied" in the panel. -->
+            <button type="button" class="btn-member-clear" id="findDuplicatesBtn" onclick="window.CGP_openMemberMerge && window.CGP_openMemberMerge()">Find duplicates</button>
           </div>
           <div class="member-results-wrap" id="memberResultsWrap">
             <div style="overflow-x:auto;">
@@ -1680,5 +1683,6 @@ window.CGP_PAGE = { activePage: 'admin/family', pageTitle: '', openSection: 'adm
 </script>
 <script src="/shell.js"></script>
 <script src="/session.js"></script>
+<script src="/member-merge.js"></script>
 </body>
 </html>

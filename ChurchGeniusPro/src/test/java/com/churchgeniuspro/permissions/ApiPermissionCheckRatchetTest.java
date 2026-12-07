@@ -55,6 +55,9 @@ class ApiPermissionCheckRatchetTest {
         Map.entry("controller/ExpenseController.java", 4),
         Map.entry("controller/FamilyController.java", 11),
         Map.entry("controller/FavoritesController.java", 1),
+        // 2026-12-07: merging two people removes one of them, so it asks for the same admin.family.delete
+        // key that FamilyController's delete endpoints already check (one shared gate() for all three endpoints).
+        Map.entry("controller/MemberMergeController.java", 1),
         Map.entry("controller/FilesController.java", 2),
         Map.entry("controller/GroupController.java", 3),
         Map.entry("controller/HelpController.java", 1),            // POST /api/help/search — AI Assistant feature gate (2026-10-21, AI Search Phase A)

@@ -3092,3 +3092,35 @@ ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_type  VAR
 ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_value NUMERIC(10,2);
 ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_start DATE;            -- optional promotional window (inclusive)
 ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS annual_discount_end   DATE;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-07  Phase 5: accounting export account names, and the people-merge log.
+-- Two NEW tables; no existing table or row is changed.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS accounting_export_map (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    target        VARCHAR(20)  NOT NULL,          -- export format, e.g. QBO
+    kind          VARCHAR(10)  NOT NULL,          -- INCOME (fund) | EXPENSE (purpose) | BANK
+    source_id     INTEGER      NOT NULL,          -- sub_source.id / purpose.id / 0 for BANK
+    account_name  VARCHAR(200) NOT NULL,
+    updated_at    TIMESTAMP,
+    updated_by    VARCHAR(150),
+    CONSTRAINT uq_acct_export_map UNIQUE (app_client_id, target, kind, source_id)
+);
+
+CREATE TABLE IF NOT EXISTS member_merge_log (
+    id                BIGSERIAL PRIMARY KEY,
+    app_client_id     VARCHAR(100) NOT NULL,
+    kept_member_id    INTEGER      NOT NULL,
+    removed_member_id INTEGER      NOT NULL,
+    kept_name         VARCHAR(300),
+    removed_name      VARCHAR(300),
+    moved_json        TEXT,
+    filled_json       TEXT,
+    family_removed    BOOLEAN      NOT NULL DEFAULT FALSE,
+    removed_family_id INTEGER,
+    merged_by         VARCHAR(150),
+    merged_at         TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_member_merge_log_church ON member_merge_log (app_client_id, merged_at);

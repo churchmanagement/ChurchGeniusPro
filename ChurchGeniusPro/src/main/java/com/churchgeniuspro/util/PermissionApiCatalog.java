@@ -53,6 +53,9 @@ public final class PermissionApiCatalog {
         new Rule("/api/expense/check-scan",  false, List.of(EXP)),
         new Rule("/api/expense/check-parse", false, List.of(EXP)),
         // pages whose APIs belong to them alone
+        // Accounting export (QuickBooks): its reads AND the save of the account names need Reports.
+        // Listed before /api/reports, which only checks GETs.
+        new Rule("/api/reports/accounting-export", false, List.of(REP)),
         new Rule("/api/reports",           true,  List.of(REP)),
         new Rule("/api/pledges",           false, List.of(PLEDGE)),
         new Rule("/api/bank-import",       false, List.of(BANK)),

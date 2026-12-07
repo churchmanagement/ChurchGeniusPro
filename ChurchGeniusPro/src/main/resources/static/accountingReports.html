@@ -146,6 +146,15 @@
           <div class="report-arrow">→</div>
         </a>
 
+        <!-- Export to QuickBooks (2026-12-07): opens a panel on this page (accounting-export.js); needs the
+             same Accounting → Report permission as this page, enforced again by the API. -->
+        <button type="button" class="report-card" id="qbExportCard" style="text-align:left;" onclick="window.CGP_openAccountingExport && window.CGP_openAccountingExport()">
+          <div class="report-icon">📤</div>
+          <div class="report-name">Export to QuickBooks</div>
+          <div class="report-desc">Download income and expenses for a date range as a journal-entries file for QuickBooks Online.</div>
+          <div class="report-arrow">→</div>
+        </button>
+
       </div>
 
     </main>
@@ -162,5 +171,6 @@ window.CGP_PAGE = {
 </script>
 <script src="/shell.js"></script>
 <script src="/session.js"></script>
+<script src="/accounting-export.js"></script>
 </body>
 </html>

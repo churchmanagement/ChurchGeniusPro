@@ -296,6 +296,8 @@ class AnnualPricingTest {
             assertThat(sql).contains("ALTER TABLE subscription_plan ADD COLUMN IF NOT EXISTS " + col);
         }
         String added = sql.substring(sql.indexOf("ADD COLUMN IF NOT EXISTS annual_enabled"));
+        int next = added.indexOf("-- ────");                        // later sections belong to later phases
+        if (next > 0) added = added.substring(0, next);
         assertThat(added).doesNotContain("NOT NULL").doesNotContain("UPDATE ");
     }
 }
