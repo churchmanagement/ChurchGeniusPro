@@ -130,7 +130,7 @@
         </div>
 
         <!-- Live preview -->
-        <div class="card" style="position:sticky;top:16px;"><div class="card-header"><span>👁️</span><h2>Live Preview</h2><button class="btn-sec" onclick="refreshPreview()">↻</button></div>
+        <div class="card" style="position:sticky;top:16px;"><div class="card-header"><span>👁️</span><h2>Live Preview</h2><button class="btn-sec" onclick="refreshPreview()" title="Refresh" aria-label="Refresh">↻</button></div>
           <div class="card-body"><iframe id="preview" class="preview-frame" title="Preview"></iframe></div>
         </div>
       </div>
@@ -225,7 +225,7 @@
         + '<label class="toggle" style="font-size:12px;"><input type="checkbox" class="b-enabled" '+(b.enabled!==false?'checked':'')+' onchange="markDirty()"> On</label>'
         + '<button class="btn-sec" onclick="moveBtn('+i+',-1)" title="Up">↑</button>'
         + '<button class="btn-sec" onclick="moveBtn('+i+',1)" title="Down">↓</button>'
-        + '<button class="btn-danger" onclick="removeBtn('+i+')">✕</button>'
+        + '<button class="btn-danger" onclick="removeBtn('+i+')" title="Remove" aria-label="Remove">✕</button>'
         + '</div>'
         + urlField
         + '</div>';

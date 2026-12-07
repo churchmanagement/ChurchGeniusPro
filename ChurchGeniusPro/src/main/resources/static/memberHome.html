@@ -602,7 +602,7 @@
 <!-- Custom topbar for member portal -->
 <header class="topbar" id="topbar">
   <div class="topbar-left mbr-topbar-left">
-    <button class="btn-toggle" onclick="toggleSidebar()">&#9776;</button>
+    <button class="btn-toggle" onclick="toggleSidebar()" title="Menu" aria-label="Menu">&#9776;</button>
   </div>
   <div class="topbar-right" style="display:flex;align-items:center;gap:8px;">
     <!-- Account switcher — injected by setupMemberRoleSwitcher() when linked accounts exist -->
@@ -639,7 +639,7 @@
   <div class="modal" style="max-width:400px;">
     <div class="modal-header">
       <h3>⚙️ Settings</h3>
-      <button class="modal-close" onclick="closeSettingsModal()">✕</button>
+      <button class="modal-close" onclick="closeSettingsModal()" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" style="padding:20px 24px;">
       <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;user-select:none;">
@@ -681,7 +681,7 @@
   <div class="modal" style="max-width:460px;">
     <div class="modal-header">
       <h3>Delete my account</h3>
-      <button class="modal-close" onclick="closeDeleteAccountModal()">✕</button>
+      <button class="modal-close" onclick="closeDeleteAccountModal()" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" style="padding:18px 24px;font-size:13px;line-height:1.6;color:#444;">
       <p style="margin:0 0 10px;"><strong>This will permanently delete your member portal login.</strong> You will be signed out on every device and will no longer be able to sign in, see your contributions online, or use Members Chat.</p>
@@ -707,7 +707,7 @@
   <div class="modal" style="max-width:440px;">
     <div class="modal-header">
       <h3>🚩 Report message</h3>
-      <button class="modal-close" onclick="closeReportMsgModal()">✕</button>
+      <button class="modal-close" onclick="closeReportMsgModal()" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" style="padding:18px 24px;font-size:13px;color:#444;">
       <p style="margin:0 0 10px;color:#666;">Your church's staff will review this message. The sender is not told who reported it.</p>
@@ -1570,7 +1570,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:640px;background:#fff;border-radius:14px;padding:28px;width:90%;max-height:90vh;overflow-y:auto;">
       <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
         <h3 style="font-size:16px;font-weight:700;color:#673147;margin:0;" id="hohAnswerModalTitle">Exam Results</h3>
-        <button onclick="document.getElementById('hohAnswerModal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;">×</button>
+        <button onclick="document.getElementById('hohAnswerModal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;" title="Close" aria-label="Close">×</button>
       </div>
       <div id="hohAnswerContent" style="font-size:13px;"></div>
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
@@ -1612,7 +1612,7 @@ window.applyMemberNavFilter = function(privMap) {
   <div class="exam-overlay" id="examOverlay">
     <div class="exam-topbar">
       <div style="display:flex;align-items:center;gap:14px;min-width:0;">
-        <button onclick="closeExamOverlay()" style="color:#fff;font-size:20px;padding:2px 6px;opacity:.8;flex-shrink:0;">✕</button>
+        <button onclick="closeExamOverlay()" style="color:#fff;font-size:20px;padding:2px 6px;opacity:.8;flex-shrink:0;" title="Close" aria-label="Close">✕</button>
         <h2 id="examOverlayTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></h2>
       </div>
       <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">
@@ -1697,7 +1697,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:480px;background:#fff;border-radius:14px;padding:28px;width:90%;max-height:90vh;overflow-y:auto;">
       <div class="modal-header" style="margin-bottom:18px;">
         <h3 style="font-size:16px;font-weight:700;color:#673147;margin:0;" id="teacherExamModalTitle">New Exam</h3>
-        <button onclick="closeTeacherExamModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;">×</button>
+        <button onclick="closeTeacherExamModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;" title="Close" aria-label="Close">×</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px;">
         <input type="hidden" id="teacherExamModalId" value="" />
@@ -1734,7 +1734,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:380px;background:#fff;border-radius:14px;padding:28px;width:90%;max-height:90vh;overflow-y:auto;">
       <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <h3 style="font-size:15px;font-weight:700;color:#673147;margin:0;">⏱ Extend Time — <span id="teacherExtendStudentName"></span></h3>
-        <button onclick="document.getElementById('teacherExtendModal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;">×</button>
+        <button onclick="document.getElementById('teacherExtendModal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;" title="Close" aria-label="Close">×</button>
       </div>
       <p style="font-size:13px;color:#555;margin-bottom:14px;">Select how many extra minutes to add.</p>
       <input type="hidden" id="teacherExtendSubId"/>
@@ -1758,7 +1758,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:680px;background:#fff;border-radius:14px;padding:28px;width:90%;max-height:90vh;overflow-y:auto;">
       <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
         <h3 style="font-size:16px;font-weight:700;color:#673147;margin:0;" id="teacherAnswerModalTitle">Student Answers</h3>
-        <button onclick="closeTeacherAnswerModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;">×</button>
+        <button onclick="closeTeacherAnswerModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#999;" title="Close" aria-label="Close">×</button>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:11px;color:#666;">
         <span><mark style="background:#fff176;border-radius:3px;padding:0 3px;">highlighted</mark> = keyword matched</span>
@@ -1780,7 +1780,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div style="max-width:520px;width:90%;background:#fff;border-radius:14px;padding:28px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
         <h3 style="font-size:16px;font-weight:700;color:#673147;margin:0;" id="tqModalTitle">Add Question</h3>
-        <button onclick="closeTQModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1;">×</button>
+        <button onclick="closeTQModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1;" title="Close" aria-label="Close">×</button>
       </div>
       <input type="hidden" id="tqEditId"/>
       <div style="display:flex;gap:10px;margin-bottom:12px;">
@@ -1826,7 +1826,7 @@ window.applyMemberNavFilter = function(privMap) {
         <span style="font-size:15px;font-weight:700;color:#673147;" id="tqSectionTitle">Questions</span>
         <div style="display:flex;gap:8px;align-items:center;">
           <button class="ss-btn-pri" onclick="openTQAdd()">+ Add Question</button>
-          <button onclick="closeTQSection()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1;">×</button>
+          <button onclick="closeTQSection()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1;" title="Close" aria-label="Close">×</button>
         </div>
       </div>
       <div id="tqList" style="padding:16px 20px;overflow-y:auto;flex:1;font-size:13px;">
@@ -1840,7 +1840,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:420px;">
       <div class="modal-header">
         <h3>✋ Contact Teacher</h3>
-        <button class="modal-close" onclick="closeAlertModal()">✕</button>
+        <button class="modal-close" onclick="closeAlertModal()" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div class="field" style="margin-bottom:12px;">
@@ -1882,7 +1882,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:720px;">
       <div class="modal-header">
         <h3 id="familyViewTitle">View Family</h3>
-        <button class="modal-close" onclick="closeFamilyViewModal()">✕</button>
+        <button class="modal-close" onclick="closeFamilyViewModal()" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" id="familyViewBody">
         <div class="empty-msg">Loading…</div>
@@ -1899,7 +1899,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:760px;">
       <div class="modal-header">
         <h3>Edit Family</h3>
-        <button class="modal-close" onclick="closeFamilyEditModal()">✕</button>
+        <button class="modal-close" onclick="closeFamilyEditModal()" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" style="padding:0 24px 8px;">
 
@@ -1995,7 +1995,7 @@ window.applyMemberNavFilter = function(privMap) {
         <div id="feMemberForm" style="display:none;background:#fdf5f7;border:1px solid #f0e0e7;border-radius:9px;padding:16px 18px;margin-bottom:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
             <span id="feMemberFormTitle" style="font-size:13px;font-weight:700;color:#673147;">Add Member</span>
-            <button onclick="cancelFeMember()" style="font-size:18px;color:#aaa;cursor:pointer;background:none;border:none;">✕</button>
+            <button onclick="cancelFeMember()" style="font-size:18px;color:#aaa;cursor:pointer;background:none;border:none;" title="Close" aria-label="Close">✕</button>
           </div>
           <div class="form-grid" style="margin-bottom:10px;">
             <div class="field"><label>First Name <span style="color:#e53935;">*</span></label><input type="text" id="feMFirstName" /><span class="field-hint" id="feMFirstNameHint"></span></div>
@@ -2142,7 +2142,7 @@ window.applyMemberNavFilter = function(privMap) {
             <div style="font-size:13px;font-weight:700;color:#1a73e8;">Sync with Google Calendar</div>
             <div style="font-size:11px;color:#888;margin-top:1px;">Subscribe to your church calendar — events update automatically.</div>
           </div>
-          <button onclick="toggleMbrGcalPanel()" style="margin-left:auto;font-size:16px;color:#aaa;background:none;border:none;cursor:pointer;line-height:1;">&#x2715;</button>
+          <button onclick="toggleMbrGcalPanel()" style="margin-left:auto;font-size:16px;color:#aaa;background:none;border:none;cursor:pointer;line-height:1;" title="Close" aria-label="Close">&#x2715;</button>
         </div>
         <div class="mbr-gcal-panel-body">
           <div class="mbr-gcal-steps">
@@ -2250,7 +2250,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:520px;">
       <div class="modal-header">
         <h3>New Message</h3>
-        <button class="modal-close" onclick="closeModal('composeModal')">✕</button>
+        <button class="modal-close" onclick="closeModal('composeModal')" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div class="field" style="margin-bottom:14px;">
@@ -2284,7 +2284,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:600px;">
       <div class="modal-header">
         <h3 id="threadModalTitle">Conversation</h3>
-        <button class="modal-close" onclick="closeModal('threadModal')">✕</button>
+        <button class="modal-close" onclick="closeModal('threadModal')" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" style="padding:0;">
         <div id="threadMessages" style="padding:16px 20px;max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
@@ -2308,7 +2308,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:420px;">
       <div class="modal-header">
         <h3 id="phoneModalTitle">Send Message</h3>
-        <button class="modal-close" onclick="closeModal('phoneModal')">✕</button>
+        <button class="modal-close" onclick="closeModal('phoneModal')" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <p id="phoneModalRecipient" style="font-size:13px;color:#888;margin-bottom:14px;"></p>
@@ -2331,7 +2331,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:480px;">
       <div class="modal-header">
         <h3 id="emailBulkTitle">Send Email</h3>
-        <button class="modal-close" onclick="closeModal('emailBulkModal')">✕</button>
+        <button class="modal-close" onclick="closeModal('emailBulkModal')" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <p id="emailBulkRecipients" style="font-size:13px;color:#888;margin-bottom:14px;"></p>
@@ -2413,7 +2413,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:500px;">
       <div class="modal-header">
         <h3 id="groupEmailTitle">Email Group</h3>
-        <button class="modal-close" onclick="closeModal('groupEmailModal')">✕</button>
+        <button class="modal-close" onclick="closeModal('groupEmailModal')" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <p id="groupEmailRecipients" style="font-size:12px;color:#888;margin-bottom:14px;"></p>
@@ -2440,7 +2440,7 @@ window.applyMemberNavFilter = function(privMap) {
     <div class="modal" style="max-width:460px;">
       <div class="modal-header">
         <h3>🙋 My Volunteer Profile</h3>
-        <button class="modal-close" onclick="closeModal('volProfileModal')">✕</button>
+        <button class="modal-close" onclick="closeModal('volProfileModal')" title="Close" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div class="field" style="margin-bottom:14px;">
@@ -4123,7 +4123,7 @@ async function loadTQList() {
       + '<span style="font-size:11px;color:#888;">· ' + (q.marks||1) + ' mark' + ((q.marks||1) > 1 ? 's' : '') + '</span>'
       + '<div style="flex:1;"></div>'
       + '<button class="ss-btn-sec" onclick="openTQEdit(' + q.id + ')" style="font-size:11px;padding:3px 9px;">Edit</button>'
-      + '<button class="ss-btn-sec" onclick="deleteTQuestion(' + q.id + ')" style="font-size:11px;padding:3px 9px;background:#fdecea;color:#c62828;">×</button>'
+      + '<button class="ss-btn-sec" onclick="deleteTQuestion(' + q.id + ')" style="font-size:11px;padding:3px 9px;background:#fdecea;color:#c62828;" title="Remove" aria-label="Remove">×</button>'
       + '</div>'
       + '<div style="font-size:14px;font-weight:500;line-height:1.5;">' + escH(q.questionText) + '</div>'
       + optHtml + plainAns + quickHtml

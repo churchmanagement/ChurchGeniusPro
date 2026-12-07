@@ -216,7 +216,7 @@
         '<div class="search-wrap" id="wrap_' + slot + '">' +
           '<div class="search-inner">' +
             '<input type="text" id="srch_' + slot + '" placeholder="Type a name…" autocomplete="off" />' +
-            '<button class="search-clear" id="clr_' + slot + '" style="display:none;">✕</button>' +
+            '<button class="search-clear" id="clr_' + slot + '" style="display:none;" title="Close" aria-label="Close">✕</button>' +
           '</div>' +
           '<div class="dropdown" id="dd_' + slot + '"></div>' +
         '</div>' +

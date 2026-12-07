@@ -147,7 +147,7 @@
 
       var tip = document.createElement('div');
       tip.id  = 'iosInstallTip';
-      tip.innerHTML = '<button class="ios-dismiss" onclick="this.parentNode.remove();localStorage.setItem(\'cgp_pwa_snoozed\',String(Date.now()+7*24*60*60*1000))">✕</button>'
+      tip.innerHTML = '<button class="ios-dismiss" onclick="this.parentNode.remove();localStorage.setItem(\'cgp_pwa_snoozed\',String(Date.now()+7*24*60*60*1000))" title="Dismiss" aria-label="Dismiss">✕</button>'
         + '<strong>Install Church Genius Pro</strong>'
         + 'Tap the Share button <span style="font-size:16px;">⎋</span> then <em>"Add to Home Screen"</em>';
       document.body.appendChild(tip);

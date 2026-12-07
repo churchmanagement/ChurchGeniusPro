@@ -17,21 +17,23 @@
 
 /* ── Nav ── */
 .sidebar-nav { padding: 6px 0; flex: 1; }
-.nav-item-btn { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 20px; color: rgba(255,255,255,.82); font-size: 13px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase; text-align: left; transition: background .18s; }
+.nav-item-btn { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 20px; color: rgba(255,255,255,.96); font-size: 13.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; text-align: left; transition: background .18s; }
 .nav-item-btn:hover { background: rgba(0,0,0,.15); }
 .nav-item-btn.active { background: rgba(0,0,0,.28); color: #fff; }
 .nav-icon  { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
 .nav-label { flex: 1; white-space: nowrap; }
-.nav-arrow { font-size: 10px; transition: transform .22s; opacity: .7; }
+.nav-arrow { font-size: 10px; transition: transform .22s; opacity: .9; }
 .nav-arrow.open { transform: rotate(90deg); }
 .nav-submenu { overflow: hidden; max-height: 0; transition: max-height .28s ease; background: rgba(0,0,0,.16); }
 .nav-submenu.open { max-height: 600px; }
-.nav-sub-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 20px 9px 36px; color: rgba(255,255,255,.7); font-size: 13px; text-align: left; transition: background .18s; }
+.nav-sub-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 20px 9px 36px; color: rgba(255,255,255,.92); font-size: 14px; text-align: left; transition: background .18s; }
 .nav-sub-btn:hover { background: rgba(0,0,0,.1); color: #fff; }
 .nav-sub-btn.active { color: #fff; font-weight: 600; }
-.sub-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.45); flex-shrink: 0; }
+.sub-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.7); flex-shrink: 0; }
 .nav-sub-btn.active .sub-dot { background: #fff; }
-.sub-icon { font-size: 14px; width: 20px; text-align: center; flex-shrink: 0; opacity: .85; line-height: 1; }
+.sub-icon { font-size: 14px; width: 20px; text-align: center; flex-shrink: 0; opacity: 1; line-height: 1; }
+/* 2026-12-07: visible keyboard focus in the menu */
+.nav-item-btn:focus-visible, .nav-sub-btn:focus-visible { outline: 2px solid #f0c674; outline-offset: -2px; }
 .nav-sub-btn.active .sub-icon { opacity: 1; }
 .nav-sub-btn:hover .sub-icon { opacity: 1; }
 

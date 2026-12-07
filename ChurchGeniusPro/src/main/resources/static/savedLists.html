@@ -61,7 +61,7 @@
     <header id="topbar" class="topbar"></header>
     <main class="page-content">
       <div class="page-title">📋 Saved Lists</div>
-      <div class="page-subtitle">People filters you saved from AI Search — for example “Women 18–30 not in a group”. A list stores the conditions, not the people:
+      <div class="page-subtitle">People filters you saved from Genius Assistant — for example “Women 18–30 not in a group”. A list stores the conditions, not the people:
         every run looks up who matches today, under your own permissions.</div>
 
       <div class="err" id="err"></div>
@@ -71,10 +71,10 @@
         <div class="card-header"><span>📋</span><h2>Your lists</h2>
           <span class="muted" id="count"></span>
           <button class="btn-sec" onclick="loadLists()">↻ Refresh</button>
-          <a class="btn" href="/home" style="text-decoration:none">＋ New list from AI Search</a>
+          <a class="btn" href="/home" style="text-decoration:none">＋ New list from Genius Assistant</a>
         </div>
         <div class="card-body">
-          <div class="muted" style="margin-bottom:12px">To create a list: ask a question in the AI Search bar (Home), then click <strong>Save as list</strong> under the answer.</div>
+          <div class="muted" style="margin-bottom:12px">To create a list: ask Genius Assistant a people question, then click <strong>Save as list</strong> under the answer.</div>
           <div class="sl-list" id="lists"><div class="empty">Loading…</div></div>
         </div>
       </div>
@@ -110,7 +110,7 @@
   function render(){
     const wrap = document.getElementById('lists');
     document.getElementById('count').textContent = lists.length ? lists.length + ' list' + (lists.length===1?'':'s') : '';
-    if (!lists.length){ wrap.innerHTML = '<div class="empty">No saved lists yet. Ask the AI Search a people question and click “Save as list”.</div>'; return; }
+    if (!lists.length){ wrap.innerHTML = '<div class="empty">No saved lists yet. Ask Genius Assistant a people question and click “Save as list”.</div>'; return; }
     wrap.innerHTML = lists.map(l => `
       <div class="sl-item${l.id===openId?' is-open':''}" data-id="${l.id}">
         <div class="sl-name">${esc(l.name)}</div>

@@ -165,8 +165,8 @@
       .btn-login {
         width: 100%;
         padding: 13px;
-        background-color: transparent;
-        color: #673147;
+        background-color: #673147;
+        color: #fff;
         font-size: 15px;
         font-weight: 600;
         border: 1.5px solid #673147;
@@ -176,7 +176,14 @@
         font-family: inherit;
       }
 
-      .btn-login:hover:not(:disabled) { background-color: #673147; color: #fff; }
+      .btn-login:hover:not(:disabled) { background-color: #55283a; border-color: #55283a; color: #fff; }
+      .btn-login:focus-visible { outline: 3px solid #f0c674; outline-offset: 2px; }
+
+      /* 2026-12-07: way in for people without an account. Trials are opened from the
+         website (the in-app trial form stays invitation-only), and the line is not
+         shown inside the mobile app. */
+      .trial-link { margin-top: 14px; text-align: center; font-size: 13.5px; color: #555; }
+      .trial-link a { color: #673147; font-weight: 600; text-decoration: underline; }
       .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
 
       .divider {
@@ -317,6 +324,16 @@
         <p class="error-msg" id="errorMsg"></p>
 
         <button type="submit" class="btn-login" id="loginBtn">Login</button>
+
+        <p class="trial-link" id="trialLink">New to Church Genius Pro?
+          <a href="https://www.churchgeniuspro.com/pricing" target="_blank" rel="noopener">Start a free trial</a></p>
+        <script>
+          (function () {
+            var inApp = !!window.Capacitor || /ChurchGeniusProApp\//.test(navigator.userAgent || '');
+            var el = document.getElementById('trialLink');
+            if (inApp && el) el.style.display = 'none';
+          })();
+        </script>
 
         <!-- Biometric login button — shown only when supported + credentials saved -->
         <button type="button" class="btn-biometric" id="biometricBtn" style="display:none;" onclick="doBiometricLogin()">

@@ -522,8 +522,8 @@
         '<td style="font-size:12px;">' + esc(linked) + '</td>' +
         '<td><div class="row-actions">' +
           (isPending ? '<button class="btn-secondary btn-sm" onclick="markComplete(' + item.id + ')">✔ Done</button>' : '') +
-          '<button class="btn-secondary btn-sm" onclick="openEditModal(' + item.id + ')">✏️</button>' +
-          '<button class="btn-secondary btn-sm" style="color:#c62828;border-color:#f5c6cb;" onclick="openDeleteModal(' + item.id + ',\'' + esc(item.title).replace(/'/g,"\\'") + '\')">🗑️</button>' +
+          '<button class="btn-secondary btn-sm" onclick="openEditModal(' + item.id + ')" title="Edit" aria-label="Edit">✏️</button>' +
+          '<button class="btn-secondary btn-sm" style="color:#c62828;border-color:#f5c6cb;" onclick="openDeleteModal(' + item.id + ',\'' + esc(item.title).replace(/'/g,"\\'") + '\')" title="Delete" aria-label="Delete">🗑️</button>' +
         '</div></td>' +
       '</tr>';
     }).join('');

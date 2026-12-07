@@ -884,7 +884,7 @@ async function loadNotes() {
     <div class="item-row" style="align-items:flex-start;">
       <div style="flex:1;font-size:13px;">${esc(n.noteText)}</div>
       <div class="item-sub" style="flex-shrink:0;">${fmtDate(n.createdAt)}</div>
-      <button class="btn btn-danger btn-xs" onclick="deleteNote(${n.id})">×</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteNote(${n.id})" title="Remove" aria-label="Remove">×</button>
     </div>`).join('');
 }
 
@@ -1268,7 +1268,7 @@ function renderLessonList(lessons) {
         ${['Pending','In Progress','Done','Skipped'].map(s => `<option${s===st?' selected':''}>${s}</option>`).join('')}
       </select>
       <button class="btn btn-secondary btn-xs" onclick="openEditLessonModal(${l.id},'${esc(l.lessonTitle)}','${esc(l.remarks||'')}','${esc(st)}')">Edit</button>
-      <button class="btn btn-danger btn-xs" onclick="deleteLesson(${l.id})">×</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteLesson(${l.id})" title="Remove" aria-label="Remove">×</button>
     </div>`;
   }).join('');
 }
@@ -1531,7 +1531,7 @@ function renderQuestionList(questions) {
         <span style="font-size:11px;color:#888;">· ${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
         <div style="flex:1;"></div>
         <button class="btn btn-secondary btn-xs" onclick="openEditQuestion(${q.id})">Edit</button>
-        <button class="btn btn-danger btn-xs" onclick="deleteQuestion(${q.id})">×</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteQuestion(${q.id})" title="Remove" aria-label="Remove">×</button>
       </div>
       <div style="font-size:14px;font-weight:500;line-height:1.5;">${esc(q.questionText)}</div>
       ${optHtml}${plainAns}${quickAnswerHtml}

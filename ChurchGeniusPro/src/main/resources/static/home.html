@@ -674,7 +674,7 @@
 
     <header id="topbar" class="topbar">
       <div class="topbar-left">
-        <button class="btn-toggle" onclick="toggleSidebar()">☰</button>
+        <button class="btn-toggle" onclick="toggleSidebar()" title="Menu" aria-label="Menu">☰</button>
        
       </div>
       <div class="topbar-right">
@@ -794,9 +794,9 @@
               </div>
               <div class="card-body" style="padding-top:8px;">
                 <div class="cal-nav">
-                  <button class="cal-nav-btn" onclick="shiftCal(-1)">‹</button>
+                  <button class="cal-nav-btn" onclick="shiftCal(-1)" title="Previous" aria-label="Previous">‹</button>
                   <span class="cal-nav-title" id="calTitle"></span>
-                  <button class="cal-nav-btn" onclick="shiftCal(1)">›</button>
+                  <button class="cal-nav-btn" onclick="shiftCal(1)" title="Next" aria-label="Next">›</button>
                 </div>
                 <div class="cal-grid" id="miniCal"></div>
               </div>
@@ -1213,7 +1213,7 @@ function _ensureEditBars() {
     bar.innerHTML = `<button class="sec-move-btn" data-move="up"   title="Move up"   onclick="moveSectionBy('${sid}',-1)">▲</button>
          <button class="sec-move-btn" data-move="down" title="Move down" onclick="moveSectionBy('${sid}', 1)">▼</button>
          <span class="sec-drag-handle" title="Drag to reorder">⠿</span>
-         <button class="sec-remove-btn" onclick="inlineHideSection('${sid}')">✕</button>`;
+         <button class="sec-remove-btn" onclick="inlineHideSection('${sid}')" title="Close" aria-label="Close">✕</button>`;
     sec.prepend(bar);
 
     /* Attach drag listeners (mouse) to the section element, triggered via handle */

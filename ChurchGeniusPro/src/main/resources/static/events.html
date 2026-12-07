@@ -307,7 +307,7 @@
   <div class="reg-modal">
     <div class="reg-modal-header">
       <div class="reg-modal-title" id="regModalTitle">Registrants</div>
-      <button class="reg-modal-close" onclick="closeRegModal2()">✕</button>
+      <button class="reg-modal-close" onclick="closeRegModal2()" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="reg-modal-body">
       <div class="pub-link-box" id="regPubLinkBox" style="display:none;">
@@ -340,7 +340,7 @@
   <div class="rr-modal">
     <div class="rr-modal-header">
       <div class="rr-modal-title" id="rrModalTitle">Registration Reminder</div>
-      <button class="reg-modal-close" onclick="closeRrModal()">✕</button>
+      <button class="reg-modal-close" onclick="closeRrModal()" title="Close" aria-label="Close">✕</button>
     </div>
     <div class="rr-modal-body">
       <div class="rr-toggle-row">
@@ -755,7 +755,7 @@
         (canDoEventAction('general.events.edit')     ? '<button class="btn-secondary btn-sm" onclick="openRrModal(' + ev.id + ',\'' + esc(ev.eventName).replace(/'/g,"\\'") + '\')">Invite</button>' : '') +
         (ev.encryptedId ? '<button class="btn-secondary btn-sm" onclick="window.open(\'/event-register/' + encodeURIComponent(ev.encryptedId) + '\', \'_blank\')">📝 Register Page</button>' : '') +
         (ev.registrationLink ? '<button class="btn-secondary btn-sm" onclick="copyLink(\'' + esc(ev.registrationLink) + '\')">🔗 Link</button>' : '') +
-        (canDoEventAction('general.events.delete')   ? '<button class="btn-secondary btn-sm" style="color:#c62828;border-color:#f5c6cb;" onclick="openDeleteModal(' + ev.id + ',\'' + esc(ev.eventName).replace(/'/g,"\\'") + '\')">🗑️</button>' : '') +
+        (canDoEventAction('general.events.delete')   ? '<button class="btn-secondary btn-sm" style="color:#c62828;border-color:#f5c6cb;" onclick="openDeleteModal(' + ev.id + ',\'' + esc(ev.eventName).replace(/'/g,"\\'") + '\')" title="Delete" aria-label="Delete">🗑️</button>' : '') +
       '</div>' +
     '</div>';
   }

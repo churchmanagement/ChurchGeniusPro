@@ -92,7 +92,7 @@
           <span class="muted" id="actionsNote"></span>
           <button class="btn-sec" onclick="loadActions()">↻ Refresh</button></div>
         <div class="card-body">
-          <div class="muted" style="margin-bottom:10px">Things staff asked the AI Search to do ("add Sarah Lee to Welcome Team"). Nothing is written until the person confirms; a proposal expires after 10 minutes.</div>
+          <div class="muted" style="margin-bottom:10px">Things staff asked Genius Assistant to do ("add Sarah Lee to Welcome Team"). Nothing is written until the person confirms; a proposal expires after 10 minutes.</div>
           <div class="tbl-wrap"><table>
             <thead><tr><th>When</th><th>Who</th><th>Action</th><th>What</th><th>Status</th><th>Via</th></tr></thead>
             <tbody id="actionRows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
@@ -119,7 +119,7 @@
 </div>
 
 <script>
-  const CHANNEL_LABEL = { SEARCH:'AI Search', CONSENT:'AI data sharing', DATA:'AI Search (data)', CONFIRM:'Meeting confirm', ASSIST:'Converse / Type',
+  const CHANNEL_LABEL = { SEARCH:'Genius Assistant', CONSENT:'AI data sharing', DATA:'Genius Assistant (data)', CONFIRM:'Meeting confirm', ASSIST:'Converse / Type',
                           VOICE:'Voice', VISION:'Scan (vision)', HELP:'Help assistant', WRITE:'AI Writing', FORMS:'AI Form builder', ACTIONS:'AI Actions', EMAIL:'Email sent from Genius', MCP:'External (MCP)', WORKFLOWS:'Automations', OTHER:'Other' };
   const STATUS_LABEL = { PROPOSED:'Awaiting confirmation', EXECUTED:'Done', REJECTED:'Cancelled', EXPIRED:'Expired', FAILED:'Failed' };
   async function loadActions(){

@@ -754,7 +754,7 @@ window.CGP_memberNameHtml = function (first, last, nick) {
     var title = cfg.pageTitle || '';
     topbar.innerHTML =
       '<div class="topbar-left" id="topbarLeft">' +
-        '<button class="btn-toggle" onclick="toggleSidebar()">&#9776;</button>' +
+        '<button class="btn-toggle" onclick="toggleSidebar()" title="Menu" aria-label="Menu">&#9776;</button>' +
         '<span class="topbar-title" id="topbarTitle">' + title + '</span>' +
       '</div>' +
       '<div class="topbar-right" id="topbarRight">' +

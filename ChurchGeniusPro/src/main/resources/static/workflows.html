@@ -236,14 +236,14 @@
   }
   function addCond(c) {
     const row = document.createElement('div'); row.className = 'row';
-    row.innerHTML = `<select class="cf"></select><select class="co">${vocab.operators.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select><input class="cv" placeholder="value"><button class="btn-sec" onclick="this.parentElement.remove()">✕</button>`;
+    row.innerHTML = `<select class="cf"></select><select class="co">${vocab.operators.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select><input class="cv" placeholder="value"><button class="btn-sec" onclick="this.parentElement.remove()" title="Remove" aria-label="Remove">✕</button>`;
     document.getElementById('conds').appendChild(row);
     fillFields(row.querySelector('.cf'), c && c.field);
     if (c) { row.querySelector('.co').value = c.op; row.querySelector('.cv').value = c.value == null ? '' : c.value; }
   }
   function addAct(a) {
     const box = document.createElement('div'); box.className = 'act';
-    box.innerHTML = `<div class="act-head"><select class="at" onchange="renderParams(this.closest('.act'))">${vocab.actions.map(x => `<option value="${esc(x.key)}">${esc(x.label)}</option>`).join('')}</select><button class="btn-sec" onclick="this.closest('.act').remove()">✕</button></div><div class="params form-grid"></div><div class="muted ad"></div>`;
+    box.innerHTML = `<div class="act-head"><select class="at" onchange="renderParams(this.closest('.act'))">${vocab.actions.map(x => `<option value="${esc(x.key)}">${esc(x.label)}</option>`).join('')}</select><button class="btn-sec" onclick="this.closest('.act').remove()" title="Close" aria-label="Close">✕</button></div><div class="params form-grid"></div><div class="muted ad"></div>`;
     document.getElementById('acts').appendChild(box);
     if (a) box.querySelector('.at').value = a.type;
     renderParams(box, a && a.params);

@@ -424,7 +424,7 @@
             <div style="font-weight:700;color:#1e2139;font-size:15px;">Google Calendar Sync</div>
             <div style="font-size:12px;color:#888;margin-top:2px;">Subscribe to this church calendar in Google Calendar — events stay in sync automatically.</div>
           </div>
-          <button onclick="toggleGcalPanel()" style="margin-left:auto;font-size:18px;color:#aaa;background:none;border:none;cursor:pointer;line-height:1;">&#x2715;</button>
+          <button onclick="toggleGcalPanel()" style="margin-left:auto;font-size:18px;color:#aaa;background:none;border:none;cursor:pointer;line-height:1;" title="Close" aria-label="Close">&#x2715;</button>
         </div>
         <div class="gcal-panel-body">
           <div class="gcal-steps">
@@ -557,7 +557,7 @@
   <div class="modal-box">
     <div class="modal-header">
       <h2>Add Meeting</h2>
-      <button class="btn-modal-close" onclick="closeAddMeetingModal()">&#x2715;</button>
+      <button class="btn-modal-close" onclick="closeAddMeetingModal()" title="Close" aria-label="Close">&#x2715;</button>
     </div>
     <div class="modal-body">
       <div class="modal-feedback" id="modalFeedback"></div>
