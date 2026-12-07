@@ -13,6 +13,7 @@ import com.churchgeniuspro.repository.LoginRepository;
 import com.churchgeniuspro.repository.ServiceClientRepository;
 import com.churchgeniuspro.repository.UserPermissionsRepository;
 import com.churchgeniuspro.repository.PushSubscriptionRepository;
+import com.churchgeniuspro.service.EmailLoginResolver;
 import com.churchgeniuspro.service.LoginProtectionService;
 import com.churchgeniuspro.service.RememberMeService;
 import com.churchgeniuspro.service.SecurityAuditService;
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -188,6 +190,13 @@ public class LoginController {
 
         SignUp user = loginRepository.findByUsernameAndDeletedFalse(username).orElse(null);
 
+        // ── Sign in with email (2026-12-07) ─────────────────────────────────
+        // Only when the value is NOT a username: an existing username always wins, so
+        // every username sign-in takes exactly the path it always has.
+        if (user == null && emailLogins != null && EmailLoginResolver.looksLikeEmail(username)) {
+            return emailLogin(username, password, body, rememberMeFlag, request, response);
+        }
+
         if (user == null) {
             // Burn the same BCrypt work a real account would, so the response time of a
             // non-existent username matches that of a real one.
@@ -228,6 +237,22 @@ public class LoginController {
             }
         }
 
+        return finishLogin(user, username, body, rememberMeFlag, request, response, res);
+    }
+
+    /**
+     * Everything a sign-in does once the password of {@code user}'s own login has been
+     * verified: account-state checks, subscription and demo windows, the Kids Portal
+     * rules, the session, the audit record and remember-me. Shared, unchanged, by the
+     * username path, the email path and the "Which account?" choice, so no way in can
+     * skip a check.
+     *
+     * @param username the login's username (used for the audit trail and the
+     *                 subscription queries) — never the email that was typed
+     */
+    private ResponseEntity<Map<String, Object>> finishLogin(SignUp user, String username, Map<String, Object> body,
+                                                            boolean rememberMeFlag, HttpServletRequest request,
+                                                            HttpServletResponse response, Map<String, Object> res) {
         // ── Account-state checks ─────────────────────────────────────────────
         // Everything below this point runs only AFTER the correct password was supplied,
         // so these outcomes are recorded for audit but never counted towards the
@@ -441,6 +466,184 @@ public class LoginController {
         }
 
         return ResponseEntity.ok(res);
+    }
+
+    // ── Sign in with email (2026-12-07) ──────────────────────────────────────
+
+    /** Session attribute holding a pending "Which account?" choice (see {@link #emailLogin}). */
+    static final String LOGIN_CHOICE_ATTR = "pendingLoginChoice";
+    /** How long a pending choice stays usable. */
+    static final long LOGIN_CHOICE_TTL_MS = 5 * 60 * 1000L;
+    /** Password checks done for every email attempt, so 0, 1 and 2 linked logins take the same time. */
+    private static final int MIN_EMAIL_HASH_CHECKS = 2;
+
+    private EmailLoginResolver emailLogins;
+
+    /** Setter-injected so the constructor (and every existing construction site) is unchanged. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setEmailLogins(EmailLoginResolver emailLogins) { this.emailLogins = emailLogins; }
+
+    /**
+     * The typed value is an email address that is not a username. The password is
+     * checked against the OWN password of every login linked to that address; only
+     * logins it opens exist as far as the response is concerned.
+     * <ul>
+     *   <li>none → the same generic 401, counted and delayed exactly like a wrong
+     *       username or password, so the form cannot be used to test email addresses;</li>
+     *   <li>one → signed in through {@link #finishLogin}, as if its username was typed;</li>
+     *   <li>several → {@code status: "choose"} with church name, role and username of
+     *       each MATCHED login. Nothing is signed in yet; the choice is kept in the
+     *       HTTP session (never sent to the browser) for a few minutes, single use.</li>
+     * </ul>
+     */
+    private ResponseEntity<Map<String, Object>> emailLogin(String email, String password, Map<String, Object> body,
+                                                           boolean rememberMeFlag, HttpServletRequest request,
+                                                           HttpServletResponse response) {
+        Map<String, Object> res = new HashMap<>();
+        List<EmailLoginResolver.Candidate> candidates;
+        try {
+            candidates = emailLogins.resolve(email);
+        } catch (Exception ex) {
+            LOG.warn("Email sign-in lookup failed for '{}': {}", LoginProtectionService.mask(email), ex.getMessage());
+            candidates = List.of();
+        }
+        List<EmailLoginResolver.Candidate> matched = new java.util.ArrayList<>();
+        int checks = 0;
+        for (EmailLoginResolver.Candidate c : candidates) {
+            checks++;
+            if (PasswordUtil.matches(password, c.login().getPassword())) matched.add(c);
+        }
+        for (; checks < MIN_EMAIL_HASH_CHECKS; checks++) PasswordUtil.matches(password, DUMMY_HASH);
+
+        if (matched.isEmpty()) {
+            LOG.warn("Login 401 — no login opened for email '{}'", LoginProtectionService.mask(email));
+            loginProtection.applyProgressiveDelay(loginProtection.recordFailure(request, email,
+                    candidates.isEmpty() ? LoginProtectionService.REASON_UNKNOWN_USER : LoginProtectionService.REASON_BAD_PASSWORD,
+                    null, "/login"));
+            res.put("status",  "error");
+            res.put("message", LoginProtectionService.GENERIC_FAILURE_MESSAGE);
+            return ResponseEntity.status(401).body(res);
+        }
+
+        if (matched.size() == 1) {
+            SignUp user = matched.get(0).login();
+            migratePlaintext(user, password);
+            ResponseEntity<Map<String, Object>> out =
+                    finishLogin(user, user.getUsername(), body, rememberMeFlag, request, response, res);
+            if (out.getStatusCode().is2xxSuccessful()) {
+                // The failures (if any) were counted against the typed email; a success clears them.
+                loginProtection.recordSuccess(request, email, user.getClientId(), "/login");
+            }
+            return out;
+        }
+
+        // Several logins share this email AND this password: ask which one. The password has
+        // been verified for each of them, so naming them reveals nothing to anyone else.
+        for (EmailLoginResolver.Candidate c : matched) migratePlaintext(c.login(), password);
+        java.security.SecureRandom rnd = new java.security.SecureRandom();
+        java.util.LinkedHashMap<String, Integer> byKey = new java.util.LinkedHashMap<>();
+        java.util.HashMap<String, Integer> versions = new java.util.HashMap<>();
+        List<Map<String, Object>> accounts = new java.util.ArrayList<>();
+        for (EmailLoginResolver.Candidate c : matched) {
+            byte[] raw = new byte[18];
+            rnd.nextBytes(raw);
+            String key = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+            byKey.put(key, c.login().getId());
+            versions.put(key, c.login().getCredentialVersion() == null ? 0 : c.login().getCredentialVersion());
+            Map<String, Object> a = new java.util.LinkedHashMap<>();
+            a.put("key", key);
+            a.put("churchName", c.churchName());
+            a.put("role", c.role());
+            a.put("username", c.login().getUsername());
+            accounts.add(a);
+        }
+        java.util.HashMap<String, Object> choice = new java.util.HashMap<>();
+        choice.put("expires", System.currentTimeMillis() + LOGIN_CHOICE_TTL_MS);
+        choice.put("email", email);
+        choice.put("logins", byKey);
+        choice.put("versions", versions);
+        choice.put("rememberMe", rememberMeFlag);
+        choice.put("deviceStore", Boolean.TRUE.equals(body.get("deviceStore")));
+        choice.put("deviceName", body.get("deviceName") instanceof String d ? d : null);
+        request.getSession(true).setAttribute(LOGIN_CHOICE_ATTR, choice);
+
+        res.put("status", "choose");
+        res.put("accounts", accounts);
+        return ResponseEntity.ok(res);
+    }
+
+    /** Same transparent BCrypt migration the username path does, for a login whose password just matched. */
+    private void migratePlaintext(SignUp user, String password) {
+        if (PasswordUtil.isBCrypt(user.getPassword())) return;
+        try {
+            user.setPassword(PasswordUtil.encode(password));
+            loginRepository.save(user);
+        } catch (Exception ex) {
+            LOG.warn("Could not migrate password for username='{}': {}", user.getUsername(), ex.getMessage());
+        }
+    }
+
+    /**
+     * Completes an email sign-in after "Which account?": {@code { "key": "<one of the keys
+     * /login returned>" }}. The key only selects among the logins whose password THIS
+     * browser session already proved a moment ago; it is useless anywhere else, expires
+     * after {@link #LOGIN_CHOICE_TTL_MS} and is consumed by the first attempt, right or
+     * wrong. The chosen login then passes every check of {@link #finishLogin}.
+     *
+     * <p>Public like {@code /login} (whitelisted under {@code /api/auth}) and covered by
+     * the same-origin filter on {@code /api/*}.
+     */
+    @ResponseBody
+    @PostMapping("/api/auth/login-choice")
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<Map<String, Object>> loginChoice(@RequestBody(required = false) Map<String, Object> body,
+                                                            HttpServletRequest request,
+                                                            HttpServletResponse response) {
+        Map<String, Object> res = new HashMap<>();
+        HttpSession pending = request.getSession(false);
+        Object stored = pending == null ? null : pending.getAttribute(LOGIN_CHOICE_ATTR);
+        if (pending != null) pending.removeAttribute(LOGIN_CHOICE_ATTR);          // single use, whatever happens next
+        String key = body != null && body.get("key") instanceof String k ? k : "";
+
+        Integer loginId = null;
+        Map<String, Object> choice = stored instanceof Map<?, ?> m ? (Map<String, Object>) m : null;
+        if (choice != null && choice.get("expires") instanceof Long exp && exp >= System.currentTimeMillis()
+                && choice.get("logins") instanceof Map<?, ?> logins && logins.get(key) instanceof Integer id) {
+            loginId = id;
+        }
+        SignUp user = loginId == null ? null : loginRepository.findById(loginId).orElse(null);
+        Object expectedVersion = choice != null && choice.get("versions") instanceof Map<?, ?> v ? v.get(key) : null;
+        boolean usable = user != null && !Boolean.TRUE.equals(user.getDeleted())
+                // A password change or reset since the check ends the choice, like it ends a session.
+                && expectedVersion instanceof Integer ev
+                && ev == (user.getCredentialVersion() == null ? 0 : user.getCredentialVersion());
+        if (!usable) {
+            res.put("status",  "error");
+            res.put("expired", true);
+            res.put("message", "That sign-in has expired. Please enter your email and password again.");
+            return ResponseEntity.status(401).body(res);
+        }
+
+        LoginProtectionService.GuardResult guard = loginProtection.check(request, user.getUsername());
+        if (guard.blocked()) {
+            loginProtection.recordBlockedAttempt(request, user.getUsername(), "/login");
+            res.put("status",  "error");
+            res.put("blocked", true);
+            res.put("message", guard.message());
+            return ResponseEntity.status(429)
+                    .header("Retry-After", String.valueOf(guard.retryAfterSeconds()))
+                    .body(res);
+        }
+
+        Map<String, Object> carried = new HashMap<>();
+        carried.put("deviceStore", choice.get("deviceStore"));
+        if (choice.get("deviceName") != null) carried.put("deviceName", choice.get("deviceName"));
+        ResponseEntity<Map<String, Object>> out = finishLogin(user, user.getUsername(), carried,
+                Boolean.TRUE.equals(choice.get("rememberMe")), request, response, res);
+        if (out.getStatusCode().is2xxSuccessful() && choice.get("email") instanceof String email) {
+            loginProtection.recordSuccess(request, email, user.getClientId(), "/login");
+        }
+        return out;
     }
 
     /**

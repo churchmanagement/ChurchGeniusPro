@@ -170,7 +170,7 @@ public class BillingReminderScheduler {
         try {
             email.sendComposed(List.of(to), null,
                     "Billing: " + mine.size() + " client" + (mine.size() == 1 ? "" : "s") + " due — " + today.format(LONG_DAY),
-                    digestHtml(mine), null, "ChurchGeniusPro Billing");
+                    digestHtml(mine), null, "Church Genius Pro Billing");
         } catch (Exception e) {
             claims.forEach(this::release);
             log.error("Billing reminders: Support Email digest to {} failed — {}", to, e.toString());

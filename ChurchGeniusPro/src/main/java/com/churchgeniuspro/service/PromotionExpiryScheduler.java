@@ -120,7 +120,7 @@ public class PromotionExpiryScheduler {
         try {
             String support = settings.supportEmail();
             List<String> bcc = support == null || support.isBlank() || support.equalsIgnoreCase(to) ? null : List.of(support.trim());
-            email.sendComposed(List.of(to), bcc, subject(a, days), html(sc, a, q, days), null, "ChurchGeniusPro Billing");
+            email.sendComposed(List.of(to), bcc, subject(a, days), html(sc, a, q, days), null, "Church Genius Pro Billing");
             log.info("Promotions: {}-day notice sent to {} for {}", days, EmailMask.mask(to), sc.getClientId());
             return true;
         } catch (Exception e) {
@@ -146,7 +146,7 @@ public class PromotionExpiryScheduler {
             String to = sc.getEmail().trim();
             String support = settings.supportEmail();
             List<String> bcc = support == null || support.isBlank() || support.equalsIgnoreCase(to) ? null : List.of(support.trim());
-            email.sendComposed(List.of(to), bcc, "Your ChurchGeniusPro promotional pricing", appliedHtml(sc, a, q), null, "ChurchGeniusPro Billing");
+            email.sendComposed(List.of(to), bcc, "Your Church Genius Pro promotional pricing", appliedHtml(sc, a, q), null, "Church Genius Pro Billing");
             log.info("Promotions: applied-discount confirmation sent to {} for {}", EmailMask.mask(to), sc.getClientId());
             return true;
         } catch (Exception e) {
@@ -165,7 +165,7 @@ public class PromotionExpiryScheduler {
              + "<table width='100%' cellpadding='0' cellspacing='0' style='max-width:540px;background:#fff;border-radius:14px;"
              + "overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);'>"
              + "<tr><td style='background:#673147;padding:24px 36px;text-align:center;'>"
-             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>ChurchGeniusPro</p>"
+             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>Church Genius Pro</p>"
              + "<p style='margin:6px 0 0;font-size:12px;color:rgba(255,255,255,.75);'>Your promotional pricing</p></td></tr>"
              + "<tr><td style='padding:30px 36px;'>"
              + "<p style='margin:0 0 14px;font-size:15px;color:#1a1a2e;font-weight:600;'>Hello " + church + ",</p>"
@@ -184,7 +184,7 @@ public class PromotionExpiryScheduler {
     }
 
     static String subject(ClientPromotion a, int days) {
-        return "Your ChurchGeniusPro promotional pricing ends " + (days == 1 ? "tomorrow" : "in " + days + " days")
+        return "Your Church Genius Pro promotional pricing ends " + (days == 1 ? "tomorrow" : "in " + days + " days")
                 + " (" + a.getEndDate().format(LONG_DAY) + ")";
     }
 
@@ -199,7 +199,7 @@ public class PromotionExpiryScheduler {
              + "<table width='100%' cellpadding='0' cellspacing='0' style='max-width:540px;background:#fff;border-radius:14px;"
              + "overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);'>"
              + "<tr><td style='background:#673147;padding:24px 36px;text-align:center;'>"
-             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>ChurchGeniusPro</p>"
+             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>Church Genius Pro</p>"
              + "<p style='margin:6px 0 0;font-size:12px;color:rgba(255,255,255,.75);'>Promotional pricing reminder</p></td></tr>"
              + "<tr><td style='padding:30px 36px;'>"
              + "<p style='margin:0 0 14px;font-size:15px;color:#1a1a2e;font-weight:600;'>Hello " + church + ",</p>"

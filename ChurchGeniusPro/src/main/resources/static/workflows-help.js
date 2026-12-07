@@ -22,7 +22,7 @@
       does: 'Tells you at once when a visitor says they are interested in the church.',
       trigger: 'A visitor is checked in on the Attendance page.',
       condition: 'Interest is marked “Interested” on the check-in form.',
-      who: 'The rule owner, as a notification in ChurchGeniusPro (bell, and a push notification on devices where they allowed it).',
+      who: 'The rule owner, as a notification in Church Genius Pro (bell, and a push notification on devices where they allowed it).',
       when: 'Straight away.',
       result: 'A notification “Interested visitor: <name>” with the service and date.' },
     { key: 'third_visit', name: 'Third visit → membership conversation',
@@ -94,7 +94,7 @@
   ];
   var ACTIONS = [
     ['Create a follow-up', 'Adds a task to Follow-Ups. Title is required. You choose who it is assigned to (the rule owner or a named staff login), how many days until it is due (0–365) and its priority.'],
-    ['Notify a staff member', 'Sends a notification inside ChurchGeniusPro to the rule owner or a named staff login. Title and Message are required.'],
+    ['Notify a staff member', 'Sends a notification inside Church Genius Pro to the rule owner or a named staff login. Title and Message are required.'],
     ['E-mail a staff member', 'Sends a plain e-mail to the rule owner’s or a named staff login’s address. Subject and Body are required. If that login has no e-mail address, the step is skipped and the run log says so.'],
     ['Add a family note', 'Stores a note with the family of the member the event is about. Title and Body are required. Only for events about a member (member check-in, gift from a member, engagement signal).'],
     ['Draft an e-mail with AI', 'Asks the writing assistant for a draft and saves it as a follow-up called “Draft: …” for the owner to review. Nothing is sent. Needs AI writing in your plan.']
@@ -160,7 +160,7 @@
     var body = h('div', null, 'wfh-body');
 
     body.appendChild(sec('What an automation is', true, function (b) {
-      b.appendChild(h('p', 'An automation is a rule that does a small job for you when something happens in ChurchGeniusPro. Every rule has three parts:'));
+      b.appendChild(h('p', 'An automation is a rule that does a small job for you when something happens in Church Genius Pro. Every rule has three parts:'));
       list(b, 'ul', ['Trigger — the event that starts it (for example “A visitor checks in”).',
         'Conditions — optional checks that must ALL be true (for example “the visitor is new”). With no conditions the rule runs every time the trigger happens.',
         'Actions — what the rule does, in order (for example “Create a follow-up”).']);
@@ -210,7 +210,7 @@
         'The rule owner is the staff login that last saved or switched on the rule. The card shows the owner’s name.',
         'A rule can only do what its owner is allowed to do. If the owner loses the Follow-Ups permission, a rule that creates follow-ups stops and the Runs list shows “Denied”. If the owner’s login is disabled, all their rules stop until another administrator saves or switches them on.',
         '“Rule owner” as the recipient means that person. To send to someone else, choose their staff login in the To / Assign to box.',
-        'E-mails go to the address on the staff login. Notifications appear in ChurchGeniusPro, and as a push notification on devices where that person allowed notifications.']);
+        'E-mails go to the address on the staff login. Notifications appear in Church Genius Pro, and as a push notification on devices where that person allowed notifications.']);
     }));
 
     body.appendChild(sec('Switching on, testing and checking that it works', false, function (b) {

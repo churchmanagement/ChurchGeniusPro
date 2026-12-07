@@ -408,7 +408,7 @@ public class AiSearchService {
             ans = "I couldn’t match that to a page. Try the feature’s name, for example “Open the Income Report” or “Go to Meetings”.";
         } else if (links.isEmpty()) {
             // The feature exists; this login cannot open it. Say so — never that it does not exist.
-            ans = "That feature is part of ChurchGeniusPro but is not available to your current login, permissions or plan — an administrator can enable it: "
+            ans = "That feature is part of Church Genius Pro but is not available to your current login, permissions or plan — an administrator can enable it: "
                     + String.join("; ", unavailable) + ".";
         } else {
             ans = "Here " + (links.size() == 1 ? "is the page" : "are " + links.size() + " pages") + " matching your search:"

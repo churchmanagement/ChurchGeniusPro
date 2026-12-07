@@ -69,7 +69,7 @@ public class AiPageLinkService {
             "Public links — calendar, prayer requests, kids check-in, membership form, donation page — are set up on the Public Screens page."),
         new Target("tickets", req("(?:support\\s+)?tickets?|support\\s+requests?|bug(?:\\s+report)?|problem|issue"),
             "/tickets", "/tickets", "Open Ticketing", "Ticketing",
-            "Support tickets to the ChurchGeniusPro team are created on the Ticketing page."),
+            "Support tickets to the Church Genius Pro team are created on the Ticketing page."),
         new Target("accountPrivacy", req("(?:my\\s+)?(?:account|login)(?:\\s+(?:deletion|and\\s+privacy|privacy))?(?!\\s+settings)|account\\s*(?:&|and)\\s*privacy|privacy(?:\\s+(?:settings|policy))?|church\\s+account"),
             "/accountPrivacy", "/accountPrivacy", "Open Account & Privacy", "Account & Privacy",
             "Privacy links and deleting a login or the church account are on the Account & Privacy page.")

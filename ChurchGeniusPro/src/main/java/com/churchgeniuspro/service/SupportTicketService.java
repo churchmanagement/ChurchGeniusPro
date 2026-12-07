@@ -44,7 +44,7 @@ public class SupportTicketService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setPlatformSettings(PlatformSettingService s) { this.platformSettings = s; }
     private String supportInbox() { return platformSettings != null ? platformSettings.supportEmail() : SUPPORT_INBOX; }
-    public static final String SUPPORT_FROM_NAME = "ChurchGeniusPro Support";
+    public static final String SUPPORT_FROM_NAME = "Church Genius Pro Support";
 
     public static final List<String> URGENCIES = List.of("Low", "Medium", "High");
     public static final int SUBJECT_MAX = 200, NAME_MAX = 200, EMAIL_MAX = 320, DESCRIPTION_MAX = 10000;
@@ -346,12 +346,12 @@ public class SupportTicketService {
 
     String confirmationEmailHtml(SupportTicket t) {
         return wrap("<p>Hello " + esc(nz(t.getSubmitterName())) + ",</p>"
-                + "<p>Thank you for contacting ChurchGeniusPro support. We have received your request and someone from our support team will contact you shortly.</p>"
+                + "<p>Thank you for contacting Church Genius Pro support. We have received your request and someone from our support team will contact you shortly.</p>"
                 + "<p><strong>Reference number:</strong> " + esc(t.getReference()) + "<br>"
                 + "<strong>Subject:</strong> " + esc(t.getSubject()) + "<br>"
                 + "<strong>Urgency:</strong> " + esc(t.getUrgency()) + "</p>"
                 + "<p>Please quote the reference number in any follow-up.</p>"
-                + "<p>Thank you,<br>ChurchGeniusPro Support</p>");
+                + "<p>Thank you,<br>Church Genius Pro Support</p>");
     }
 
     private static void row(StringBuilder sb, String k, String v) {

@@ -341,11 +341,11 @@ public class TemporaryAccessController {
     }
 
     private String churchName(String clientId) {
-        if (clientId == null || clientId.isBlank()) return "ChurchGenius Pro";
+        if (clientId == null || clientId.isBlank()) return "Church Genius Pro";
         return churchRepo.findByClientIdAndDeleteFlagFalse(clientId)
                 .map(ChurchRegistration::getChurchName)
                 .filter(n -> n != null && !n.isBlank())
-                .orElse("ChurchGenius Pro");
+                .orElse("Church Genius Pro");
     }
 
     /**

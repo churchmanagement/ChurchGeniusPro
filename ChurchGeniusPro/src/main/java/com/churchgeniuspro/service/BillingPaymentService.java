@@ -503,7 +503,7 @@ public class BillingPaymentService {
         String support = settings.supportEmail();
         List<String> bcc = support.equalsIgnoreCase(inv.getBillToEmail().trim()) ? null : List.of(support);
         email.sendComposed(List.of(inv.getBillToEmail().trim()), bcc,
-                "Receipt for invoice " + inv.getInvoiceNumber() + " — ChurchGeniusPro", receiptHtml(inv), null, "ChurchGeniusPro Billing");
+                "Receipt for invoice " + inv.getInvoiceNumber() + " — Church Genius Pro", receiptHtml(inv), null, "Church Genius Pro Billing");
         invoices.markReceiptSent(inv.getId(), LocalDateTime.now());
     }
 
@@ -514,7 +514,7 @@ public class BillingPaymentService {
              + "<table width='100%' cellpadding='0' cellspacing='0' style='padding:36px 16px;'><tr><td align='center'>"
              + "<table width='100%' cellpadding='0' cellspacing='0' style='max-width:520px;background:#fff;border-radius:14px;overflow:hidden;"
              + "box-shadow:0 4px 20px rgba(0,0,0,.08);'><tr><td style='background:#673147;padding:24px 36px;text-align:center;'>"
-             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>ChurchGeniusPro</p>"
+             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>Church Genius Pro</p>"
              + "<p style='margin:6px 0 0;font-size:12px;color:rgba(255,255,255,.75);'>Payment receipt</p></td></tr>"
              + "<tr><td style='padding:30px 36px;'>"
              + "<p style='margin:0 0 14px;font-size:15px;color:#1a1a2e;font-weight:600;'>Hello "
@@ -564,7 +564,7 @@ public class BillingPaymentService {
         try {
             email.sendComposed(List.of(settings.supportEmail()), null,
                     "Billing alert: online payment needs attention" + (inv != null ? " — " + inv.getInvoiceNumber() : ""),
-                    html, null, "ChurchGeniusPro Billing");
+                    html, null, "Church Genius Pro Billing");
         } catch (Exception e) {
             log.error("Billing: Support alert for PaymentIntent {} could not be sent — {}", pi.id(),
                     SensitiveDataMasker.mask(String.valueOf(e.getMessage())));

@@ -250,7 +250,7 @@ class PastorsCornerPhaseATest {
         assertThat(HelpAssistantAccess.allowed(hs, workflows, "{\"general\":true}", "Admin", false)).isTrue();
 
         String page = Files.readString(Path.of("src/main/resources/static/pastorsCorner.html"));
-        assertThat(page).contains("Prepare. Study. Preach. Preserve.", "Your Ministry. Your Sermons. Your AI Assistant. Powered by ChurchGeniusPro.",
+        assertThat(page).contains("Prepare. Study. Preach. Preserve.", "Your Ministry. Your Sermons. Your AI Assistant. Powered by Church Genius Pro.",
                 "/api/pastor/dashboard", "activePage: 'pastor/dashboard'", "World English Bible (WEB)");
         assertThat(page).doesNotContain("innerHTML = d.");      // server text is escaped
     }

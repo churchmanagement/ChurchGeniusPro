@@ -231,7 +231,7 @@ public class SubscriptionRequestService {
             email.sendComposed(List.of(to), null,
                     "Subscription request — " + (r.getChurchName() != null ? r.getChurchName() : r.getClientId())
                             + " → " + r.getPlanName(),
-                    supportEmailHtml(r, sc), null, "ChurchGeniusPro Subscription Requests");
+                    supportEmailHtml(r, sc), null, "Church Genius Pro Subscription Requests");
             r.setSupportEmailSent(true);
             repo.save(r);
         } catch (Exception e) {

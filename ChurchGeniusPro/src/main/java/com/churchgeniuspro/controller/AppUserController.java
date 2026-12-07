@@ -724,7 +724,7 @@ public class AppUserController {
             String token     = passwordResetService.createToken(username, sendToEmail);
             String resetLink = baseUrl + "/resetPassword?token=" + token;
             String churchName = (String) session.getAttribute("churchName");
-            if (churchName == null || churchName.isBlank()) churchName = "ChurchGenius Pro";
+            if (churchName == null || churchName.isBlank()) churchName = "Church Genius Pro";
 
             // Greeting: address the HoH by name when sending on behalf of a child
             String greetingName = sentToHoh

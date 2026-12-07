@@ -184,7 +184,7 @@ class PromotionReportPhase5Test {
     void csv() {
         seed();
         String csv = reports.csv(f(null, null, null, null, null, null, null));
-        assertThat(csv).startsWith("﻿\"ChurchGeniusPro — Promotion report\"");
+        assertThat(csv).startsWith("﻿\"Church Genius Pro — Promotion report\"");
         assertThat(csv).contains("\"Filters\",\"All promotions\"").contains("\"Discount provided (paid invoices)\",\"150.00\"")
                 .contains("\"Customer\",\"Client ID\",\"Promotion\"").contains("\"Grace Church\",\"CHR-1\",\"THANKS2026\"")
                 .contains("\"Manual Discount – No Promotion Code\"").contains("\"Requested by church\"");

@@ -81,7 +81,7 @@ public class PlaidItemDeleteController {
         try {
             String code = verificationStore.generateAndStore(clientId, typeKey(appUserId, id), user.getEmail());
             String html = "<p>You requested to <strong>delete the connected bank \"" + escape(institution)
-                    + "\"</strong> from ChurchGeniusPro Bank Sync.</p>"
+                    + "\"</strong> from Church Genius Pro Bank Sync.</p>"
                     + "<p>Your confirmation code is:</p>"
                     + "<p style=\"font-size:22px;font-weight:700;letter-spacing:3px;\">" + code + "</p>"
                     + "<p>Entering this code will disconnect the bank and permanently remove its pending "

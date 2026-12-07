@@ -218,7 +218,7 @@ public class MemberAccountDeletionService {
         try {
             String safeName = name == null ? "" : name.replace("<", "&lt;").replace(">", "&gt;");
             String html = "<p>Hello " + safeName + ",</p>"
-                    + "<p>Your ChurchGeniusPro member portal account has been deleted as you requested. "
+                    + "<p>Your Church Genius Pro member portal account has been deleted as you requested. "
                     + "You can no longer sign in with it.</p>"
                     + "<p>Your church keeps its own membership and giving records, which it needs for its "
                     + "accounting and year-end statements. If you would also like to be removed from the "

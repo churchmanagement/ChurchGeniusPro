@@ -154,12 +154,12 @@ public class ChurchDeletionService {
 
         String link = baseUrl.replaceAll("/+$", "") + "/church-deletion/verify?token=" + token;
         String name = esc(church.getChurchName());
-        send(to, "Confirm deletion of " + church.getChurchName() + " on ChurchGeniusPro",
+        send(to, "Confirm deletion of " + church.getChurchName() + " on Church Genius Pro",
                 "<p>Someone signed in to <b>" + name + "</b> (" + esc(actor) + ") asked to delete the church's whole "
-                        + "ChurchGeniusPro account.</p>"
+                        + "Church Genius Pro account.</p>"
                         + "<p>To confirm, open this link within " + TOKEN_HOURS + " hours and press <b>Confirm deletion</b>:<br>"
                         + "<a href=\"" + link + "\">" + link + "</a></p>"
-                        + "<p>After you confirm, ChurchGeniusPro deletes every record of the church within 30 days: "
+                        + "<p>After you confirm, Church Genius Pro deletes every record of the church within 30 days: "
                         + "members, families, giving, events, messages, files and every login. You keep full access "
                         + "until then, so export anything you need first. ChurchGenius LLC keeps only its own invoices "
                         + "and payment records for your subscription.</p>"
@@ -179,7 +179,7 @@ public class ChurchDeletionService {
         r.setCancelledBy(actor);
         requests.save(r);
         send(r.getNotifyEmail(), "Church deletion request cancelled",
-                "<p>The request to delete <b>" + esc(r.getChurchName()) + "</b> from ChurchGeniusPro was cancelled by "
+                "<p>The request to delete <b>" + esc(r.getChurchName()) + "</b> from Church Genius Pro was cancelled by "
                         + esc(actor) + ". Nothing was deleted.</p>", churchClientId);
         return Outcome.ok("The deletion request was cancelled. Nothing was deleted.", r);
     }
@@ -200,7 +200,7 @@ public class ChurchDeletionService {
         r.setVerifiedAt(LocalDateTime.now());
         requests.save(r);
         send(r.getNotifyEmail(), "Church deletion confirmed",
-                "<p>Deletion of <b>" + esc(r.getChurchName()) + "</b> is confirmed. ChurchGeniusPro will delete the "
+                "<p>Deletion of <b>" + esc(r.getChurchName()) + "</b> is confirmed. Church Genius Pro will delete the "
                         + "church's account and records within 30 days and e-mail you when it is done.</p>"
                         + "<p>You can still sign in and export your data until then. To stop the deletion, sign in and "
                         + "choose Cancel request on the Account &amp; Privacy page, or write to support@churchgeniuspro.com.</p>",
@@ -256,8 +256,8 @@ public class ChurchDeletionService {
         requests.save(r);
         log.warn("AUDIT church-deletion | church='{}' clientId='{}' requestId={} performedBy='{}' at='{}' totalDeleted={} counts={}",
                 r.getChurchName(), cid, r.getId(), actor, LocalDateTime.now(), total, deleted);
-        send(r.getNotifyEmail(), "Your church's ChurchGeniusPro account has been deleted",
-                "<p>The ChurchGeniusPro account of <b>" + esc(r.getChurchName()) + "</b> and its records have been deleted, "
+        send(r.getNotifyEmail(), "Your church's Church Genius Pro account has been deleted",
+                "<p>The Church Genius Pro account of <b>" + esc(r.getChurchName()) + "</b> and its records have been deleted, "
                         + "as requested. Every login of the church has stopped working.</p>"
                         + "<p>ChurchGenius LLC keeps only its own invoices and payment records for your subscription, as "
                         + "tax records. Copies in database backups are removed as those backups expire. Stripe and Plaid "

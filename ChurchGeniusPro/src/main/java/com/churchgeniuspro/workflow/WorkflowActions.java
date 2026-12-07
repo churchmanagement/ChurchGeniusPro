@@ -108,7 +108,7 @@ public class WorkflowActions {
                 String subject = cut(WorkflowSchema.fill(a.param("subject"), facts), 200), body = cut(WorkflowSchema.fill(a.param("body"), facts), 4000);
                 if (c.dryRun()) return "Would e-mail " + display(to) + ": " + subject;
                 if (email == null) return "E-mail skipped: mail is not configured on this server.";
-                email.sendOrgEmail(to.getEmail(), subject, "<p>" + esc(body).replace("\n", "<br>") + "</p><p style=\"color:#888;font-size:12px\">Sent by the ChurchGeniusPro automation “" + esc(String.valueOf(facts.getOrDefault("_rule", "rule"))) + "”.</p>", c.cid());
+                email.sendOrgEmail(to.getEmail(), subject, "<p>" + esc(body).replace("\n", "<br>") + "</p><p style=\"color:#888;font-size:12px\">Sent by the Church Genius Pro automation “" + esc(String.valueOf(facts.getOrDefault("_rule", "rule"))) + "”.</p>", c.cid());
                 return "E-mailed " + display(to) + ": " + subject;
             }
             case "add_family_note": {

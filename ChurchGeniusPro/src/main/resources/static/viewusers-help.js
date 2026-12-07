@@ -87,7 +87,7 @@
     'more.publicscreens': 'Public Screens: create the public links the church shares (see the Public links tab).',
     'more.followups': 'Follow-ups: follow-up tasks, Connect With Us submissions and public prayer requests.',
     'more.helpcenter': 'Help Center: the step-by-step guides.',
-    'more.ticketing': 'Ticketing: send a support request to ChurchGeniusPro and see its status.',
+    'more.ticketing': 'Ticketing: send a support request to Church Genius Pro and see its status.',
     'more.aiassistant': 'Genius Assistant: ask questions and enter records by typing or speaking.',
     'more.savedlists': 'Saved Lists: saved people searches that can be run, downloaded or e-mailed.',
     'more.ministryreport': 'Ministry Report: the monthly summary of attendance, visitors, giving and engagement.',
@@ -165,7 +165,7 @@
       + '<ol class="vuh-steps">'
       + '<li>Opens the e-mail <b>“Complete Your … Sign-Up”</b> and clicks the button in it.</li>'
       + '<li>Chooses a <b>username</b> and a <b>password</b>, and types the verification code that is e-mailed to them.</li>'
-      + '<li>Signs in at <b>churchgeniuspro.net</b> (or in the ChurchGeniusPro app) with that username and password. They see only the menus you allowed.</li>'
+      + '<li>Signs in at <b>churchgeniuspro.net</b> (or in the Church Genius Pro app) with that username and password. They see only the menus you allowed.</li>'
       + '</ol>'
       + '<div class="vuh-note"><b>Did the e-mail not arrive?</b> Ask the person to check their spam folder, check the address in the list, then click ' + btn('ReInvite', 'invite')
       + '. A new link is sent and the earlier link stops working. Nothing is ever re-sent on its own — only when you click the button.</div>'

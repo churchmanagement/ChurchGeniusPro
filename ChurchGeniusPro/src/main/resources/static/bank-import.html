@@ -440,7 +440,7 @@
 
   // App Store readiness D6: inside the app a photo / PDF is uploaded only after the person
   // agreed to the Document Scan notice (the server also refuses it until then). Nothing is
-  // uploaded on Cancel. CSV / OFX / QFX never come here (read by ChurchGeniusPro only).
+  // uploaded on Cancel. CSV / OFX / QFX never come here (read by Church Genius Pro only).
   // In a web browser this goes straight on, exactly as before.
   function runScan(f){
     if (window.CGP_aiConsent && CGP_aiConsent.isApp()) {

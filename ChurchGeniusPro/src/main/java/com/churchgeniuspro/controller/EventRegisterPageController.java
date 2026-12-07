@@ -96,7 +96,7 @@ public class EventRegisterPageController {
 
         StringBuilder sb = new StringBuilder();
         sb.append(meta("og:type", "website"));
-        sb.append(meta("og:site_name", "ChurchGeniusPro"));
+        sb.append(meta("og:site_name", "Church Genius Pro"));
         sb.append(meta("og:title", title));
         sb.append(meta("og:description", desc));
         sb.append(meta("og:url", pageUrl));

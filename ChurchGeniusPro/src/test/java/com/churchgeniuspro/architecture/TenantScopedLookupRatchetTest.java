@@ -77,7 +77,10 @@ class TenantScopedLookupRatchetTest {
         entry("controller/GuessItGroupController.java", 3),
         entry("controller/KidsMinistryController.java", 19),
         entry("controller/KmPickupPublicController.java", 4),
-        entry("controller/LoginController.java", 6),
+        // 6 → 7 (2026-12-07): loginChoice() re-reads the login chosen under "Which account?". The id is not
+        // request input: it comes from the server-side session list of logins whose own password was just
+        // verified (sign in with email), and the row then passes every finishLogin check.
+        entry("controller/LoginController.java", 7),
         entry("controller/MemberEventVolunteerController.java", 1),
         // 34 → 28 (2026-10-14): memberId/appUserId re-reads moved to MemberSessionResolver (tenant-scoped).
         entry("controller/MembershipFormController.java", 28),

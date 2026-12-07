@@ -2788,7 +2788,7 @@ public class SundaySchoolController {
             sb.append("</div>");
         }
 
-        sb.append("<p style='margin-top:20px;font-size:12px;color:#888;'>This is an automated message from ChurchGenius Pro.</p>")
+        sb.append("<p style='margin-top:20px;font-size:12px;color:#888;'>This is an automated message from Church Genius Pro.</p>")
           .append("</div>");
         return sb.toString();
     }

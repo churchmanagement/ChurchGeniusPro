@@ -97,7 +97,7 @@
     { label:'Saved Lists',        target:'/savedLists',              section:'more',  cat:'More',  desc:"People filters saved from Genius Assistant (e.g. women 18–30 not in a group): run them again, download a CSV or e-mail everyone on the list.", keys:['saved lists','saved list','people filter','my lists'] },
     { label:'NTAG Login',       target:'/ntagAccess',        section:'admin', cat:'Admin', feature:'ntag', desc:'Temporary NTAG (NFC) login credentials and the NTag landing page with its links and Live Preview.', keys:['ntag','ntag login','nfc login','ntag landing'] },
     { label:'Temporary Access', target:'/temporaryAccess',   section:'admin', cat:'Admin', desc:'Time-limited logins for helpers with printable barcode badges.', keys:['temporary access','temporary login','access card','badge'] },
-    { label:'Ticketing',        target:'/tickets',           section:'more', cat:'Support', perm:'more.ticketing', optIn:true, desc:'Support tickets to the ChurchGeniusPro team: subject, description, urgency and contact details; you get a reference number and email updates. Support may be limited during a trial.', keys:['ticketing','ticket','tickets','support ticket','raise a ticket','contact support'] },
+    { label:'Ticketing',        target:'/tickets',           section:'more', cat:'Support', perm:'more.ticketing', optIn:true, desc:'Support tickets to the Church Genius Pro team: subject, description, urgency and contact details; you get a reference number and email updates. Support may be limited during a trial.', keys:['ticketing','ticket','tickets','support ticket','raise a ticket','contact support'] },
     { label:'Genius Assistant', target:'/ai-assistant',      section:'more', cat:'Support', perm:'more.aiassistant', optIn:true, desc:'The Genius Assistant chat at full width: ask about your church data, find a page, create meetings, income, expenses and settings; type or speak.', keys:['genius assistant','genius','ai assistant','assistant page','ai chat'] },
     { label:'Song Book',        target:'/songbook',          section:'more', cat:'Ministry', feature:'songbook', desc:'Upload and organise songs and publish a public Song Book page.', keys:['song book','songbook','songs'] },
     { label:'Song Book Access', target:'/admin/songbook-access', section:'more', cat:'Ministry', feature:'songbook', desc:'Who can edit the Song Book.', keys:['song book access','songbook access'] },
@@ -347,8 +347,8 @@
           var avail=isAvailable(d);
           var where=d.dynamic ? ' It is a public page you share from Public Screens.' : ' You find it under '+(d.cat||'the menu')+' (URL: '+d.target+').';
           return { intent:'explain', category:d.cat||'', source:'Navigation Guide', confidence:0.9, entity:d.label,
-                   answer:d.label+(d.desc?' — '+d.desc:' is a ChurchGeniusPro feature.')
-                     +(avail ? where : ' This feature is part of ChurchGeniusPro but is not enabled for your current role, permissions or plan — an administrator can enable it.'),
+                   answer:d.label+(d.desc?' — '+d.desc:' is a Church Genius Pro feature.')
+                     +(avail ? where : ' This feature is part of Church Genius Pro but is not enabled for your current role, permissions or plan — an administrator can enable it.'),
                    pages: avail && !d.dynamic ? [{label:d.label,url:d.target,voiceCommand:voiceCmd(d.label)}] : [],
                    suggestedAction:'none' };
         }
@@ -1346,7 +1346,7 @@
       .catch(function(err){
         var n=(err && err.name)||'';
         if (n==='NotAllowedError' || n==='SecurityError') fail('The camera is not allowed for this site. Allow it in your browser (the camera icon in the address bar) and press Take Photo again, or use Upload Image.');
-        else if (n==='NotFoundError' || n==='OverconstrainedError' || n==='DevicesNotFoundError') fail('No camera was found on this computer. Use Upload Image, or open ChurchGeniusPro on your phone to take the photo.');
+        else if (n==='NotFoundError' || n==='OverconstrainedError' || n==='DevicesNotFoundError') fail('No camera was found on this computer. Use Upload Image, or open Church Genius Pro on your phone to take the photo.');
         else if (n==='NotReadableError' || n==='AbortError') fail('The camera is being used by another program. Close it and press Take Photo again, or use Upload Image.');
         else fail('The camera could not be started. Use Upload Image instead.');
       });

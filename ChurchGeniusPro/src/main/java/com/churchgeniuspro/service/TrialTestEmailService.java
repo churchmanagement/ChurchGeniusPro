@@ -47,7 +47,7 @@ public class TrialTestEmailService {
     public static final int CODE_MINUTES = 15;
     public static final int MAX_ATTEMPTS = 5;
     public static final String NOTICE =
-            "This is a Demo/Trial test email from ChurchGeniusPro. The actual email sent to a real recipient may be different.";
+            "This is a Demo/Trial test email from Church Genius Pro. The actual email sent to a real recipient may be different.";
 
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
     private static final long CACHE_MS = 15_000L;
@@ -145,7 +145,7 @@ public class TrialTestEmailService {
 
         // Account mail: the one message that must reach a real inbox — the address
         // being verified. Sent before the row is stored so a failed send stores nothing.
-        email.sendAccountEmailOrThrow(addr, "Your ChurchGeniusPro test email verification code",
+        email.sendAccountEmailOrThrow(addr, "Your Church Genius Pro test email verification code",
                 codeEmailHtml(code, email.getChurchName(clientId)), clientId);
         repo.save(row);
         log.info("Trial test email: verification code sent for tenant {} to {}", clientId, EmailMask.mask(addr));

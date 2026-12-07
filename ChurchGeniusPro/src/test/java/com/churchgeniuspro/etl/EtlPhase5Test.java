@@ -172,7 +172,7 @@ class EtlPhase5Test {
                 .andExpect(header().string("Cache-Control", "no-store")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
             JsonNode j = JSON.readTree(body).get("imports");
             assertThat(j).hasSize(2);
-            assertThat(j.get(0).get("importedBy").asText()).isEqualTo("ChurchGeniusPro support");
+            assertThat(j.get(0).get("importedBy").asText()).isEqualTo("Church Genius Pro support");
             assertThat(j.get(0).get("source").asText()).isEqualTo("Breeze ChMS");
             assertThat(j.get(0).get("status").asText()).isEqualTo("Imported");
             assertThat(j.get(0).get("added").get("Income / donations").asLong()).isEqualTo(6);   // run 1's OTHER-tenant batch is not counted

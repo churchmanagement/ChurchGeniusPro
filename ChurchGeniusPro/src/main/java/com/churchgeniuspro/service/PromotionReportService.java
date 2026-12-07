@@ -222,7 +222,7 @@ public class PromotionReportService {
         Map<String, Object> r = report(f);
         Map<String, Object> totals = (Map<String, Object>) r.get("totals");
         StringBuilder sb = new StringBuilder("﻿");
-        sb.append(cell("ChurchGeniusPro — Promotion report")).append("\r\n");
+        sb.append(cell("Church Genius Pro — Promotion report")).append("\r\n");
         sb.append(cell("Generated")).append(',').append(cell(r.get("generatedAt"))).append("\r\n");
         sb.append(cell("Filters")).append(',').append(cell(r.get("filters"))).append("\r\n");
         sb.append(cell("Discount provided (paid invoices)")).append(',').append(cell(totals.get("discountProvided"))).append("\r\n");

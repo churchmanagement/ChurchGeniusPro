@@ -376,7 +376,7 @@ public class TrialRequestService {
         r.setCodesSent((r.getCodesSent() == null ? 0 : r.getCodesSent()) + 1);
         repo.save(r);
         try {
-            email.sendAccountEmailOrThrow(r.getEmail(), "Your ChurchGeniusPro verification code: " + code,
+            email.sendAccountEmailOrThrow(r.getEmail(), "Your Church Genius Pro verification code: " + code,
                     verificationEmailHtml(r, code), null);
         } catch (Exception e) {
             log.warn("Trial request {}: verification email to {} failed — {}", r.getReference(), EmailMask.mask(r.getEmail()), LogSafe.exception(e));
@@ -422,7 +422,7 @@ public class TrialRequestService {
         String to = settings.supportEmail();
         try {
             email.sendComposed(List.of(to), null, "New Trial Request " + r.getReference() + " — " + r.getChurchName(),
-                    supportEmailHtml(r), null, "ChurchGeniusPro Trial Requests");
+                    supportEmailHtml(r), null, "Church Genius Pro Trial Requests");
             sent = true;
         } catch (Exception e) {
             // The request is verified and listed for the Service Admin either way;
@@ -485,7 +485,7 @@ public class TrialRequestService {
         boolean sent = false;
         String err = null;
         try {
-            email.sendAccountEmailOrThrow(r.getEmail(), "Your ChurchGeniusPro free trial is approved",
+            email.sendAccountEmailOrThrow(r.getEmail(), "Your Church Genius Pro free trial is approved",
                     approvalEmailHtml(r, url, days, link.getExpiresAt()), null);
             sent = true;
         } catch (Exception e) {
@@ -555,11 +555,11 @@ public class TrialRequestService {
     String verificationEmailHtml(TrialRequest r, String code) {
         return "<div style=\"font-family:Segoe UI,Arial,sans-serif;font-size:15px;color:#2b2b2b;line-height:1.6;\">"
              + "<p>Hello " + esc(r.getFirstName()) + ",</p>"
-             + "<p>Thank you for requesting a free trial of ChurchGeniusPro for <strong>" + esc(r.getChurchName()) + "</strong>. "
+             + "<p>Thank you for requesting a free trial of Church Genius Pro for <strong>" + esc(r.getChurchName()) + "</strong>. "
              + "Please confirm your email address by entering this code on the request page:</p>"
              + "<p style=\"font-size:28px;font-weight:700;letter-spacing:6px;color:#673147;margin:18px 0;\">" + esc(code) + "</p>"
              + "<p>The code is valid for 10 minutes. Your request reference is <strong>" + esc(r.getReference()) + "</strong>.</p>"
-             + "<p style=\"color:#777;font-size:13px;\">If you did not request a ChurchGeniusPro trial, you can ignore this email — "
+             + "<p style=\"color:#777;font-size:13px;\">If you did not request a Church Genius Pro trial, you can ignore this email — "
              + "nothing will happen unless the code is entered.</p></div>";
     }
 
@@ -591,7 +591,7 @@ public class TrialRequestService {
     String approvalEmailHtml(TrialRequest r, String url, int days, LocalDateTime linkExpires) {
         return "<div style=\"font-family:Segoe UI,Arial,sans-serif;font-size:15px;color:#2b2b2b;line-height:1.6;\">"
              + "<p>Hello " + esc(r.getFirstName()) + ",</p>"
-             + "<p>Good news — your request for a ChurchGeniusPro free trial for <strong>" + esc(r.getChurchName())
+             + "<p>Good news — your request for a Church Genius Pro free trial for <strong>" + esc(r.getChurchName())
              + "</strong> has been approved.</p>"
              + "<p>Your <strong>" + days + "-day free trial</strong> includes every Pro feature, including AI. "
              + "No credit card and no payment are required, and you can cancel anytime.</p>"
@@ -600,7 +600,7 @@ public class TrialRequestService {
              + "<p style=\"font-size:13px;color:#555;\">Or copy this link into your browser:<br/>" + esc(url) + "</p>"
              + (linkExpires != null ? "<p style=\"font-size:13px;color:#555;\">This link can be used once and expires on "
              + linkExpires.format(DAY) + ".</p>" : "")
-             + "<p>We look forward to serving your church.<br/>— The ChurchGeniusPro team</p></div>";
+             + "<p>We look forward to serving your church.<br/>— The Church Genius Pro team</p></div>";
     }
 
     // ── helpers ───────────────────────────────────────────────────────────

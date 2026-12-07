@@ -1032,9 +1032,9 @@ public class BillingService {
     private void deliver(BillingInvoice inv, List<BillingInvoiceLine> ls, String link, String reminderNote) throws Exception {
         String church = inv.getChurchName() != null ? inv.getChurchName() : inv.getClientId();
         String subject = (reminderNote != null ? "Reminder: invoice " : "Invoice ") + inv.getInvoiceNumber()
-                + " from ChurchGeniusPro — " + church;
+                + " from Church Genius Pro — " + church;
         email.sendComposed(List.of(inv.getBillToEmail()), null, subject, invoiceEmailHtml(inv, ls, link, reminderNote),
-                null, "ChurchGeniusPro Billing");
+                null, "Church Genius Pro Billing");
     }
 
     String invoiceEmailHtml(BillingInvoice inv, List<BillingInvoiceLine> ls, String link, String reminderNote) {
@@ -1064,13 +1064,13 @@ public class BillingService {
              + "<table width='100%' cellpadding='0' cellspacing='0' style='max-width:540px;background:#fff;border-radius:14px;"
              + "overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);'>"
              + "<tr><td style='background:#673147;padding:24px 36px;text-align:center;'>"
-             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>ChurchGeniusPro</p>"
+             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>Church Genius Pro</p>"
              + "<p style='margin:6px 0 0;font-size:12px;color:rgba(255,255,255,.75);'>Invoice " + esc(inv.getInvoiceNumber()) + "</p></td></tr>"
              + "<tr><td style='padding:30px 36px;'>"
              + "<p style='margin:0 0 14px;font-size:15px;color:#1a1a2e;font-weight:600;'>Hello " + church + ",</p>"
              + (reminderNote != null ? "<p style='margin:0 0 14px;font-size:14px;color:#7a5b16;background:#fff8e1;border:1px solid #ffe0a3;"
                      + "border-radius:8px;padding:10px 12px;'>" + esc(reminderNote) + "</p>" : "")
-             + "<p style='margin:0 0 16px;font-size:14px;color:#555;line-height:1.7;'>Here is your ChurchGeniusPro invoice. "
+             + "<p style='margin:0 0 16px;font-size:14px;color:#555;line-height:1.7;'>Here is your Church Genius Pro invoice. "
              + "The amount due is <strong>" + money(inv.getTotal()) + "</strong>, due on <strong>" + due + "</strong>.</p>"
              + "<table width='100%' style='font-size:13.5px;border-top:1px solid #eee;border-bottom:1px solid #eee;margin:0 0 18px;'>"
              + rows + "<tr><td style='padding:8px 0;font-weight:700;color:#1a1a2e;border-top:1px solid #eee;'>Amount due</td>"

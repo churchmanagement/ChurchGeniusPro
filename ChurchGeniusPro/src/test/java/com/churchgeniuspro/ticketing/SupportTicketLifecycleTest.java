@@ -121,7 +121,7 @@ class SupportTicketLifecycleTest {
             ArgumentCaptor<List<String>> to = ArgumentCaptor.forClass(List.class);
             ArgumentCaptor<String> subject = ArgumentCaptor.forClass(String.class);
             ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
-            verify(email, times(2)).sendComposed(to.capture(), isNull(), subject.capture(), body.capture(), isNull(), eq("ChurchGeniusPro Support"));
+            verify(email, times(2)).sendComposed(to.capture(), isNull(), subject.capture(), body.capture(), isNull(), eq("Church Genius Pro Support"));
             int i = to.getAllValues().indexOf(List.of("support@churchgeniuspro.com"));
             assertThat(i).isGreaterThanOrEqualTo(0);
             String html = body.getAllValues().get(i);
@@ -234,7 +234,7 @@ class SupportTicketLifecycleTest {
             svc.sendStatusEmail(closed, null, null);
             ArgumentCaptor<List<String>> to = ArgumentCaptor.forClass(List.class);
             ArgumentCaptor<String> html = ArgumentCaptor.forClass(String.class);
-            verify(email).sendComposed(to.capture(), isNull(), contains("resolved"), html.capture(), isNull(), eq("ChurchGeniusPro Support"));
+            verify(email).sendComposed(to.capture(), isNull(), contains("resolved"), html.capture(), isNull(), eq("Church Genius Pro Support"));
             assertThat(to.getValue()).containsExactly("pat.lee@grace.test");
             assertThat(html.getValue()).contains(t.getReference()).contains("Closed");
 

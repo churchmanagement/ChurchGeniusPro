@@ -67,7 +67,7 @@ public class DataImportHistoryController {
             SourcePreset p = SourcePreset.of(r.getSourcePreset());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("importedOn", importedOn);
-            m.put("importedBy", "ChurchGeniusPro support");
+            m.put("importedBy", "Church Genius Pro support");
             m.put("source", p == SourcePreset.GENERIC ? "Spreadsheet (CSV / Excel)" : p.label());
             m.put("status", "ROLLED_BACK".equals(r.getStatus()) ? "Undone" : "Imported");
             m.put("undoneOn", "ROLLED_BACK".equals(r.getStatus()) ? undoneOn : null);

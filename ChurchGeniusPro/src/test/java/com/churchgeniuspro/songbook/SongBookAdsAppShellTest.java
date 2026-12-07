@@ -133,7 +133,7 @@ class SongBookAdsAppShellTest {
                 staff.deleteAd(7L, req(APP_UA)));
         for (ResponseEntity<?> r : all) {
             assertEquals(403, r.getStatusCode().value());
-            assertTrue(String.valueOf(r.getBody()).contains("managed on the ChurchGeniusPro website"));
+            assertTrue(String.valueOf(r.getBody()).contains("managed on the Church Genius Pro website"));
         }
         verify(service, never()).addAds(anyString(), any(), any(), any(), any(), any(), any(), any());
         verify(service, never()).updateAd(anyString(), anyLong(), any(), any(), any(), any());

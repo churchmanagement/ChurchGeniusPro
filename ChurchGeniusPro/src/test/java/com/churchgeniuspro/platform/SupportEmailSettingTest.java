@@ -101,7 +101,7 @@ class SupportEmailSettingTest {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<String>> to = ArgumentCaptor.forClass(List.class);
-        verify(email, times(2)).sendComposed(to.capture(), isNull(), anyString(), anyString(), isNull(), eq("ChurchGeniusPro Support"));
+        verify(email, times(2)).sendComposed(to.capture(), isNull(), anyString(), anyString(), isNull(), eq("Church Genius Pro Support"));
         assertThat(to.getAllValues()).contains(List.of("help@example.org"));
         assertThat(to.getAllValues()).doesNotContain(List.of("support@churchgeniuspro.com"));
     }

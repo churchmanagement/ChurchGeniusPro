@@ -25,7 +25,7 @@ public final class ContentFilter {
 
     public static final String CODE = "CONTENT_BLOCKED";
     public static final String MESSAGE =
-            "This text contains language that isn't allowed in ChurchGeniusPro. Please reword it and try again.";
+            "This text contains language that isn't allowed in Church Genius Pro. Please reword it and try again.";
 
     /** Whole words refused. Lower case, letters only; plural / -ing forms listed where common. */
     static final Set<String> WORDS = Set.of(

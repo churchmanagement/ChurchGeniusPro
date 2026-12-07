@@ -414,7 +414,7 @@ public class ServiceClientService {
             } else {
                 try {
                     emailService.sendAccountEmailOrThrow(saved.getEmail(),
-                            "Your ChurchGeniusPro subscription: " + planName,
+                            "Your Church Genius Pro subscription: " + planName,
                             buildConversionEmail(saved, planName), null);
                     sent = true;
                 } catch (Exception e) {
@@ -454,7 +454,7 @@ public class ServiceClientService {
              + "<tr><td style='font-weight:600;'>Next billing date</td><td>"
              + (c.getEndDate() != null ? c.getEndDate().format(day) : "—") + "</td></tr>"
              + "</table>"
-             + "<p>Thank you for choosing ChurchGeniusPro.<br/>— The ChurchGeniusPro team</p></div>";
+             + "<p>Thank you for choosing Church Genius Pro.<br/>— The Church Genius Pro team</p></div>";
     }
 
     /** A subscription term: amount + unit (YEARS, MONTHS or DAYS). */

@@ -395,7 +395,7 @@ function render(data) {
   $('reportMeta').innerHTML = 'Generated ' + esc(data.generatedAt || '') + '<br>Filters: ' + esc(data.filterSummary || 'All records');
   $('resultCount').textContent = rows.length === 0 ? ''
     : rows.length + (data.reportType === 'families' ? (rows.length === 1 ? ' family' : ' families') : (rows.length === 1 ? ' member' : ' members'));
-  $('printFooter').textContent = 'ChurchGeniusPro · ' + (data.title || '') + ' · ' + (data.generatedAt || '');
+  $('printFooter').textContent = 'Church Genius Pro · ' + (data.title || '') + ' · ' + (data.generatedAt || '');
   $('btnCsv').disabled = rows.length === 0;
 
   if (rows.length === 0) {

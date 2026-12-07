@@ -137,8 +137,8 @@ public class SubscriptionExpiryNotifier {
 
     private String subject(ServiceClient sc, int daysLeft) {
         String church = sc.getChurchName() != null ? sc.getChurchName() : "Your church";
-        if (daysLeft == 0) return "⛔ " + church + " — Your ChurchGeniusPro subscription has expired";
-        return "⏰ " + church + " — Your ChurchGeniusPro subscription expires in "
+        if (daysLeft == 0) return "⛔ " + church + " — Your Church Genius Pro subscription has expired";
+        return "⏰ " + church + " — Your Church Genius Pro subscription expires in "
                 + daysLeft + (daysLeft == 1 ? " day" : " days");
     }
 
@@ -164,7 +164,7 @@ public class SubscriptionExpiryNotifier {
              + "<table width='100%' cellpadding='0' cellspacing='0' style='max-width:520px;background:#fff;"
              + "border-radius:14px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);'>"
              + "<tr><td style='background:#673147;padding:24px 36px;text-align:center;'>"
-             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>ChurchGeniusPro</p>"
+             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>Church Genius Pro</p>"
              + "<p style='margin:6px 0 0;font-size:12px;color:rgba(255,255,255,.75);'>Subscription Notice</p></td></tr>"
              + "<tr><td style='padding:30px 36px;'>"
              + "<p style='margin:0 0 14px;font-size:15px;color:#1a1a2e;font-weight:600;'>Hello " + church + ",</p>"
@@ -195,8 +195,8 @@ public class SubscriptionExpiryNotifier {
 
     private String trialSubject(ServiceClient sc, int daysLeft) {
         String church = sc.getChurchName() != null ? sc.getChurchName() : "Your church";
-        if (daysLeft == 0) return "⛔ " + church + " — Your ChurchGeniusPro trial has ended";
-        return "⏰ " + church + " — Your ChurchGeniusPro trial ends in "
+        if (daysLeft == 0) return "⛔ " + church + " — Your Church Genius Pro trial has ended";
+        return "⏰ " + church + " — Your Church Genius Pro trial ends in "
                 + daysLeft + (daysLeft == 1 ? " day" : " days");
     }
 
@@ -229,7 +229,7 @@ public class SubscriptionExpiryNotifier {
              + "<table width='100%' cellpadding='0' cellspacing='0' style='max-width:520px;background:#fff;"
              + "border-radius:14px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);'>"
              + "<tr><td style='background:#673147;padding:24px 36px;text-align:center;'>"
-             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>ChurchGeniusPro</p>"
+             + "<p style='margin:0;font-size:19px;font-weight:700;color:#fff;'>Church Genius Pro</p>"
              + "<p style='margin:6px 0 0;font-size:12px;color:rgba(255,255,255,.75);'>Trial Notice</p></td></tr>"
              + "<tr><td style='padding:30px 36px;'>"
              + "<p style='margin:0 0 14px;font-size:15px;color:#1a1a2e;font-weight:600;'>Hello " + church + ",</p>"

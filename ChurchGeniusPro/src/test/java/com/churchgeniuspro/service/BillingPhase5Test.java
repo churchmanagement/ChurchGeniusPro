@@ -272,7 +272,7 @@ class BillingPhase5Test extends BillingTestBase {
             assertThat(mails.get(0)[0]).isEqualTo("chr-1@church.test");
             assertThat(mails.get(0)[1]).contains(sent.getInvoiceNumber()).doesNotContain("$");
             assertThat(mails.get(0)[2]).contains(token).contains("$60.00");
-            assertThat(mails.get(0)[3]).isEqualTo("ChurchGeniusPro Billing");
+            assertThat(mails.get(0)[3]).isEqualTo("Church Genius Pro Billing");
             assertThatThrownBy(() -> billing.send(inv.getId(), null, "admin")).hasMessageContaining("already sent");
         }
 

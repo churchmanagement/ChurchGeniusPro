@@ -182,6 +182,18 @@
       /* 2026-12-07: way in for people without an account. Trials are opened from the
          website (the in-app trial form stays invitation-only), and the line is not
          shown inside the mobile app. */
+      /* "Which account?" — shown only after the email and password were accepted (2026-12-07) */
+      .choose { display: none; }
+      .choose h2 { font-size: 18px; color: #333; margin: 4px 0 4px; text-align: center; }
+      .choose p.sub { font-size: 13.5px; color: #666; text-align: center; margin-bottom: 14px; line-height: 1.5; }
+      .choose-list { display: flex; flex-direction: column; gap: 10px; }
+      .choose-item { display: block; width: 100%; text-align: left; background: #fff; border: 1.5px solid #d9cdd2; border-radius: 10px;
+                     padding: 12px 14px; min-height: 48px; cursor: pointer; font: inherit; color: #2b2b2b; }
+      .choose-item:hover, .choose-item:focus-visible { border-color: #673147; background: #faf5f7; outline: none; box-shadow: 0 0 0 2px rgba(103,49,71,.25); }
+      .choose-item:disabled { opacity: .6; cursor: wait; }
+      .choose-item .ci-church { display: block; font-weight: 700; font-size: 15px; }
+      .choose-item .ci-meta { display: block; font-size: 13px; color: #666; margin-top: 2px; }
+      .choose-back { display: block; margin: 14px auto 0; background: none; border: 0; color: #673147; font-weight: 600; font-size: 13.5px; text-decoration: underline; cursor: pointer; }
       .trial-link { margin-top: 14px; text-align: center; font-size: 13.5px; color: #555; }
       .trial-link a { color: #673147; font-weight: 600; text-decoration: underline; }
       .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
@@ -270,12 +282,14 @@
       <form class="form" id="loginForm" method="post" action="javascript:void(0)" novalidate>
 
         <div class="field">
-          <label for="username">Username</label>
+          <label for="username">Email or username</label>
           <input
             id="username"
             type="text"
-            placeholder="Enter username"
+            placeholder="Enter your email or username"
             autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
           />
         </div>
 
@@ -350,6 +364,16 @@
 
 
       </form>
+
+      <!-- Several accounts share this email and password: the user picks one. Filled by script
+           (textContent only) from the server's list, which exists only after the password matched. -->
+      <div class="choose" id="chooseBox" role="group" aria-labelledby="chooseTitle">
+        <h2 id="chooseTitle">Which account?</h2>
+        <p class="sub">This email is used by more than one account. Choose the one to open.</p>
+        <div class="choose-list" id="chooseList"></div>
+        <p class="error-msg" id="chooseMsg"></p>
+        <button type="button" class="choose-back" id="chooseBack">Use a different email or username</button>
+      </div>
     </div>
 
     <script>
@@ -491,7 +515,7 @@
         /* Mobile Phase 2 (M4): arriving here right after deleting the account */
         if (urlParams.get('deleted') === '1') {
           errorMsg.style.color = '#2e7d32';
-          errorMsg.textContent = 'Your account has been deleted. Thank you for using ChurchGeniusPro.';
+          errorMsg.textContent = 'Your account has been deleted. Thank you for using Church Genius Pro.';
           try { localStorage.removeItem('rememberedUsername'); } catch (_) {}
         }
         /* Error-handling audit 2026-10-28, H2: say WHY the person is back here, and remember
@@ -549,6 +573,56 @@
         if (ev.detail && ev.detail.message) { errorMsg.textContent = ev.detail.message; }
       });
 
+      /* ── Sign in with email: "Which account?" ──
+         The server sends this list only after the password matched each account on it, and
+         keeps the real selection on its side; a key here is good once, in this browser, for
+         a few minutes. */
+      const chooseBox  = document.getElementById('chooseBox');
+      const chooseList = document.getElementById('chooseList');
+      const chooseMsg  = document.getElementById('chooseMsg');
+      function hideAccountChoice(message) {
+        chooseBox.style.display = 'none';
+        chooseList.textContent = '';
+        form.style.display = '';
+        pwInput.value = '';
+        if (message) errorMsg.textContent = message;
+      }
+      function showAccountChoice(accounts) {
+        chooseList.textContent = '';
+        chooseMsg.textContent = '';
+        accounts.forEach(function (a) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'choose-item';
+          const c = document.createElement('span'); c.className = 'ci-church';
+          c.textContent = a.churchName || 'Account';
+          const m = document.createElement('span'); m.className = 'ci-meta';
+          m.textContent = [a.role, a.username ? 'username: ' + a.username : ''].filter(Boolean).join(' · ');
+          b.appendChild(c); b.appendChild(m);
+          b.addEventListener('click', function () { chooseAccount(a.key); });
+          chooseList.appendChild(b);
+        });
+        pwInput.value = '';
+        form.style.display = 'none';
+        chooseBox.style.display = 'block';
+        const first = chooseList.querySelector('button'); if (first) first.focus();
+      }
+      async function chooseAccount(key) {
+        const buttons = chooseList.querySelectorAll('button');
+        buttons.forEach(function (b) { b.disabled = true; });
+        chooseMsg.textContent = '';
+        try {
+          const r = await fetch('/api/auth/login-choice', { method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key }) });
+          const d = await r.json().catch(function () { return {}; });
+          if (r.ok && d.status === 'success') { applyLoginData(d); return; }
+          /* Used, expired or refused: the choice cannot be retried, so go back to the form. */
+          hideAccountChoice(d.message || 'Please sign in again.');
+        } catch (_) {
+          hideAccountChoice('Unable to connect. Please try again.');
+        }
+      }
+      document.getElementById('chooseBack').addEventListener('click', function () { hideAccountChoice(''); });
+
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         errorMsg.textContent = '';
@@ -559,7 +633,7 @@
         const rememberMe = document.getElementById('remember').checked;
 
         if (!username || !password) {
-          errorMsg.textContent = 'Please enter both username and password.';
+          errorMsg.textContent = 'Please enter your email or username, and your password.';
           return;
         }
 
@@ -576,7 +650,13 @@
 
           const data = await response.json();
 
-          if (response.ok && data.status === 'success') {
+          if (response.ok && data.status === 'choose' && Array.isArray(data.accounts)) {
+            if (rememberMe) localStorage.setItem('rememberedUsername', username);
+            else localStorage.removeItem('rememberedUsername');
+            showAccountChoice(data.accounts);
+            loginBtn.disabled    = false;
+            loginBtn.textContent = 'Login';
+          } else if (response.ok && data.status === 'success') {
             /* The server has already set (or revoked) this browser's remember-me
                cookie; locally only the username is kept, for prefilling. */
             if (rememberMe) {
@@ -586,7 +666,7 @@
             }
             applyLoginData(data);
           } else {
-            errorMsg.textContent = data.message || 'Invalid username or password.';
+            errorMsg.textContent = data.message || 'Invalid email, username or password.';
             loginBtn.disabled    = false;
             loginBtn.textContent = 'Login';
           }

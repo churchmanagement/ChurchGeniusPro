@@ -72,7 +72,7 @@ public class PlaidEmailVerificationController {
         }
         try {
             String code = verificationStore.generateAndStore(clientId, TYPE_PREFIX + appUserId, user.getEmail());
-            String html = "<p>Your ChurchGeniusPro verification code for connecting a bank account is:</p>"
+            String html = "<p>Your Church Genius Pro verification code for connecting a bank account is:</p>"
                     + "<p style=\"font-size:22px;font-weight:700;letter-spacing:3px;\">" + code + "</p>"
                     + "<p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>";
             emailService.sendAccountEmail(user.getEmail(), "Your bank-connect verification code", html, clientId);

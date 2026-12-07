@@ -727,6 +727,28 @@
       </div>
       <div id="dashSections" style="display:none;">
 
+        <!-- ─── Getting started (2026-12-07): new churches only; steps ticked by the server from the
+             church's own data. Hidden until /api/setup-checklist says it applies. Removing it uses the
+             ordinary per-user "hidden sections" preference. ─── -->
+        <div class="dash-section dash-body-section" data-sid="s-setup-checklist" style="display:none;padding-top:20px;">
+          <div class="card" style="border-left:4px solid #673147;">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Getting started</div>
+                <div class="card-sub" id="setupSub">A few steps to set up your church</div>
+              </div>
+              <button type="button" class="card-link" id="setupHideBtn" style="background:none;border:0;cursor:pointer;min-height:44px;">Hide this</button>
+            </div>
+            <div class="card-body" style="padding-top:6px;">
+              <div id="setupBar" role="progressbar" aria-valuemin="0" aria-label="Setup progress"
+                   style="height:8px;border-radius:4px;background:#eee;overflow:hidden;margin-bottom:12px;">
+                <div id="setupBarFill" style="height:100%;width:0;background:#673147;transition:width .3s;"></div>
+              </div>
+              <ul id="setupSteps" style="list-style:none;margin:0;padding:0;"></ul>
+            </div>
+          </div>
+        </div>
+
         <!-- ─── Admin: Banner + Stats ─── -->
         <div class="dash-section" data-sid="s-admin-banner">
           <div class="banner">
@@ -1049,7 +1071,9 @@ async function doLogout() {
 /* ══════════════════════════════════════════════
    DASHBOARD SECTION DEFINITIONS & PREFERENCES
 ══════════════════════════════════════════════ */
+const SETUP_SID = 's-setup-checklist';
 const SECTION_DEFS = [
+  { sid: 's-setup-checklist',             label: 'Getting started',             roles: ['Admin','SuperAdmin','Church'] },
   { sid: 's-admin-banner',                label: 'At a glance (statistics)',    roles: ['Admin','SuperAdmin','Church'] },
   { sid: 's-admin-growth-calendar',       label: 'Church Growth',               roles: ['Admin','SuperAdmin','Church'] },
   { sid: 's-admin-events-distribution',   label: 'Upcoming Events & Calendar',   roles: ['Admin','SuperAdmin','Church'] },
@@ -1162,6 +1186,7 @@ function allowedSids(role, isChurch) {
   const effectiveRole = isChurch ? 'Church' : (role || 'User');
   return SECTION_DEFS.filter(s => s.roles.includes(effectiveRole))
                      .filter(s => s.sid !== STATS_SID || _statsAllowed)
+                     .filter(s => s.sid !== SETUP_SID || _setupApplicable)
                      .map(s => s.sid);
 }
 
@@ -1189,7 +1214,62 @@ function applyDashPrefs(role, isChurch, prefOverride) {
     const userHidden   = prefs.hidden.has(sid);
     el.style.display   = (roleAllowed && !userHidden) ? '' : 'none';
   });
+
+  /* A new church that has never arranged its dashboard sees Getting started first. */
+  const setupEl = container.querySelector(`[data-sid="${SETUP_SID}"]`);
+  if (setupEl && !prefs.order.includes(SETUP_SID)) container.prepend(setupEl);
 }
+
+/* ── Getting started checklist (2026-12-07) ──
+   The SERVER decides whether it applies (new church, admin, steps left) and which steps are
+   done; the page only draws that answer. Until it arrives the section is not "allowed", so it
+   is neither shown nor offered under "＋ Add section". */
+let _setupApplicable = false;
+async function loadSetupChecklist() {
+  let data = null;
+  try {
+    const r = await fetch('/api/setup-checklist', { credentials: 'same-origin' });
+    if (r.ok) data = await r.json();
+  } catch (_) { /* a convenience only */ }
+  const ok = !!(data && data.applicable && Array.isArray(data.steps));
+  if (ok) {
+    const list = document.getElementById('setupSteps');
+    list.textContent = '';
+    data.steps.forEach(st => {
+      const li = document.createElement('li');
+      li.style.cssText = 'display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid #f0f0f0;';
+      const mark = document.createElement('span');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = st.done ? '\u2713' : '';
+      mark.style.cssText = 'flex:0 0 24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;'
+        + (st.done ? 'background:#256b38;color:#fff;' : 'border:2px solid #c9c9d1;');
+      const body = document.createElement('div'); body.style.flex = '1';
+      const t = document.createElement('div');
+      t.textContent = st.title + (st.done ? ' (done)' : '');
+      t.style.cssText = 'font-weight:600;font-size:14.5px;' + (st.done ? 'color:#777;text-decoration:line-through;' : 'color:#2b2b2b;');
+      const d = document.createElement('div'); d.textContent = st.detail; d.style.cssText = 'font-size:13px;color:#666;margin-top:2px;';
+      body.appendChild(t); body.appendChild(d);
+      li.appendChild(mark); li.appendChild(body);
+      if (!st.done && typeof st.href === 'string' && st.href.charAt(0) === '/') {
+        const a = document.createElement('a');
+        a.href = st.href; a.textContent = 'Start'; a.className = 'card-link';
+        a.style.cssText = 'align-self:center;min-height:44px;display:inline-flex;align-items:center;padding:0 6px;';
+        a.setAttribute('aria-label', 'Start: ' + st.title);
+        li.appendChild(a);
+      }
+      list.appendChild(li);
+    });
+    document.getElementById('setupSub').textContent = data.done + ' of ' + data.total + ' steps done';
+    const bar = document.getElementById('setupBar');
+    bar.setAttribute('aria-valuemax', data.total); bar.setAttribute('aria-valuenow', data.done);
+    document.getElementById('setupBarFill').style.width = (data.total ? Math.round(data.done / data.total * 100) : 0) + '%';
+  }
+  if (ok !== _setupApplicable) {
+    _setupApplicable = ok;
+    applyDashPrefs(localStorage.getItem('role') || '', localStorage.getItem('church') === 'true');
+  }
+}
+document.getElementById('setupHideBtn').addEventListener('click', function () { inlineHideSection(SETUP_SID); });
 
 /* ══════════════════════════════════════════════
    INLINE EDIT MODE  (drag-and-drop on dashboard)
@@ -3120,7 +3200,7 @@ function fmtCurrency(num) {
   const needsAcct  = acctSids.some(sid => myAllowed.includes(sid));
 
   loadPrefsFromDb(role, isChurch).then(() => {
-    if (needsAdmin) { loadDashboard(); loadCalEvents(); }
+    if (needsAdmin) { loadDashboard(); loadCalEvents(); loadSetupChecklist(); }
     if (needsAcct)  { loadAccountantDashboard(); }
     _lpInstall();   // press-and-hold reorder, available without entering edit mode
   });

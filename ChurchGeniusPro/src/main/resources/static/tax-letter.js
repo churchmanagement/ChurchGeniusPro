@@ -1,4 +1,4 @@
-/* ChurchGeniusPro — the Year-End Tax Report letter, in one place (2026-11-20).
+/* Church Genius Pro — the Year-End Tax Report letter, in one place (2026-11-20).
  *
  * The Tax Report page and Genius Assistant both draw contribution statements with this file, so a statement looks
  * the same and carries the same rows wherever it was asked for. It only DRAWS: every name, address, gift and total

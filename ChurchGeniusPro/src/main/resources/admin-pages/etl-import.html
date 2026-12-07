@@ -1188,7 +1188,7 @@ async function refreshSummaryStep() {
         return '<li>' + esc(x.label) + ': ' + [x.failed ? x.failed + ' failed to load' : '', x.errors ? x.errors + ' rows with errors' : '', x.notLoaded ? x.notLoaded + ' rows not loaded' : '']
           .filter(Boolean).join(', ') + ' — see the validation CSV.</li>';
       }).join('') + '</ul></div>' : '<div class="msg" style="color:#2e7d44;margin-top:10px;">Every staged row was loaded or deliberately skipped.</div>') +
-      '<div class="hint" style="margin-top:10px;">The church sees a read-only entry for this import on its Church Settings page (“Data was imported on … by ChurchGeniusPro support”).</div>';
+      '<div class="hint" style="margin-top:10px;">The church sees a read-only entry for this import on its Church Settings page (“Data was imported on … by Church Genius Pro support”).</div>';
     document.getElementById('btnUndoAll').disabled = !(S.planMeta && S.planMeta.canRollbackRun);
   } catch (e) { el.innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }
 }

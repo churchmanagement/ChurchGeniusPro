@@ -181,12 +181,12 @@ public class StaffAccountDeletionService {
         try {
             String safe = name == null ? "" : name.replace("<", "&lt;").replace(">", "&gt;");
             String html = "<p>Hello " + safe + ",</p>"
-                    + "<p>Your ChurchGeniusPro staff login has been deleted as you requested. You can no longer "
+                    + "<p>Your Church Genius Pro staff login has been deleted as you requested. You can no longer "
                     + "sign in with it, and every device it was remembered on has been signed out.</p>"
                     + "<p>Records you entered for your church (for example gifts or expenses) stay in the church's "
                     + "history with your name, because the church needs them for its accounts.</p>"
                     + "<p>If you did not request this, contact your church immediately.</p>";
-            email.sendAccountEmail(toEmail, "Your ChurchGeniusPro staff login has been deleted", html, appClientId);
+            email.sendAccountEmail(toEmail, "Your Church Genius Pro staff login has been deleted", html, appClientId);
         } catch (Exception e) {
             log.warn("Staff-deletion confirmation email failed for {}: {}", appClientId, e.getClass().getSimpleName());
         }

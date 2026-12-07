@@ -120,7 +120,7 @@ public final class AiNavigationCatalog {
         pg("Song Book",       "/songbook",        "More", "Upload and organise songs; public Song Book page.", "song book,songbook,songs", new Rule(STAFF, false, null, null, null)),
         pg("Song Book Access","/admin/songbook-access","More", "Choose which members may open the church's Song Book, and see the Song Book activity log.", "song book access,songbook access,song book permissions", staff(ADMIN, null)),
         pg("Guess It",        "/guessIt",         "Activity", "Activity Corner quiz game members join from their phones.", "guess it,activity corner,quiz game", staff(ADMIN_OR_USER, null)),
-        pg("Ticketing",       "/tickets",         "Support", "Support tickets to the ChurchGeniusPro team.", "ticketing,ticket,tickets,support ticket,contact support", optIn("more.ticketing")),
+        pg("Ticketing",       "/tickets",         "Support", "Support tickets to the Church Genius Pro team.", "ticketing,ticket,tickets,support ticket,contact support", optIn("more.ticketing")),
         pg("Genius Assistant", "/ai-assistant",    "Support", "The Genius Assistant chat at full width: church data, pages, creating records; type or speak.", "genius assistant,genius,ai assistant,assistant page,ai chat,ai search", optIn("more.aiassistant"))
     );
 

@@ -461,7 +461,7 @@ public class SongBookController {
      * is empty, images are 404 and changes are refused; the website is unchanged and saved ads
      * are kept.
      */
-    static final String ADS_APP_MESSAGE = "Sponsor pages are managed on the ChurchGeniusPro website.";
+    static final String ADS_APP_MESSAGE = "Sponsor pages are managed on the Church Genius Pro website.";
 
     private static ResponseEntity<?> adsRefusedInApp(HttpServletRequest req) {
         return LoginController.isAppShell(req)
