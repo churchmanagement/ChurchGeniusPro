@@ -1598,9 +1598,16 @@
       <div class="security-code-big" id="successCode"></div>
       <div style="font-size:12px;color:#888;margin-top:8px;">Show this code to pick up your child</div>
     </div>
+    <!-- Allergy alert (2026-12-07): shown when the child has allergies on file. Print and Done stay
+         disabled until the person checking the child in confirms they have seen it. -->
+    <div id="successAllergy" role="alert" style="display:none;background:#fdecea;border:2px solid #c62828;border-radius:10px;padding:12px 14px;margin:12px 0 4px;text-align:left;">
+      <div style="font-weight:800;color:#c62828;font-size:15px;">⚠ ALLERGY ALERT</div>
+      <div id="successAllergyText" style="font-size:14px;color:#2b2b2b;margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;"></div>
+      <button type="button" class="btn btn-primary" id="successAllergyAck" onclick="kmAckAllergy()">I have seen this</button>
+    </div>
     <div class="modal-actions" style="justify-content:center;">
-      <button class="btn btn-secondary" onclick="printSecurityCode(document.getElementById('successChildName').textContent, document.getElementById('successCode').textContent, '')">🖨️ Print Label</button>
-      <button class="btn btn-primary" onclick="closeModal('checkinSuccessModal');loadActiveCheckins();">Done</button>
+      <button class="btn btn-secondary" id="successPrintBtn" onclick="printSecurityCode(document.getElementById('successChildName').textContent, document.getElementById('successCode').textContent, '', window._kmSuccessChildId)">🖨️ Print Label</button>
+      <button class="btn btn-primary" id="successDoneBtn" onclick="closeModal('checkinSuccessModal');loadActiveCheckins();">Done</button>
     </div>
   </div>
 </div>
@@ -2450,7 +2457,17 @@ function kmCheckInOneRegistered(childId, name, btn) {
     headers:{'Content-Type':'application/json'}, body: JSON.stringify({ childId: childId }) })
   .then(function(d){
     if (d.success) {
-      printSecurityCode(d.childName || name, d.securityCode, d.classroomName || '');
+      printSecurityCode(d.childName || name, d.securityCode, d.classroomName || '', childId);
+      var al = kmAllergyFor(childId);
+      if (al && btn && btn.parentNode && !btn.parentNode.querySelector('.km-allergy-line')) {
+        var line = document.createElement('div');
+        line.className = 'km-allergy-line';
+        line.setAttribute('role', 'alert');
+        line.style.cssText = 'flex-basis:100%;margin-top:6px;background:#fdecea;border:1.5px solid #c62828;border-radius:8px;padding:6px 10px;color:#c62828;font-weight:700;font-size:13px;overflow-wrap:anywhere;';
+        line.textContent = '\u26a0 Allergy: ' + al;
+        btn.parentNode.style.flexWrap = 'wrap';
+        btn.parentNode.appendChild(line);
+      }
       if (btn) { btn.textContent = '✓ ' + d.securityCode; btn.disabled = true; btn.classList.remove('btn-primary'); btn.classList.add('btn-secondary'); }
     } else toast(d.error || 'Check-in failed', true);
   }).catch(function(e){ CGP_showError(e, 'Server error'); });
@@ -3932,7 +3949,8 @@ function buildCheckinRow(ci, roomName) {
   }
 
   // Kid row
-  var allergyBadge = ci.allergies ? '<span class="allergy-badge">⚠</span>' : '';
+  if (ci.childId != null && ci.allergies) KM_ALLERGY[String(ci.childId)] = ci.allergies;
+  var allergyBadge = ci.allergies ? '<span class="allergy-badge" title="Allergy">⚠ ' + esc(ci.allergies) + '</span>' : '';
   var kidName = ci.childName || 'Unknown';
   return '<div class="checkin-child-row">'
     + '<div style="flex:1">'
@@ -3944,7 +3962,7 @@ function buildCheckinRow(ci, roomName) {
     + '</div>'
     + '<span class="checkin-code">' + esc(code) + '</span>'
     + '<button class="btn btn-secondary btn-xs" title="Reprint security label"'
-    +   ' onclick="printSecurityCode(\'' + esc(kidName) + '\',\'' + esc(code) + '\',\'' + esc(roomName) + '\')">🖨️</button>'
+    +   ' onclick="printSecurityCode(\'' + esc(kidName) + '\',\'' + esc(code) + '\',\'' + esc(roomName) + '\',' + (ci.childId != null ? Number(ci.childId) : 'null') + ')">🖨️</button>'
     + rowOutBtn
     + familyBtn
     + '</div>';
@@ -4018,6 +4036,29 @@ function kmChildCheckOut(childId, childName) {
   }).catch(function(e){ CGP_showError(e, 'Server error'); });
 }
 
+// ── Allergy alerts at check-in (2026-12-07) ──
+// The allergy text comes from the staff API's own child / check-in data (never the public kiosk).
+var KM_ALLERGY = {};                       // childId → allergies, as seen on the active check-in board
+function kmAllergyFor(childId) {
+  if (childId == null || childId === '') return '';
+  var c = (allChildren || []).filter(function (x) { return String(x.id) === String(childId); })[0];
+  var a = (c && c.allergies) || KM_ALLERGY[String(childId)] || '';
+  return String(a).trim();
+}
+function kmShowAllergyAlert(childId) {
+  window._kmSuccessChildId = childId;
+  var text = kmAllergyFor(childId), box = document.getElementById('successAllergy');
+  if (!box) return;
+  document.getElementById('successAllergyText').textContent = text;
+  box.style.display = text ? '' : 'none';
+  var ack = document.getElementById('successAllergyAck'); if (ack) ack.style.display = '';
+  ['successPrintBtn', 'successDoneBtn'].forEach(function (id) { var b = document.getElementById(id); if (b) b.disabled = !!text; });
+}
+function kmAckAllergy() {
+  ['successPrintBtn', 'successDoneBtn'].forEach(function (id) { var b = document.getElementById(id); if (b) b.disabled = false; });
+  var ack = document.getElementById('successAllergyAck'); if (ack) ack.style.display = 'none';
+}
+
 function checkInChild(childId, childName) {
   CGP_api('/api/kids-ministry/checkins', { method:'POST',
     headers:{'Content-Type':'application/json'}, body: JSON.stringify({ childId: childId }) })
@@ -4032,13 +4073,18 @@ function checkInChild(childId, childName) {
         var formatted = kmFormatDateTime(d.checkinTime || new Date());
         tEl.textContent = formatted ? 'Checked in: ' + formatted : '';
       }
+      kmShowAllergyAlert(childId);
       openModal('checkinSuccessModal');
     } else toast(d.error || 'Check-in failed', true);
   }).catch(function(e){ CGP_showError(e, 'Server error'); });
 }
 
-function printSecurityCode(childName, code, roomName) {
-  var win = window.open('', '_blank', 'width=420,height=380');
+function printSecurityCode(childName, code, roomName, childId) {
+  // Values are written into a new document, so they are escaped here whatever the caller passed.
+  var pe = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]; }); };
+  var allergy = kmAllergyFor(childId);
+  childName = pe(childName); code = pe(code); roomName = pe(roomName);
+  var win = window.open('', '_blank', 'width=420,height=' + (allergy ? 470 : 380));
   var date = new Date().toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'});
   win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"/>'
     + '<title>Kids Ministry Label – ' + childName + '</title>'
@@ -4054,11 +4100,15 @@ function printSecurityCode(childName, code, roomName) {
     + '.hint{font-size:12px;color:#aaa;margin-bottom:4px;}'
     + '.date{font-size:11px;color:#ccc;}'
     + '.cut{border-top:1px dashed #ddd;margin:20px 0 0;}'
+    + '.allergy{border:3px solid #000;border-radius:8px;padding:8px 10px;margin:0 0 14px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+    + '.allergy b{display:block;font-size:15px;letter-spacing:1px;}'
+    + '.allergy span{font-size:14px;font-weight:700;overflow-wrap:anywhere;}'
     + '@media print{body{margin:0;padding:20px;}}'
     + '</style></head><body>'
     + '<div class="org">Kids Ministry Check-In</div>'
     + '<div class="child-name">' + childName + '</div>'
     + (roomName ? '<div class="room">📍 ' + roomName + '</div>' : '<div class="room">&nbsp;</div>')
+    + (allergy ? '<div class="allergy"><b>⚠ ALLERGY</b><span>' + pe(allergy) + '</span></div>' : '')
     + '<div class="code-label">Security Code</div>'
     + '<div class="code">' + code + '</div>'
     + '<div class="hint">Present this code to pick up your child</div>'

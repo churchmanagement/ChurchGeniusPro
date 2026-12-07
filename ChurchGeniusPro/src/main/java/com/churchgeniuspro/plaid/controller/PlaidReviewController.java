@@ -92,6 +92,32 @@ public class PlaidReviewController {
         }
     }
 
+    /**
+     * One-tap approval with the mapping learned from this church's past approvals of the
+     * same merchant (2026-12-07). The mapping is decided on the server; the body carries
+     * only {@code force} for the same duplicate confirmation as {@link #approve}.
+     */
+    @PostMapping("/{id}/approve-suggested")
+    public ResponseEntity<Map<String, Object>> approveSuggested(@PathVariable Integer id,
+                                                                @RequestBody(required = false) Map<String, Object> body,
+                                                                HttpServletRequest req) {
+        String deny = guard.requireBankAccess(req);
+        if (deny != null) return forbidden(deny);
+        String clientId = SessionUtil.getAppClientId(req);
+        boolean force = body != null && Boolean.TRUE.equals(body.get("force"));
+        try {
+            Map<String, Object> row = review.approveSuggested(clientId, id, SessionUtil.getUsername(req), force);
+            return ResponseEntity.ok(ok("transaction", row));
+        } catch (DuplicateImportException e) {
+            return duplicateConflict(e);
+        } catch (IllegalArgumentException e) {
+            return error(e.getMessage());
+        } catch (Exception e) {
+            log.warn("approve-suggested failed for {}: {}", id, e.getClass().getSimpleName());
+            return error("Could not approve this transaction.");
+        }
+    }
+
     @PostMapping("/{id}/reject")
     public ResponseEntity<Map<String, Object>> reject(@PathVariable Integer id, HttpServletRequest req) {
         String deny = guard.requireBankAccess(req);

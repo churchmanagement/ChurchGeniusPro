@@ -85,13 +85,165 @@ public class PlaidReviewService {
                 ? stagingRepo.findByClientIdAndStatusOrderByTxnDateDesc(clientId, status.toUpperCase())
                 : stagingRepo.findByClientIdOrderByTxnDateDesc(clientId);
         List<Map<String, Object>> out = new ArrayList<>();
+        Learned learned = null;                       // built once, only if a row can use it
         for (PlaidTransactionStaging r : rows) {
             if (r.isRemoved()) continue;
             if (direction != null && !direction.isBlank()
                     && !direction.equalsIgnoreCase(r.getDirection())) continue;
-            out.add(toMap(r));
+            Map<String, Object> row = toMap(r);
+            if (wantsSuggestion(r)) {
+                if (learned == null) learned = learn(clientId);
+                Suggestion s = learned.suggest(r);
+                if (s != null) row.put("suggestion", s.toMap());
+            }
+            out.add(row);
         }
         return out;
+    }
+
+    // ── Learned suggestions (2026-12-07) ─────────────────────────────────────
+    //
+    // "The last few times this merchant came through, you filed it under X." Built
+    // only from THIS church's own APPROVED staged transactions — no model, no outside
+    // call, nothing stored. A suggestion never posts anything by itself: the reviewer
+    // either applies it with one tap (approveSuggested) or ignores it.
+
+    /** How many of a merchant's most recent approvals are looked at. */
+    static final int SUGGEST_LOOKBACK = 5;
+    /** How many of those must agree before anything is suggested. */
+    static final int SUGGEST_MIN_AGREE = 2;
+    /** Upper bound on the approved history read for one screen. */
+    private static final int SUGGEST_HISTORY_CAP = 3000;
+
+    /** A complete mapping the church has used before for this merchant and direction. */
+    record Suggestion(Integer subSourceId, Integer purposeId, Integer mainSourceId, Integer transactionTypeId,
+                      int agree, int lookedAt) {
+        Map<String, Object> toMap() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("mappedSubSourceId", subSourceId);
+            m.put("mappedPurposeId", purposeId);
+            m.put("mappedMainSourceId", mainSourceId);
+            m.put("mappedTransactionTypeId", transactionTypeId);
+            m.put("agree", agree);
+            m.put("lookedAt", lookedAt);
+            return m;
+        }
+    }
+
+    /** Only a row still waiting, already settled at the bank, with a direction that is posted and no complete mapping yet. */
+    private static boolean wantsSuggestion(PlaidTransactionStaging r) {
+        if (!"PENDING".equals(r.getStatus()) || r.isPending() || r.isRemoved()) return false;
+        if ("INCOME".equalsIgnoreCase(r.getDirection())) {
+            return r.getMappedSubSourceId() == null || r.getMappedTransactionTypeId() == null;
+        }
+        if ("EXPENSE".equalsIgnoreCase(r.getDirection())) {
+            return r.getMappedPurposeId() == null || r.getMappedMainSourceId() == null || r.getMappedTransactionTypeId() == null;
+        }
+        return false;
+    }
+
+    /** The merchant as a comparison key: letters only, lower case; null when there is too little to go on. */
+    static String merchantKey(PlaidTransactionStaging r) {
+        String raw = r.getMerchantName() != null && !r.getMerchantName().isBlank() ? r.getMerchantName() : r.getName();
+        if (raw == null) return null;
+        String k = raw.toLowerCase().replaceAll("[^\\p{L}]+", "");
+        return k.length() < 3 ? null : k;
+    }
+
+    /** The church's approved history, grouped by direction + merchant, newest first, with its current lookups. */
+    private final class Learned {
+        final Map<String, List<PlaidTransactionStaging>> byMerchant = new java.util.HashMap<>();
+        final java.util.Set<Integer> funds = new java.util.HashSet<>(), purposes = new java.util.HashSet<>(),
+                mainFunds = new java.util.HashSet<>(), methods = new java.util.HashSet<>();
+
+        Suggestion suggest(PlaidTransactionStaging r) {
+            String key = merchantKey(r);
+            if (key == null) return null;
+            boolean income = "INCOME".equalsIgnoreCase(r.getDirection());
+            List<PlaidTransactionStaging> past = byMerchant.get((income ? "INCOME|" : "EXPENSE|") + key);
+            if (past == null || past.size() < SUGGEST_MIN_AGREE) return null;
+            Map<String, Integer> votes = new LinkedHashMap<>();
+            Map<String, PlaidTransactionStaging> sample = new java.util.HashMap<>();
+            for (PlaidTransactionStaging p : past) {
+                String v = income ? p.getMappedSubSourceId() + "/" + p.getMappedTransactionTypeId()
+                                  : p.getMappedPurposeId() + "/" + p.getMappedMainSourceId() + "/" + p.getMappedTransactionTypeId();
+                votes.merge(v, 1, Integer::sum);
+                sample.putIfAbsent(v, p);
+            }
+            String best = null;
+            int top = 0;
+            boolean tie = false;
+            for (Map.Entry<String, Integer> e : votes.entrySet()) {
+                if (e.getValue() > top) { top = e.getValue(); best = e.getKey(); tie = false; }
+                else if (e.getValue() == top) tie = true;
+            }
+            if (best == null || tie || top < SUGGEST_MIN_AGREE) return null;      // the history does not agree
+            PlaidTransactionStaging p = sample.get(best);
+            // Every id must still be one of this church's live funds / categories / methods.
+            if (!methods.contains(p.getMappedTransactionTypeId())) return null;
+            if (income) {
+                if (!funds.contains(p.getMappedSubSourceId())) return null;
+                return new Suggestion(p.getMappedSubSourceId(), null, null, p.getMappedTransactionTypeId(), top, past.size());
+            }
+            if (!purposes.contains(p.getMappedPurposeId()) || !mainFunds.contains(p.getMappedMainSourceId())) return null;
+            return new Suggestion(null, p.getMappedPurposeId(), p.getMappedMainSourceId(), p.getMappedTransactionTypeId(), top, past.size());
+        }
+    }
+
+    private Learned learn(String clientId) {
+        Learned l = new Learned();
+        int read = 0;
+        for (PlaidTransactionStaging p : stagingRepo.findByClientIdAndStatusOrderByTxnDateDesc(clientId, "APPROVED")) {
+            if (++read > SUGGEST_HISTORY_CAP) break;
+            if (p.isRemoved() || p.getMappedTransactionTypeId() == null) continue;
+            boolean income = "INCOME".equalsIgnoreCase(p.getDirection());
+            boolean expense = "EXPENSE".equalsIgnoreCase(p.getDirection());
+            if (income && (p.getMappedSubSourceId() == null || p.getPromotedIncomeId() == null)) continue;
+            if (expense && (p.getMappedPurposeId() == null || p.getMappedMainSourceId() == null || p.getPromotedExpenseId() == null)) continue;
+            if (!income && !expense) continue;
+            String key = merchantKey(p);
+            if (key == null) continue;
+            List<PlaidTransactionStaging> list = l.byMerchant.computeIfAbsent((income ? "INCOME|" : "EXPENSE|") + key, k -> new ArrayList<>());
+            if (list.size() < SUGGEST_LOOKBACK) list.add(p);                       // newest first: keep the latest few
+        }
+        for (Map<String, Object> m : incomeService.getAllSubSources(clientId)) addId(l.funds, m);
+        for (Map<String, Object> m : expenseService.getAllPurposes(clientId)) addId(l.purposes, m);
+        for (Map<String, Object> m : expenseService.getAllFunds(clientId)) addId(l.mainFunds, m);
+        for (TransactionType tt : transactionTypeRepo.findActiveByAppUser(clientId)) l.methods.add(tt.getId());
+        return l;
+    }
+
+    private static void addId(java.util.Set<Integer> set, Map<String, Object> row) {
+        Integer id = toInt(row.get("id"));
+        if (id != null) set.add(id);
+    }
+
+    /**
+     * One-tap approval: fills the row's mapping with the suggestion the SERVER works
+     * out now (nothing is taken from the request), then runs the ordinary
+     * {@link #approve} — so the pending-at-bank block, the amount and direction
+     * checks, the duplicate warning, the atomic claim and the audit trail all apply
+     * exactly as for a hand-mapped row. Fields the reviewer already chose are kept.
+     */
+    @Transactional
+    public Map<String, Object> approveSuggested(String clientId, Integer id, String actor, boolean force) {
+        PlaidTransactionStaging r = requireReviewable(clientId, id);
+        Suggestion s = wantsSuggestion(r) ? learn(clientId).suggest(r) : null;
+        if (s == null) {
+            throw new IllegalArgumentException("There is no suggestion for this transaction any more. Choose the fund and method, then approve.");
+        }
+        if ("INCOME".equalsIgnoreCase(r.getDirection())) {
+            if (r.getMappedSubSourceId() == null) r.setMappedSubSourceId(s.subSourceId());
+        } else {
+            if (r.getMappedPurposeId() == null) r.setMappedPurposeId(s.purposeId());
+            if (r.getMappedMainSourceId() == null) r.setMappedMainSourceId(s.mainSourceId());
+        }
+        if (r.getMappedTransactionTypeId() == null) r.setMappedTransactionTypeId(s.transactionTypeId());
+        r.setUpdatedDate(new Date());
+        stagingRepo.save(r);
+        audit.record(clientId, actor, "TXN_SUGGESTION_APPLIED", r.getPlaidTransactionId(),
+                "Applied learned mapping (" + s.agree() + " of last " + s.lookedAt() + " from this merchant) to staged transaction " + id);
+        return approve(clientId, id, actor, force);
     }
 
     /** Dropdown data for the review UI. */

@@ -445,11 +445,54 @@ function mappingCell(t){
     +'<select onchange="save('+t.id+',{mappedSubSourceId:this.value})">'+opts(LOOKUPS.incomeFunds||[],t.mappedSubSourceId,'id','sourceName')+'</select>'
     +'<select onchange="save('+t.id+',{mappedTransactionTypeId:this.value})">'+opts(LOOKUPS.methods||[],t.mappedTransactionTypeId,'id','name')+'</select></div>';
 }
+// Learned suggestion (2026-12-07): the server offers the mapping this church used for the same
+// merchant before. Shown as text plus one button; the server decides the mapping again when it is applied.
+function lookupName(list, id, nameKey){
+  var hit=(list||[]).filter(function(o){ return String(o.id)===String(id); })[0];
+  return hit ? hit[nameKey] : '';
+}
+function suggestionText(t){
+  var s=t.suggestion; if(!s) return '';
+  var parts = t.direction==='EXPENSE'
+    ? [lookupName(LOOKUPS.expensePurposes, s.mappedPurposeId, 'purposeName'), lookupName(LOOKUPS.expenseFunds, s.mappedMainSourceId, 'sourceName')]
+    : [lookupName(LOOKUPS.incomeFunds, s.mappedSubSourceId, 'sourceName')];
+  parts.push(lookupName(LOOKUPS.methods, s.mappedTransactionTypeId, 'name'));
+  return parts.filter(Boolean).join(' \u00b7 ');
+}
+function suggestionCell(t){
+  if(!t.suggestion || !(t.status==='PENDING')) return '';
+  var text=suggestionText(t); if(!text) return '';
+  return '<div class="muted" style="margin-top:6px;">Suggested: <strong>'+esc(text)+'</strong>'
+    +' <span title="Based on how you filed earlier transactions from this merchant">(matches '+Number(t.suggestion.agree)+' of your last '+Number(t.suggestion.lookedAt)+')</span></div>';
+}
+async function approveSuggested(id){
+  setRowBusy(id, true);
+  try {
+    var res=await api('/api/plaid/review/'+id+'/approve-suggested', {method:'POST'});
+    if(res.ok){ toast('Approved as suggested.', true); loadTxns(); return; }
+    if(res.d && res.d.duplicate && !res.d.duplicate.hard){
+      var d=res.d.duplicate;
+      var msg='A possible duplicate already exists \u2014 '+d.type+' on '+d.date
+            +' for $'+Math.abs(Number(d.amount)).toFixed(2)+'. Approve anyway?';
+      if(confirm(msg)){
+        var res2=await api('/api/plaid/review/'+id+'/approve-suggested', {method:'POST', body:JSON.stringify({force:true})});
+        if(res2.ok){ toast('Approved as suggested.', true); loadTxns(); return; } else { toast(res2.d.message||'Could not approve.'); }
+      }
+      return;
+    }
+    toast(res.d.message||'Could not approve.');
+    loadTxns();
+  } finally {
+    setRowBusy(id, false);
+  }
+}
 function renderRow(t){
   var isActionable=(t.status==='PENDING' || t.status==='ERROR');
   var actions = isActionable
     ? '<button class="btn btn-approve btn-sm" id="appr-'+t.id+'" onclick="approve('+t.id+')" '+(t.pending?'disabled title="Still pending at bank"':'')+'>Approve</button> '
       +'<button class="btn btn-reject btn-sm" id="rej-'+t.id+'" onclick="reject('+t.id+')">Reject</button>'
+      +(t.suggestion && t.status==='PENDING' && suggestionText(t)
+          ? '<div style="margin-top:6px;"><button class="btn btn-approve btn-sm" id="sugg-'+t.id+'" onclick="approveSuggested('+t.id+')" title="Approve with the suggested fund and method">Approve as suggested</button></div>' : '')
     : '<span class="dir dir-'+(t.status==='APPROVED'?'INCOME':'EXPENSE')+'">'+esc(t.status)+'</span>';
   var desc = isActionable
     ? '<input type="text" value="'+esc(t.description||t.name||'')+'" style="width:170px" onchange="save('+t.id+',{description:this.value})">'
@@ -469,7 +512,7 @@ function renderRow(t){
     +'<td>'+(isActionable?'<input type="checkbox" class="rowchk" value="'+t.id+'" onchange="updateCount()">':'')+'</td>'
     +'<td style="white-space:nowrap">'+esc(fmtDate(t.txnDate))+flag+'</td>'
     +'<td>'+desc+'<div class="muted">'+esc(t.merchantName||'')+(t.plaidCategory?' · '+esc(t.plaidCategory):'')+'</div></td>'
-    +'<td>'+dir+'</td><td>'+amt+'</td><td>'+mappingCell(t)+'</td><td style="white-space:nowrap">'+actions+'</td></tr>';
+    +'<td>'+dir+'</td><td>'+amt+'</td><td>'+mappingCell(t)+suggestionCell(t)+'</td><td style="white-space:nowrap">'+actions+'</td></tr>';
 }
 async function save(id, patch, rerender){
   var res=await api('/api/plaid/review/'+id, {method:'PUT', body:JSON.stringify(patch)});
@@ -485,9 +528,10 @@ async function save(id, patch, rerender){
 // is just so the second click doesn't fire at all, or land on a row whose
 // buttons have already been replaced by a status badge.
 function setRowBusy(id, busy){
-  var a=document.getElementById('appr-'+id), r=document.getElementById('rej-'+id);
+  var a=document.getElementById('appr-'+id), r=document.getElementById('rej-'+id), g=document.getElementById('sugg-'+id);
   if(a) a.disabled=busy;
   if(r) r.disabled=busy;
+  if(g) g.disabled=busy;
 }
 async function approve(id){
   setRowBusy(id, true);

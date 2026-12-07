@@ -260,7 +260,11 @@ function collectUniqueGuardians(children) {
   return result;
 }
 
+// Kiosk allergy mark (2026-12-07). The public search only ever says WHETHER a child has an allergy
+// on file (hasAllergy), never what it is — so the label carries a mark, not the details.
+const _allergyKids = {};
 function buildKidsSection(children) {
+  children.forEach(function (c) { _allergyKids[String(c.id)] = !!c.hasAllergy; });
   const rows = children.map(function(c){
     const ageStr = (c.age != null) ? c.age + ' yr' : '';
     const meta   = [ageStr, c.grade].filter(Boolean).join(' · ');
@@ -358,7 +362,7 @@ async function submit() {
       if (!firstTime) firstTime = data.checkinTime || '';
       const code = data.familyCheckinCode || sessionCode;
       if (!sessionCode) sessionCode = code;
-      if (data.child)    labels.push({ name: data.child.name,    role: '',            code, kind: 'child' });
+      if (data.child)    labels.push({ name: data.child.name,    role: '',            code, kind: 'child', allergy: !!_allergyKids[String(t.childId)] });
       if (data.guardian) labels.push({ name: data.guardian.name, role: data.guardian.role || '', code, kind: 'guardian' });
     } catch (e) {
       showToast('Network error. Please try again.', true);
@@ -430,7 +434,7 @@ function printLabels() {
     const code = l.code || p.code || '';
     slips.push({ type: 'checkin', name: l.name, code: code });
     if (l.kind === 'child') {
-      slips.push({ type: 'name', name: l.name, code: code });
+      slips.push({ type: 'name', name: l.name, code: code, allergy: !!l.allergy });
     }
   });
   if (!slips.length) { showToast('Nothing to print yet.', true); return; }
@@ -472,6 +476,7 @@ function printOneSlip(slips, i, dateStr, btn) {
     bodyInner =
       '<div class="hdr">CHILD NAME</div>' +
       '<div class="name">' + esc(slip.name || '') + '</div>' +
+      (slip.allergy ? '<div class="allergy">&#9888; ALLERGY &mdash; ASK STAFF</div>' : '') +
       '<div class="hdr" style="margin-top:14px;">CHECK IN CODE</div>' +
       '<div class="code">' + esc(code) + '</div>' +
       (barcodeUrl
@@ -510,6 +515,8 @@ function printOneSlip(slips, i, dateStr, btn) {
     '        padding:14px 24px;margin:8px 0;letter-spacing:3px;' +
     '        white-space:nowrap;display:inline-block;}' +
     '  .time{font-size:14px;color:#000;margin-top:12px;}' +
+    '  .allergy{font-size:18px;color:#000;border:3px solid #000;border-radius:8px;' +
+    '           padding:6px 10px;margin:8px auto 2px;display:inline-block;letter-spacing:.5px;}' +
     '  .slip-num{font-size:11px;color:#333;margin-top:8px;letter-spacing:.5px;}' +
     '  .barcode{margin-top:14px;}' +
     '  .barcode img{width:90%;max-width:280px;height:auto;}' +
