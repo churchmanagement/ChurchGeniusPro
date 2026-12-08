@@ -57,6 +57,7 @@
     { label:'Worship Planning', target:'/worshipPlanning',   section:'general', cat:'Ministry', desc:'Worship groups, instruments, songs and auto-generated assignments with skip dates.', keys:['worship planning','worship'] },
     { label:'Prayer Ministry',  target:'/prayerRequest',     section:'general', cat:'Ministry', desc:'Prayer requests (public page + follow-up) and prayer volunteers.', keys:['prayer ministry','prayer'] },
     { label:'Email',              target:'/notifyEmail',     section:'general', cat:'Communications', desc:'Compose and send bulk email to members, groups or lists; birthday/anniversary emails.', keys:['email','compose email','send email','notify email'] },
+    { label:'Text Inbox',         target:'/textInbox',       section:'general', cat:'Communications', perm:'general.textinbox', desc:'Read and answer texts people send to the church\'s own texting number (only for churches that have one).', keys:['text inbox','two-way texting','sms replies','reply to text'] },
     { label:'Reminders',          target:'/reminders',       section:'general', cat:'Communications', desc:'Automatic reminders: event, periodic (recurring) and one-time.', keys:['reminders','reminder'] },
     { label:'Event Reminders',    target:'/eventReminders',  section:'general', cat:'Communications', desc:'Reminder emails/SMS before, on and after an event.', keys:['event reminders'] },
     { label:'Periodic Reminders', target:'/autoReminders',   section:'general', cat:'Communications', desc:'Recurring reminders on a schedule.', keys:['periodic reminders'] },

@@ -50,6 +50,17 @@ public final class RolePermissionDefaults {
         return false;
     }
 
+    /**
+     * Keys that are on by default for Admin and SuperAdmin only (2026-12-08, Text inbox), whatever
+     * section they sit in: every other role needs the box ticked. Mirrored by ADMIN_DEFAULT_KEYS in
+     * viewUsers.html.
+     */
+    public static final java.util.Set<String> ADMIN_DEFAULT_KEYS = java.util.Set.of("general.textinbox");
+
+    private static boolean adminDefaultOff(String role, String key) {
+        return ADMIN_DEFAULT_KEYS.contains(key) && !"Admin".equals(role) && !"SuperAdmin".equals(role);
+    }
+
     /** True for the staff roles that have a defaults entry. */
     public static boolean isStaffRole(String role) {
         return role != null && ROLE_DEFAULTS.containsKey(role);
@@ -80,7 +91,7 @@ public final class RolePermissionDefaults {
         boolean all = prefixes.contains("*");
         Map<String, Boolean> out = new LinkedHashMap<>();
         for (String k : PermissionCatalog.keys()) {
-            out.put(k, !isOptInKey(k) && (all || prefixes.stream().anyMatch(p -> k.equals(p) || k.startsWith(p + "."))));
+            out.put(k, !isOptInKey(k) && !adminDefaultOff(role, k) && (all || prefixes.stream().anyMatch(p -> k.equals(p) || k.startsWith(p + "."))));
         }
         for (String k : PermissionCatalog.keys()) {
             if (out.get(k)) continue;

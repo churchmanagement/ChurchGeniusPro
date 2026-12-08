@@ -3242,3 +3242,30 @@ CREATE TABLE IF NOT EXISTS volunteer_background_check (
     CONSTRAINT uq_volunteer_background_check UNIQUE (app_client_id, family_member_id)
 );
 ALTER TABLE volunteer_role ADD COLUMN IF NOT EXISTS requires_background_check BOOLEAN;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-08  Phase 19: two-way texting on a church's own number.
+-- Two NEW tables. No existing table or row is changed. A church with no row in
+-- church_sms_number keeps sending from the shared number and has no inbox.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS church_sms_number (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL UNIQUE,
+    phone_number  VARCHAR(20)  NOT NULL UNIQUE,     -- E.164
+    note          VARCHAR(300),
+    assigned_by   VARCHAR(150),
+    assigned_at   TIMESTAMP    NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sms_inbox_message (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100)  NOT NULL,
+    phone_number  VARCHAR(20)   NOT NULL,           -- the person's number, E.164
+    direction     VARCHAR(3)    NOT NULL,           -- IN | OUT
+    body          VARCHAR(1600) NOT NULL,
+    provider_sid  VARCHAR(64) UNIQUE,
+    sent_by       VARCHAR(150),
+    created_at    TIMESTAMP     NOT NULL,
+    read_at       TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_sms_inbox_client_phone ON sms_inbox_message (app_client_id, phone_number, created_at);
+CREATE INDEX IF NOT EXISTS idx_sms_inbox_created ON sms_inbox_message (created_at);

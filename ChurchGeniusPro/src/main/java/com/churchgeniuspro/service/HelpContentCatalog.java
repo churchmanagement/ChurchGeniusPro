@@ -557,6 +557,22 @@ public class HelpContentCatalog {
             "1.2", list("v1.2 — WhatsApp turned off for now; page hidden.", "v1.1 — Field-by-field steps; WhatsApp sending currently paused.", "v1.0 — Initial release."),
             list("whatsapp","twilio","account sid","auth token","sender phone")).roles("Church"));
 
+        // roles: SuperAdmin,Admin (others when ticked) — two-way texting, 2026-12-08
+        add(new HelpArticle("text_inbox", "Communication", "Text Inbox (two-way texting)", "general.textinbox", true,
+            "Read and answer the texts people send to your church's own texting number.",
+            "The Text Inbox (General → Text Inbox) appears only when your church has its own texting number and your login has the Text inbox permission (on for Admin and SuperAdmin; other roles need it ticked on the Permissions screen). "
+          + "When someone replies to a text from your church number, the reply is listed here with the member's name when the phone number matches a member. Open a conversation to read it and type an answer; the answer goes out from the church number and counts toward the plan's monthly text allowance. "
+          + "STOP, START, YES, HELP and GIVE replies are handled automatically and are not shown. A person who replied STOP cannot be texted until they text START. Texts are kept for 12 months and then deleted. "
+          + "A church without its own number keeps sending from the shared number and has no inbox; to add a number, contact support@churchgeniuspro.com.",
+            list("Open General → Text Inbox.",
+                 "Click a conversation to read it; unread replies show a count.",
+                 "Type your answer in Reply and click Send."),
+            list("Problem: Text Inbox is not in the menu — Fix: the church needs its own texting number and your login needs the Text inbox permission.",
+                 "Problem: the reply box is replaced by a STOP notice — Fix: the person opted out; they must text START first.",
+                 "Problem: \"The text was not sent\" — Fix: read the reason shown (for example the monthly allowance is used up)."),
+            "1.0", list("v1.0 — Initial release."),
+            list("text inbox","two-way texting","reply to text","sms reply","dedicated number","church number","text message replies")).roles("SuperAdmin,Admin"));
+
         // roles: SuperAdmin,Admin
         add(new HelpArticle("email_settings", "Communication", "Email Settings & Trial Test Email", "general.emailsettings", true,
             "The sender name, signature, footer, logo and daily verse for church emails; on Trial/Demo accounts the verified address that receives test copies.",

@@ -261,6 +261,8 @@ window.CGP_memberNameHtml = function (first, last, nick) {
         { id: 'general/kids-ministry',label: 'Ministry',     icon: '&#x26EA;',  href: '/ministry'    },
         // { id: 'general/volunteers', label: 'Volunteers', icon: '&#x1F91D;', href: '/volunteers' }, // volunteer management is now inside each Event
         { id: 'general/notify-email', label: 'Compose Email',icon: '&#x2709;&#xFE0F;', href: '/notifyEmail' },
+        // Text inbox (2026-12-08): hidden unless the church has its own texting number and the login may use it (navAccess).
+        { id: 'general/text-inbox',   label: 'Text Inbox',   icon: '&#x1F4AC;', href: '/textInbox'   },
         { id: 'general/reminders',    label: 'Reminders',    icon: '&#x23F0;',  href: '/reminders'   }
     ]},
     { id: 'activity', label: 'Activity Corner', icon: '&#x1F3AE;', children: [

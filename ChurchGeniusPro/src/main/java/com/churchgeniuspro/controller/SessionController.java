@@ -50,6 +50,10 @@ public class SessionController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.churchgeniuspro.service.AiAccessPolicy accessPolicy;
 
+    /** Two-way texting (2026-12-08). Field-injected so the constructor and its callers are unchanged. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    com.churchgeniuspro.textinbox.TextInboxService textInboxService;
+
     public SessionController(AppUserRepository appUserRepository) {
         this.appUserRepository = appUserRepository;
     }
@@ -128,6 +132,15 @@ public class SessionController {
             }
         }
 
+        // Two-way texting (2026-12-08): true only when this church has its own number AND this
+        // login may use the inbox, so the side menu shows the link only where it works.
+        boolean textInbox = false;
+        try {
+            String inboxClient = com.churchgeniuspro.textinbox.TextInboxAccess.clientId(request);
+            textInbox = inboxClient != null && textInboxService != null && textInboxService.numberOf(inboxClient) != null;
+        } catch (Exception ignored) { /* no inbox link */ }
+        res.put("textInbox", textInbox);
+
         res.put("firstName",  firstName);
         res.put("lastName",   lastName);
         res.put("role",       role);
@@ -180,6 +193,10 @@ public class SessionController {
             try { navAccess = accessPolicy.navAccess(request, planTenant); }
             catch (Exception ignored) { /* menu falls back to the permission keys */ }
         }
+        // Text inbox link (2026-12-08): listed for EVERY session, so it is hidden unless this church
+        // has its own number and this login may use the inbox.
+        navAccess = new java.util.LinkedHashMap<>(navAccess);
+        navAccess.put("/textInbox", textInbox);
         res.put("navAccess", navAccess);
 
         return ResponseEntity.ok(res);

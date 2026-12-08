@@ -182,7 +182,7 @@ class BackgroundCheckPhase18Test {
                 .contains("if (name === 'checks')       bcLoad();").contains("/api/volunteers/background-checks/roles/")
                 .contains("does not store the report");
         for (String st : BackgroundCheckService.STATUSES) assertThat(html).contains("<option value=\"" + st + "\">");
-        assertThat(Files.readString(Paths.get("src/main/resources/static/sw.js"))).contains("'cgp-v64'");
+        assertThat(Files.readString(Paths.get("src/main/resources/static/sw.js"))).containsPattern("'cgp-v(6[4-9]|[7-9]\\d|\\d{3,})'");   // v64 or later
     }
 
     @Test

@@ -1782,6 +1782,7 @@
         { key: 'general.email',         label: 'Compose Email',  standalone: true },
         { key: 'general.emailsettings', label: 'Email Settings', standalone: true },
         { key: 'general.reminders',     label: 'Reminders',      standalone: true },
+        { key: 'general.textinbox',     label: 'Text inbox',     standalone: true },
       ]
     },
     // ── 9. Activity Corner ───────────────────────────────────────────────────
@@ -1896,13 +1897,20 @@
   }
   window.CGP_fillOptInKeys = fillOptInKeys;   // for tests
 
+  /* ── Keys on by default for Admin and SuperAdmin only (2026-12-08, Text inbox).
+       Mirrored server-side by RolePermissionDefaults.ADMIN_DEFAULT_KEYS. ── */
+  const ADMIN_DEFAULT_KEYS = ['general.textinbox'];
+  function adminDefaultOff(role, key) {
+    return ADMIN_DEFAULT_KEYS.includes(key) && role !== 'Admin' && role !== 'SuperAdmin';
+  }
+
   /* ── Build default permission map for a role ── */
   function getDefaultPermissions(role) {
     const prefixes = ROLE_DEFAULTS[role] || [];
     const all      = getAllLeafKeys();
     const result   = {};
     all.forEach(key => {
-      if (isOptInKey(key)) {
+      if (isOptInKey(key) || adminDefaultOff(role, key)) {
         result[key] = false;
       } else if (prefixes.includes('*')) {
         result[key] = true;

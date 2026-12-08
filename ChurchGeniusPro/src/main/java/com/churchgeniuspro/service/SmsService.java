@@ -185,6 +185,34 @@ public class SmsService {
     @Value("${sms.add-sender-identity:false}")
     private boolean addSenderIdentity = false;
 
+    /**
+     * Dedicated church numbers (2026-12-08, two-way texting). Field-injected and null-checked
+     * like the guards above. A church with no number assigned sends from the shared number,
+     * exactly as before.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.churchgeniuspro.repository.ChurchSmsNumberRepository churchNumberRepo;
+    public void setChurchNumberRepo(com.churchgeniuspro.repository.ChurchSmsNumberRepository r) { this.churchNumberRepo = r; }
+
+    /**
+     * The number a send goes out from: the church's own number when it has one and the caller
+     * asked for the shared default; otherwise what the caller asked for. An explicit override
+     * (Service Admin tools) and tenant-less sends are never changed. A lookup failure falls
+     * back to the shared number rather than losing the text.
+     */
+    String fromFor(String clientId, String requested) {
+        if (churchNumberRepo == null || clientId == null || clientId.isBlank()) return requested;
+        if (requested != null && !requested.equals(fromNumber)) return requested;
+        try {
+            return churchNumberRepo.findByAppClientId(clientId)
+                    .map(com.churchgeniuspro.hibernate.ChurchSmsNumber::getPhoneNumber)
+                    .filter(n -> n != null && !n.isBlank()).orElse(requested);
+        } catch (Exception e) {
+            log.warn("SmsService: could not look up the church's own number for client {} ({}) — using the shared number", clientId, e.getClass().getSimpleName());
+            return requested;
+        }
+    }
+
     /** Test seams. */
     public void setOptInRepo(com.churchgeniuspro.repository.SmsOptInRepository r) { this.optInRepo = r; }
     public void setEmailSettingsRepo(com.churchgeniuspro.repository.EmailSettingsRepository r) { this.emailSettingsRepo = r; }
@@ -259,6 +287,7 @@ public class SmsService {
      * codes); every caller that knows its tenant is expected to pass it.
      */
     private SendOutcome doSend(String toNumber, String body, String sendFrom, String clientId, boolean consentRequest) {
+        sendFrom = fromFor(clientId, sendFrom);
         if (messagingPolicy != null) {
             String blocked = messagingPolicy.smsBlockReason(clientId);
             if (blocked != null) {

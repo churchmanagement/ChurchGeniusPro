@@ -130,7 +130,7 @@ class AccountLoginOverviewTest {
         List<String> cards = List.of("registerPanelWrap", "registeredClientsCard", "trialRequestCard", "trialLinkCard",
                 "subscriptionRequestCard", "testDataCard", "etlOverviewCard", "backupCard", "trialBackfillCard",
                 "churchDeletionCard", "deletedAccountsCard", "eventRetentionCard", "platformSettingsCard", "acctHealthCard", "billingCard",
-                "plansCard", "promoCard", "promoReportCard", "ticketCard", "messagingCard");
+                "plansCard", "promoCard", "promoReportCard", "ticketCard", "messagingCard", "smsNumbersCard");
         for (String id : cards) {
             assertThat(block.split("'" + id + "'", -1).length - 1).as("card %s is in exactly one tab", id).isEqualTo(1);
             assertThat(html).as("card %s exists", id).contains("id=\"" + id + "\"");

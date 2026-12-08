@@ -66,6 +66,10 @@ public class SmsOptInController {
     @Value("${twilio.account-sid:}")
     private String twilioAccountSid;
 
+    /** Two-way texting (2026-12-08). Field-injected so every existing construction site is unchanged. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    com.churchgeniuspro.textinbox.TextInboxService textInbox;
+
     private final com.churchgeniuspro.service.PublicLinkResolver links;
     private final PublicSendLimiter sendLimiter;
 
@@ -261,6 +265,18 @@ public class SmsOptInController {
         // forwarded and this branded reply is the one the person receives.
         if (helpReply && (keyword.equals("HELP") || keyword.equals("INFO"))) {
             return buildTwiml(helpMessage(records));
+        }
+
+        // Two-way texting (2026-12-08): a reply that is not a keyword, sent to a church's OWN
+        // number, is kept for that church's Text inbox. Anything sent to the shared number is
+        // discarded as before. A failure here never changes how the keywords below are handled.
+        if (textInbox != null) {
+            try {
+                // read from the request so the method keeps its signature
+                if (textInbox.receive(request.getParameter("To"), from, body, request.getParameter("MessageSid"))) log.info("SmsWebhook: reply from {} kept for a church inbox", PhoneMask.mask(from));
+            } catch (Exception e) {
+                log.warn("SmsWebhook: could not keep a reply ({})", e.getClass().getSimpleName());
+            }
         }
 
         if (records.isEmpty()) {

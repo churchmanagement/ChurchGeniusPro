@@ -2305,6 +2305,34 @@
   </div>
 </div>
 
+  <!-- ── Church texting numbers (2026-12-08, two-way texting) ──────────────── -->
+  <div class="list-card" id="smsNumbersCard">
+    <div class="list-card-header">
+      <span class="list-card-title">📱 Church Texting Numbers</span>
+      <span style="font-size:12px;color:#6b6b6b;">A church's own number for two-way texting. Buy and register the number in Twilio first, and point its incoming-message webhook at /webhook/sms.</span>
+    </div>
+    <div class="msg-grid">
+      <div class="msg-field">
+        <label for="snClient">Church client ID <span style="color:#c62828;">*</span></label>
+        <input type="text" id="snClient" placeholder="Client ID from Registered Clients" />
+      </div>
+      <div class="msg-field">
+        <label for="snPhone">Number <span style="color:#c62828;">*</span></label>
+        <input type="text" id="snPhone" placeholder="+19135550142" />
+        <span class="hint">E.164 format. It must be a number the Twilio account owns, and not the shared number.</span>
+      </div>
+      <div class="msg-field span-2">
+        <label for="snNote">Note</label>
+        <input type="text" id="snNote" maxlength="300" placeholder="Optional — e.g. billing start date" />
+      </div>
+    </div>
+    <div class="msg-actions">
+      <button class="btn-primary" onclick="snAssign()">Assign number</button>
+    </div>
+    <div class="msg-result" id="snResult"></div>
+    <div class="table-wrap" id="snList" style="margin-top:14px;"><div class="loading">Loading…</div></div>
+  </div>
+
   <!-- ── Messaging: Send SMS / Send Email ──────────────── -->
   <div class="list-card" id="messagingCard">
     <div class="list-card-header">
@@ -5157,6 +5185,33 @@
 
   msgLoadDefaults();
 
+  /* ── Church texting numbers (2026-12-08) ── */
+  function snEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function snMsg(text, ok) { var r = document.getElementById('snResult'); r.textContent = text; r.style.color = ok ? '#1b6b3a' : '#a3261d'; }
+  function snLoad() {
+    return window.CGP_api('/api/serviceadmin/sms-numbers', { cache: 'no-store' }).then(function (list) {
+      document.getElementById('snList').innerHTML = list.length
+        ? '<table><thead><tr><th>Client ID</th><th>Number</th><th>Note</th><th>Assigned</th><th></th></tr></thead><tbody>' + list.map(function (n) {
+            return '<tr><td>' + snEsc(n.clientId) + '</td><td>' + snEsc(n.phoneNumber) + '</td><td>' + snEsc(n.note || '') + '</td><td>' + snEsc((n.assignedAt || '').slice(0, 10))
+              + '</td><td><button class="btn-primary" style="background:#f0f0f0;color:#a3261d;" onclick="snRemove(' + Number(n.id) + ', this)">Remove</button></td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<div class="loading">No church has its own number yet.</div>';
+    }).catch(function () { document.getElementById('snList').innerHTML = '<div class="loading">Could not load the numbers.</div>'; });
+  }
+  function snAssign() {
+    window.CGP_api('/api/serviceadmin/sms-numbers', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: document.getElementById('snClient').value, phoneNumber: document.getElementById('snPhone').value, note: document.getElementById('snNote').value }) })
+      .then(function (d) { snMsg('Assigned ' + d.phoneNumber + ' to ' + d.clientId + '.', true); ['snClient', 'snPhone', 'snNote'].forEach(function (i) { document.getElementById(i).value = ''; }); snLoad(); })
+      .catch(function (e) { snMsg((window.CGP_errorMessage ? window.CGP_errorMessage(e, 'Could not assign the number.') : (e && e.message) || 'Could not assign the number.'), false); });
+  }
+  function snRemove(id, btn) {
+    if (btn.getAttribute('data-sure') !== '1') { btn.setAttribute('data-sure', '1'); btn.textContent = 'Click again to remove'; return; }
+    window.CGP_api('/api/serviceadmin/sms-numbers/' + id, { method: 'DELETE' })
+      .then(function () { snMsg('Removed. That church sends from the shared number again.', true); snLoad(); })
+      .catch(function () { snMsg('Could not remove the number.', false); });
+  }
+  snLoad();
+
   /* ══ Demo Role Access ═══════════════════════════════════════════════════
      Per-role expiry, status, login reissue and the per-tenant delivery
      switches. Reset reissues the LOGIN only — demo data is tenant-scoped and
@@ -7758,7 +7813,7 @@
     platform: ['churchDeletionCard', 'deletedAccountsCard', 'eventRetentionCard', 'platformSettingsCard'],
     health:   ['acctHealthCard'],
     billing:  ['billingCard', 'plansCard', 'promoCard', 'promoReportCard'],
-    support:  ['ticketCard', 'messagingCard']
+    support:  ['ticketCard', 'messagingCard', 'smsNumbersCard']
   };
   var KEY = 'sa.tab';
   var main = document.querySelector('.main');

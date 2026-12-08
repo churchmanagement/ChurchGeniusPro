@@ -75,6 +75,9 @@ public final class PermissionCatalog {
         k("general.email", "Email", "general"),
         k("general.emailsettings", "Email Settings", "general"),
         k("general.reminders", "Reminders", "general"),
+        // Two-way texting (2026-12-08): on by default for Admin and SuperAdmin only
+        // (RolePermissionDefaults.ADMIN_DEFAULT_KEYS); other roles need it ticked.
+        k("general.textinbox", "Text inbox", "general"),
 
         k("activity", "Activity Corner", "activity"),
         k("activity.guessit", "Guess It", "activity"),
