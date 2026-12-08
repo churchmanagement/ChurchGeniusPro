@@ -336,6 +336,19 @@
       align-self: center; flex-shrink: 0; white-space: nowrap;
     }
     .evt-empty { text-align: center; padding: 32px; color: #6b6b6b; font-size: 13px; }
+    /* Phase 12: home "what needs me" lists */
+    .hw-list { display: flex; flex-direction: column; }
+    .hw-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 9px 0; border-bottom: 1px solid #f0f0f0; text-decoration: none; color: inherit; }
+    .hw-row:last-child { border-bottom: none; }
+    a.hw-row:hover .hw-title { text-decoration: underline; }
+    .hw-main { flex: 1; min-width: 0; }
+    .hw-title { font-size: 13.5px; font-weight: 600; color: #333; overflow-wrap: anywhere; }
+    .hw-meta { font-size: 12px; color: #6b6b6b; margin-top: 2px; overflow-wrap: anywhere; }
+    .hw-tag { flex: none; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 10px; background: #eef0f7; color: #3b3f52; white-space: nowrap; }
+    .hw-tag.late { background: #fdecea; color: #a32020; }
+    .hw-tag.high { background: #fff3e0; color: #8a4b00; }
+    .hw-empty { padding: 18px 0; color: #6b6b6b; font-size: 13px; }
+    .hw-team { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #673147; padding: 10px 0 2px; }
 
     /* ── Member distribution bars ────────────────── */
     .dist-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
@@ -749,6 +762,46 @@
           </div>
         </div>
 
+        <!-- ─── Phase 12 (2026-12-07): "what needs me" — follow-ups, prayer requests, the next service.
+             Each is filled by its own call under /api/home and stays hidden unless that call answers,
+             which the server allows only with the permission of the page it summarises. ─── -->
+        <div class="dash-section dash-body-section" data-sid="s-home-followups" style="display:none;padding-top:20px;">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">My follow-ups</div>
+                <div class="card-sub" id="hsFollowSub">Open follow-ups assigned to you</div>
+              </div>
+              <a class="card-link" href="/followups">View all ↗</a>
+            </div>
+            <div class="card-body"><div class="hw-list" id="hsFollowList"></div></div>
+          </div>
+        </div>
+        <div class="dash-section dash-body-section" data-sid="s-home-prayer" style="display:none;padding-top:20px;">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Prayer requests</div>
+                <div class="card-sub" id="hsPrayerSub">Newest open requests</div>
+              </div>
+              <a class="card-link" href="/prayerRequest">View all ↗</a>
+            </div>
+            <div class="card-body"><div class="hw-list" id="hsPrayerList"></div></div>
+          </div>
+        </div>
+        <div class="dash-section dash-body-section" data-sid="s-home-sunday" style="display:none;padding-top:20px;">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title" id="hsSundayTitle">Next service</div>
+                <div class="card-sub" id="hsSundaySub">Who is serving and the songs chosen</div>
+              </div>
+              <a class="card-link" href="/worshipPlanning">Open plan ↗</a>
+            </div>
+            <div class="card-body"><div class="hw-list" id="hsSundayList"></div></div>
+          </div>
+        </div>
+
         <!-- ─── Admin: Banner + Stats ─── -->
         <div class="dash-section" data-sid="s-admin-banner">
           <div class="banner">
@@ -1072,8 +1125,14 @@ async function doLogout() {
    DASHBOARD SECTION DEFINITIONS & PREFERENCES
 ══════════════════════════════════════════════ */
 const SETUP_SID = 's-setup-checklist';
+const HOME_ROLES = ['Admin','SuperAdmin','Church','Accountant','User','Limited'];
+const HOME_SIDS  = ['s-home-followups','s-home-prayer','s-home-sunday'];
 const SECTION_DEFS = [
   { sid: 's-setup-checklist',             label: 'Getting started',             roles: ['Admin','SuperAdmin','Church'] },
+  // Phase 12: any staff role, but only with the page's permission (needs → _homeAllowed, set by the server's answer)
+  { sid: 's-home-followups',              label: 'My follow-ups',               roles: HOME_ROLES, needs: 'followups' },
+  { sid: 's-home-prayer',                 label: 'Prayer requests',             roles: HOME_ROLES, needs: 'prayer' },
+  { sid: 's-home-sunday',                 label: 'Next service',                roles: HOME_ROLES, needs: 'sunday' },
   { sid: 's-admin-banner',                label: 'At a glance (statistics)',    roles: ['Admin','SuperAdmin','Church'] },
   { sid: 's-admin-growth-calendar',       label: 'Church Growth',               roles: ['Admin','SuperAdmin','Church'] },
   { sid: 's-admin-events-distribution',   label: 'Upcoming Events & Calendar',   roles: ['Admin','SuperAdmin','Church'] },
@@ -1096,6 +1155,8 @@ function prefsKey() {
   return `dash_prefs_${cid}_${uid}`;
 }
 
+/* True until a saved section order is found (database) or the person rearranges the home. */
+let _orderIsDefault = true;
 function loadPrefs() {
   try {
     const raw = localStorage.getItem(prefsKey());
@@ -1111,6 +1172,13 @@ function loadPrefs() {
 }
 
 function savePrefs(prefs) {
+  /* First change on a home nobody has arranged (for example hiding one section): keep the order
+     that is on screen, which is the default for this login, rather than the list's own order. */
+  if (_orderIsDefault && prefs.order.join() === SECTION_DEFS.map(s => s.sid).join()) {
+    const onScreen = [...document.querySelectorAll('#dashSections .dash-section[data-sid]')].map(e => e.getAttribute('data-sid'));
+    prefs.order = onScreen.concat(SECTION_DEFS.map(s => s.sid).filter(sid => !onScreen.includes(sid)));
+  }
+  _orderIsDefault = false;      // from here the person's own arrangement applies
   /* 1. Persist to localStorage immediately for instant next-load UX */
   localStorage.setItem(prefsKey(), JSON.stringify({
     hidden: [...prefs.hidden],
@@ -1148,6 +1216,7 @@ async function loadPrefsFromDb(role, isChurch) {
       const data = await res.json();
       const hidden = JSON.parse(data.hiddenSections || '[]');
       const order  = JSON.parse(data.sectionOrder   || '[]');
+      _orderIsDefault = !order.length;
       const prefs  = {
         hidden: new Set(hidden),
         order:  order.length ? order : SECTION_DEFS.map(s => s.sid)
@@ -1184,11 +1253,32 @@ function setStatsAllowed(ok) {
 /* Returns section IDs the current user role can see */
 function allowedSids(role, isChurch) {
   const effectiveRole = isChurch ? 'Church' : (role || 'User');
-  return SECTION_DEFS.filter(s => s.roles.includes(effectiveRole))
+  const sids = SECTION_DEFS.filter(s => s.roles.includes(effectiveRole))
                      .filter(s => s.sid !== STATS_SID || _statsAllowed)
                      .filter(s => s.sid !== SETUP_SID || _setupApplicable)
+                     .filter(s => !s.needs || _homeAllowed[s.needs])
                      .map(s => s.sid);
+  /* Default order (phase 12). The three "what needs me" sections lead for a login with
+     Pastor's Corner or one with no other sections; otherwise they follow the role's own
+     sections, so an Admin's or Accountant's home opens as it always has. A saved layout
+     overrides this (applyDashPrefs). */
+  const home = sids.filter(sid => HOME_SIDS.includes(sid));
+  const rest = sids.filter(sid => !HOME_SIDS.includes(sid) && sid !== SETUP_SID);
+  const setup = sids.filter(sid => sid === SETUP_SID);
+  return _pastorLogin() ? setup.concat(home, rest) : setup.concat(rest, home);
 }
+/* Pastor's Corner is switched on for this login (the opt-in 'pastor' permission). A church
+   owner login can open everything, so it keeps the administrator's order. */
+function _pastorLogin() {
+  if (localStorage.getItem('church') === 'true') return false;
+  const p = window.CGP_PERMS;
+  return !!(p && typeof p === 'object' && p.pastor === true);
+}
+/* Permissions arrive with the session, which can be after the sections are first laid out:
+   lay them out again once the menu is final. */
+document.addEventListener('cgp:nav-final', function () {
+  applyDashPrefs(localStorage.getItem('role') || '', localStorage.getItem('church') === 'true');
+});
 
 /* Applies visibility + order to the #dashSections container */
 function applyDashPrefs(role, isChurch, prefOverride) {
@@ -1197,8 +1287,10 @@ function applyDashPrefs(role, isChurch, prefOverride) {
   const container  = document.getElementById('dashSections');
 
   /* Build final ordered list: respect user-saved order, append any new sections */
-  const ordered = prefs.order.filter(sid => allowed.includes(sid))
-    .concat(allowed.filter(sid => !prefs.order.includes(sid)));
+  const ordered = _orderIsDefault
+    ? allowed.slice()                                   // nobody has arranged this home yet: the default order
+    : prefs.order.filter(sid => allowed.includes(sid))
+        .concat(allowed.filter(sid => !prefs.order.includes(sid)));
 
   /* Move DOM nodes into the saved order */
   ordered.forEach(sid => {
@@ -1225,6 +1317,88 @@ function applyDashPrefs(role, isChurch, prefOverride) {
    done; the page only draws that answer. Until it arrives the section is not "allowed", so it
    is neither shown nor offered under "＋ Add section". */
 let _setupApplicable = false;
+
+/* ── Phase 12: follow-ups, prayer requests, next service ─────────────────────
+   Each call answers only for a login with that page's permission (403 otherwise),
+   so a section exists for this person only when its call succeeds. */
+const _homeAllowed = { followups: false, prayer: false, sunday: false };
+function _hsEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function _hsDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  return isNaN(d) ? iso : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function _hsRow(href, title, meta, tag, tagCls) {
+  const row = _hsEl(href ? 'a' : 'div', 'hw-row');
+  if (href) row.href = href;
+  const main = _hsEl('div', 'hw-main');
+  main.appendChild(_hsEl('div', 'hw-title', title));
+  if (meta) main.appendChild(_hsEl('div', 'hw-meta', meta));
+  row.appendChild(main);
+  if (tag) row.appendChild(_hsEl('span', 'hw-tag' + (tagCls ? ' ' + tagCls : ''), tag));
+  return row;
+}
+async function _hsFetch(path) {
+  try {
+    const r = await fetch(path, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+    return r.ok ? await r.json() : null;
+  } catch (_) { return null; }
+}
+function _hsFollowUps(d) {
+  const list = document.getElementById('hsFollowList'); list.textContent = '';
+  const items = d.items || [];
+  if (!items.length) list.appendChild(_hsEl('div', 'hw-empty', 'Nothing is waiting on you.'));
+  items.forEach(f => {
+    const meta = [f.linkedLabel, f.dueDate ? 'Due ' + _hsDate(f.dueDate) : 'No due date'].filter(Boolean).join(' · ');
+    const tag = f.overdue ? 'Overdue' : (String(f.priority || '').toUpperCase() === 'HIGH' ? 'High' : '');
+    list.appendChild(_hsRow('/followups', f.title || 'Follow-up', meta, tag, f.overdue ? 'late' : 'high'));
+  });
+  let sub = d.mine ? d.mine + ' open, assigned to you' : 'Open follow-ups assigned to you';
+  if (typeof d.churchOpen === 'number') sub += ' · ' + d.churchOpen + ' open across the church';
+  document.getElementById('hsFollowSub').textContent = sub;
+}
+function _hsPrayer(d) {
+  const list = document.getElementById('hsPrayerList'); list.textContent = '';
+  const items = d.items || [];
+  if (!items.length) list.appendChild(_hsEl('div', 'hw-empty', 'No open prayer requests.'));
+  items.forEach(p => {
+    const meta = [p.requesterName ? 'From ' + p.requesterName : '', p.createdAt ? _hsDate(p.createdAt) : ''].filter(Boolean).join(' · ');
+    list.appendChild(_hsRow('/prayerRequest', p.title || 'Prayer request', meta, p.status || ''));
+  });
+  document.getElementById('hsPrayerSub').textContent = d.open ? d.open + ' open · newest first' : 'Newest open requests';
+}
+function _hsSunday(d) {
+  const list = document.getElementById('hsSundayList'); list.textContent = '';
+  if (!d.date) {
+    document.getElementById('hsSundayTitle').textContent = 'Next service';
+    list.appendChild(_hsEl('div', 'hw-empty', 'No service is planned in the next two weeks.'));
+    return;
+  }
+  const sunday = new Date(d.date + 'T00:00:00').getDay() === 0;
+  document.getElementById('hsSundayTitle').textContent = d.daysAway === 0 ? 'Today\u2019s service' : (sunday && d.daysAway <= 7 ? 'This Sunday' : 'Next service');
+  document.getElementById('hsSundaySub').textContent = _hsDate(d.date) + (d.daysAway > 0 ? ' · in ' + d.daysAway + (d.daysAway === 1 ? ' day' : ' days') : '');
+  (d.teams || []).forEach(t => {
+    list.appendChild(_hsEl('div', 'hw-team', t.groupName || 'Worship team'));
+    const people = (t.serving || []).map(s => s.role ? s.name + ' (' + s.role + ')' : s.name);
+    list.appendChild(_hsRow(null, 'Serving: ' + (people.length ? people.join(', ') : 'nobody is scheduled yet')));
+    const songs = t.songs || [];
+    list.appendChild(_hsRow(null, 'Songs: ' + (songs.length ? songs.join(' · ') : 'none chosen yet')));
+  });
+}
+async function loadHomeSummary() {
+  const [f, p, s] = await Promise.all([_hsFetch('/api/home/followups'), _hsFetch('/api/home/prayer'), _hsFetch('/api/home/next-service')]);
+  if (f) { _homeAllowed.followups = true; _hsFollowUps(f); }
+  if (p) { _homeAllowed.prayer = true; _hsPrayer(p); }
+  if (s) { _homeAllowed.sunday = true; _hsSunday(s); }
+  if (!(f || p || s)) return;
+  /* A role with no other sections was showing the plain welcome: bring the dashboard in. */
+  document.getElementById('genericWelcome').style.display = 'none';
+  document.getElementById('dashSections').style.display = '';
+  const tb = document.getElementById('dashToolbar'); if (tb) tb.style.display = '';
+  const fab = document.getElementById('editFab'); if (fab) fab.style.display = '';
+  applyDashPrefs(localStorage.getItem('role') || '', localStorage.getItem('church') === 'true');
+  if (typeof _refreshHiddenTray === 'function') _refreshHiddenTray();
+}
 async function loadSetupChecklist() {
   let data = null;
   try {
@@ -1983,6 +2157,7 @@ function _lpBeginDrag(state, downEvent) {
 
 /* ════════ Reset ════════ */
 function resetDashPrefs() {
+  _orderIsDefault = true;
   localStorage.removeItem(prefsKey());
   CGP_api('/api/dashboard/preferences', {
     method: 'POST',
@@ -3175,6 +3350,8 @@ function fmtCurrency(num) {
   const myAllowed    = allowedSids(role, isChurch);
 
   if (myAllowed.length === 0) {
+    /* Phase 12: such a role may still have follow-ups, prayer requests or the next service */
+    loadPrefsFromDb(role, isChurch).then(() => { loadHomeSummary(); if (typeof _lpInstall === 'function') _lpInstall(); });
     /* Generic welcome for roles with no dashboard sections */
     document.getElementById('dashSections').style.display  = 'none';
     document.getElementById('genericWelcome').style.display = '';
@@ -3202,6 +3379,7 @@ function fmtCurrency(num) {
   loadPrefsFromDb(role, isChurch).then(() => {
     if (needsAdmin) { loadDashboard(); loadCalEvents(); loadSetupChecklist(); }
     if (needsAcct)  { loadAccountantDashboard(); }
+    loadHomeSummary();   // phase 12
     _lpInstall();   // press-and-hold reorder, available without entering edit mode
   });
 })();

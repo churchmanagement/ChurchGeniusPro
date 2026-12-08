@@ -34,9 +34,12 @@ import java.util.Map;
 public class FavoritesController {
 
     private final UserFavoriteRepository repo;
+    private final com.churchgeniuspro.repository.UserFavoriteSeedRepository seeds;
 
-    public FavoritesController(UserFavoriteRepository repo) {
+    public FavoritesController(UserFavoriteRepository repo,
+                               com.churchgeniuspro.repository.UserFavoriteSeedRepository seeds) {
         this.repo = repo;
+        this.seeds = seeds;
     }
 
     @GetMapping
@@ -82,6 +85,65 @@ public class FavoritesController {
         if (favoritesDenied(request)) return ResponseEntity.status(403).body(Map.of("error", "Favorites access denied"));
         repo.deleteByClientIdAndUserRefAndPageId(clientId, userRef, pageId);
         return ResponseEntity.ok(toDtos(repo.findByClientIdAndUserRefOrderBySortOrderAscIdAsc(clientId, userRef)));
+    }
+
+    /**
+     * Starter Favorites (2026-12-07): the first time a staff login with no favorites opens
+     * the app, the browser sends the ids of the starter pages that login can open and they
+     * are added, at most {@link com.churchgeniuspro.util.FavoriteDefaults#MAX}. Made once per
+     * login: a row in {@code user_favorite_seed} records it, so a list the person later
+     * empties stays empty. A login that already has favorites is only marked as done.
+     * Only ids in {@code FavoriteDefaults} are accepted, with the server's own label and
+     * address. Member Portal and church logins are not offered a starter list.
+     */
+    @PostMapping("/starter")
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<?> starter(HttpServletRequest request, @RequestBody(required = false) Map<String, Object> body) {
+        String clientId = SessionUtil.getAppClientId(request);
+        String userRef  = userRef(request);
+        if (clientId == null || userRef == null) return ResponseEntity.status(401).body(Map.of("error", "Not authenticated"));
+        if (favoritesDenied(request)) return ResponseEntity.status(403).body(Map.of("error", "Favorites access denied"));
+        if (seeds == null || userRef.startsWith("member:") || userRef.startsWith("church:")) {
+            return ResponseEntity.ok(Map.of("added", 0, "favorites",
+                    toDtos(repo.findByClientIdAndUserRefOrderBySortOrderAscIdAsc(clientId, userRef))));
+        }
+        int added = 0;
+        if (!seeds.existsByClientIdAndUserRef(clientId, userRef)) {
+            long existing = repo.countByClientIdAndUserRef(clientId, userRef);
+            if (existing == 0) {
+                Object raw = body == null ? null : body.get("pageIds");
+                List<String> done = new ArrayList<>();
+                if (raw instanceof List<?> ids) {
+                    for (Object o : ids) {
+                        if (added >= com.churchgeniuspro.util.FavoriteDefaults.MAX) break;
+                        var page = com.churchgeniuspro.util.FavoriteDefaults.byId(o instanceof String str ? str : null);
+                        if (page == null || done.contains(page.pageId())) continue;
+                        UserFavorite f = new UserFavorite();
+                        f.setClientId(clientId);
+                        f.setUserRef(userRef);
+                        f.setPageId(page.pageId());
+                        f.setLabel(page.label());
+                        f.setHref(page.href());
+                        f.setIcon(page.icon());
+                        f.setPerm(page.perm());
+                        f.setSortOrder(added);
+                        repo.save(f);
+                        done.add(page.pageId());
+                        added++;
+                    }
+                }
+            }
+            com.churchgeniuspro.hibernate.UserFavoriteSeed seed = new com.churchgeniuspro.hibernate.UserFavoriteSeed();
+            seed.setClientId(clientId);
+            seed.setUserRef(userRef);
+            seed.setSeededAt(java.time.LocalDateTime.now());
+            seed.setAdded(added);
+            seeds.save(seed);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("added", added);
+        out.put("favorites", toDtos(repo.findByClientIdAndUserRefOrderBySortOrderAscIdAsc(clientId, userRef)));
+        return ResponseEntity.ok(out);
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────

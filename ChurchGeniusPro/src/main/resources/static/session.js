@@ -1802,6 +1802,7 @@
         applyPermissions(permsJson, role, isChurch);
         applySubscriptionNav();   // subscription-plan features on top of perms
         if (window.CGP_syncFavUI) window.CGP_syncFavUI();   // Favorites reflect final visible nav
+        if (window.CGP_navFinal) window.CGP_navFinal();     // phase 12: starter Favorites wait for the finished menu
     }
 
     // ── Member nav section helper ─────────────────────────────────────────────

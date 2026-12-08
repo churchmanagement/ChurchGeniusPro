@@ -3139,3 +3139,16 @@ CREATE TABLE IF NOT EXISTS email_design (
     updated_by    VARCHAR(150)
 );
 CREATE INDEX IF NOT EXISTS ix_email_design_church ON email_design (app_client_id, updated_at);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-07  Phase 12: starter Favorites are offered once per login.
+-- One NEW table; no existing table or row is changed.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS user_favorite_seed (
+    id        BIGSERIAL PRIMARY KEY,
+    client_id VARCHAR(255) NOT NULL,
+    user_ref  VARCHAR(255) NOT NULL,
+    seeded_at TIMESTAMP    NOT NULL,
+    added     INTEGER,
+    CONSTRAINT uq_user_favorite_seed UNIQUE (client_id, user_ref)
+);

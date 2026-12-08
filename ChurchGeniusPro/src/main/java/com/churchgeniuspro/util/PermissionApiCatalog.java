@@ -69,7 +69,11 @@ public final class PermissionApiCatalog {
         new Rule("/api/donation-settings", false, List.of(DON)),
         new Rule("/api/payroll",           false, List.of(PAY)),
         // Compose Email designer: preview and the church's saved designs need Compose Email.
-        new Rule("/api/email-designs",     false, List.of("general.email")));
+        new Rule("/api/email-designs",     false, List.of("general.email")),
+        // Home page sections: each needs the permission of the page it summarises.
+        new Rule("/api/home/followups",    true,  List.of("more.followups")),
+        new Rule("/api/home/prayer",       true,  List.of("general.ministry.prayer")),
+        new Rule("/api/home/next-service", true,  List.of("general.ministry.worship")));
 
     /** The rule for this request, or null when the path is not permission-gated. */
     public static Rule ruleFor(String path, String method) {

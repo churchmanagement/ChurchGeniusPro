@@ -36,6 +36,12 @@ public interface PrayerRequestRepository extends JpaRepository<PrayerRequest, Lo
     List<PrayerRequest> aiFindOpen(@org.springframework.data.repository.query.Param("clientId") String clientId,
                                    org.springframework.data.domain.Pageable page);
 
+    /** Home page: the same open requests, newest first, bounded by the page. */
+    @org.springframework.data.jpa.repository.Query("SELECT p FROM PrayerRequest p WHERE p.clientId = :clientId AND p.deleteFlag = false " +
+           "AND (p.status IS NULL OR p.status NOT IN ('Answered','Closed')) ORDER BY p.createdAt DESC, p.id DESC")
+    List<PrayerRequest> homeFindOpenNewest(@org.springframework.data.repository.query.Param("clientId") String clientId,
+                                           org.springframework.data.domain.Pageable page);
+
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(p) FROM PrayerRequest p WHERE p.clientId = :clientId AND p.deleteFlag = false " +
            "AND (p.status IS NULL OR p.status NOT IN ('Answered','Closed'))")
     long aiCountOpen(@org.springframework.data.repository.query.Param("clientId") String clientId);

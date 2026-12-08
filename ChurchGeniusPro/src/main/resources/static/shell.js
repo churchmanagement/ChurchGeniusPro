@@ -801,9 +801,63 @@ window.CGP_memberNameHtml = function (first, last, nick) {
     if (window.CGP_FAV_ENABLED === false) { CGP_syncFavUI(); return; } // permission off
     fetch('/api/favorites', { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (list) { if (list) { window.CGP_FAVORITES = list; CGP_syncFavUI(); } })
+      .then(function (list) { if (list) { window.CGP_FAVORITES = list; CGP_syncFavUI(); favLoaded = true; starterFavorites(); } })
       .catch(function () {});
   }
+
+  /* ── Starter Favorites (phase 12, 2026-12-07) ───────────────────────────────
+   * A staff login with no favorites is offered a starter list once. Which pages go
+   * in is decided here, because only the finished menu knows what this login can
+   * open after roles, permissions and the plan: the ids below are tried in order
+   * and the first six that are visible are sent. The server accepts only ids it
+   * knows, uses its own labels and addresses, and remembers that the offer was
+   * made, so a list the person later empties stays empty. */
+  var favLoaded = false, navFinal = false, starterTried = false;
+  var STARTER = [
+    // pastoral: only for a login with Pastor's Corner switched on
+    { id: 'pastor/library', pastor: true }, { id: 'more/follow-ups', pastor: true },
+    { id: '/prayerRequest', perm: 'general.ministry.prayer', via: 'general/kids-ministry', pastor: true },
+    { id: '/worshipPlanning', perm: 'general.ministry.worship', via: 'general/kids-ministry', pastor: true },
+    // money
+    { id: 'accounting/income' }, { id: 'accounting/expense' }, { id: 'accounting/bank-sync' }, { id: 'accounting/reports' },
+    // children
+    { id: '/kidsMinistry', perm: 'general.ministry.kids', via: 'general/kids-ministry' },
+    // general
+    { id: 'admin/family' }, { id: 'general/events' }, { id: 'general/attendance' }
+  ];
+  function navVisible(id) {
+    var navEl = document.getElementById('sidebarNav');
+    var btn = navEl && navEl.querySelector('.nav-item:not(#favNavItem) .nav-sub-btn[data-fav-id="' + id + '"]');
+    if (!btn || btn.style.display === 'none') return false;
+    var sec = btn.closest('.nav-item');
+    return !(sec && sec.style.display === 'none');
+  }
+  function starterFavorites() {
+    if (starterTried || !favLoaded || !navFinal) return;
+    starterTried = true;
+    if ((window.CGP_FAVORITES || []).length) return;
+    if (window.CGP_FAV_ENABLED === false) return;
+    if (localStorage.getItem('church') === 'true' || localStorage.getItem('role') === 'Member') return;
+    try { if (sessionStorage.getItem('cgpFavStarter') === '1') return; sessionStorage.setItem('cgpFavStarter', '1'); } catch (e) {}
+    var ids = [], perms = window.CGP_PERMS;
+    var pastor = !!(perms && typeof perms === 'object' && perms.pastor === true);
+    STARTER.forEach(function (s) {
+      if (ids.length >= 6 || (s.pastor && !pastor)) return;
+      // a page inside Ministry is offered only when Ministry itself is on the menu and its own permission allows it
+      var ok = s.perm ? (navVisible(s.via) && !!window.CGP_can && window.CGP_can(s.perm)) : navVisible(s.id);
+      if (ok) ids.push(s.id);
+    });
+    fetch('/api/favorites/starter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pageIds: ids }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && Array.isArray(d.favorites) && d.favorites.length) favApplyList(d.favorites); })
+      .catch(function () {});
+  }
+  // session.js calls this when roles, permissions and the plan have finished shaping the menu.
+  window.CGP_navFinal = function () {
+    navFinal = true;
+    starterFavorites();
+    try { document.dispatchEvent(new CustomEvent('cgp:nav-final')); } catch (e) {}
+  };
 
   /* ── Inject sidebar HTML ─────────────────────────────────────────── */
   function injectSidebar() {
