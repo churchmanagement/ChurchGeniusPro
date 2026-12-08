@@ -67,7 +67,9 @@ public final class PermissionApiCatalog {
         new Rule("/api/plaid/exchange",    false, List.of(BANK)),
         new Rule("/api/donations",         false, List.of(DON)),
         new Rule("/api/donation-settings", false, List.of(DON)),
-        new Rule("/api/payroll",           false, List.of(PAY)));
+        new Rule("/api/payroll",           false, List.of(PAY)),
+        // Compose Email designer: preview and the church's saved designs need Compose Email.
+        new Rule("/api/email-designs",     false, List.of("general.email")));
 
     /** The rule for this request, or null when the path is not permission-gated. */
     public static Rule ruleFor(String path, String method) {

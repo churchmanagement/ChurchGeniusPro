@@ -98,6 +98,13 @@ public class NotifyEmailController {
      * @param content        HTML email body
      * @param files          optional file attachments
      */
+    /** The send as it was before the designer: a typed body, no design. Kept for callers of that form. */
+    public ResponseEntity<Map<String, Object>> send(String recipientType, Integer eventId, String manualEmails,
+                                                    String subject, String content, List<MultipartFile> files,
+                                                    HttpServletRequest request) {
+        return send(recipientType, eventId, manualEmails, subject, content, null, files, request);
+    }
+
     @ResponseBody
     @PostMapping("/api/notify/send")
     public ResponseEntity<Map<String, Object>> send(
@@ -105,7 +112,8 @@ public class NotifyEmailController {
             @RequestParam(required = false) Integer eventId,
             @RequestParam(required = false) String manualEmails,
             @RequestParam String subject,
-            @RequestParam String content,
+            @RequestParam(required = false) String content,
+            @RequestParam(required = false) String design,
             @RequestParam(value = "files", required = false) List<MultipartFile> files,
             HttpServletRequest request) {
         // Enforce Compose Email permission on the API too (not just the page route).
@@ -116,8 +124,17 @@ public class NotifyEmailController {
         String clientId = com.churchgeniuspro.util.SessionUtil.getAppClientId(request);
         if (clientId == null) return ResponseEntity.status(401).body(Map.of("error", "Not authenticated"));
         try {
-            int count = notifyEmailService.sendEmail(
-                    recipientType, eventId, manualEmails, subject, content, files, clientId);
+            int count;
+            if (design != null && !design.isBlank()) {
+                // Designer mode: the server builds the body from the blocks; any "content" sent is ignored.
+                var rendered = com.churchgeniuspro.emaildesign.EmailDesignRenderer.forSending(design);
+                count = notifyEmailService.sendEmail(
+                        recipientType, eventId, manualEmails, subject, rendered.html(), files, clientId, rendered.images());
+            } else {
+                if (content == null) return ResponseEntity.badRequest().body(Map.of("error", "Email content is required."));
+                count = notifyEmailService.sendEmail(
+                        recipientType, eventId, manualEmails, subject, content, files, clientId);
+            }
             String test = notifyEmailService.lastTestAddress();
             return ResponseEntity.ok(Map.of(
                     "success", true,

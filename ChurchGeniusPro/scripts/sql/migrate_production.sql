@@ -3124,3 +3124,18 @@ CREATE TABLE IF NOT EXISTS member_merge_log (
     merged_at         TIMESTAMP    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_member_merge_log_church ON member_merge_log (app_client_id, merged_at);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-07  Phase 8: saved email designs (Compose Email designer).
+-- One NEW table; no existing table or row is changed.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS email_design (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    name          VARCHAR(120) NOT NULL,
+    design_json   TEXT         NOT NULL,          -- the blocks, as checked by EmailDesignRenderer
+    created_at    TIMESTAMP    NOT NULL,
+    updated_at    TIMESTAMP    NOT NULL,
+    updated_by    VARCHAR(150)
+);
+CREATE INDEX IF NOT EXISTS ix_email_design_church ON email_design (app_client_id, updated_at);

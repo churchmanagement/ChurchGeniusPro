@@ -171,6 +171,22 @@ public class NotifyEmailService {
                          String htmlContent,
                          List<MultipartFile> files,
                          String clientId) throws Exception {
+        return sendEmail(recipientType, eventId, manualEmails, subject, htmlContent, files, clientId, List.of());
+    }
+
+    /**
+     * The same send, with pictures carried inside the message for a body built by the
+     * email designer (2026-12-07). The body refers to each as {@code cid:<id>}.
+     * Recipients, the Trial/Demo test path and attachments are exactly as above.
+     */
+    public int sendEmail(String recipientType,
+                         Integer eventId,
+                         String manualEmails,
+                         String subject,
+                         String htmlContent,
+                         List<MultipartFile> files,
+                         String clientId,
+                         List<com.churchgeniuspro.emaildesign.EmailDesignRenderer.InlineImage> inlineImages) throws Exception {
         if (clientId == null || clientId.isBlank()) {
             throw new IllegalArgumentException("Not authenticated.");
         }
@@ -231,6 +247,13 @@ public class NotifyEmailService {
             helper.setText(htmlContent, true);        // treat as HTML
         }
         helper.setSubject(subject);
+
+        // Inline pictures go in after the body text (MimeMessageHelper requires that order).
+        if (inlineImages != null) {
+            for (var img : inlineImages) {
+                helper.addInline(img.cid(), new org.springframework.core.io.ByteArrayResource(img.bytes()), img.contentType());
+            }
+        }
 
         if (files != null) {
             for (MultipartFile f : files) {
