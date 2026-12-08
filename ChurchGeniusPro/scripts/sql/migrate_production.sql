@@ -3221,3 +3221,24 @@ BEGIN
         ALTER TABLE signup ADD COLUMN IF NOT EXISTS deleted_email    VARCHAR(255);
     END IF;
 END $$;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-08  Phase 18: background-check tracking for volunteers.
+-- One NEW table (the outcome and dates only — never the report) and one NEW
+-- nullable column (roles that require a cleared check). No existing row is
+-- changed; the column is NULL on every existing role, which means "not required".
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS volunteer_background_check (
+    id               BIGSERIAL PRIMARY KEY,
+    app_client_id    VARCHAR(100) NOT NULL,
+    family_member_id INTEGER      NOT NULL,
+    status           VARCHAR(20)  NOT NULL,          -- NOT_STARTED | REQUESTED | IN_PROGRESS | CLEARED | NEEDS_REVIEW
+    provider         VARCHAR(200),
+    check_date       DATE,
+    expiry_date      DATE,
+    note             VARCHAR(500),
+    updated_by       VARCHAR(150),
+    updated_at       TIMESTAMP    NOT NULL,
+    CONSTRAINT uq_volunteer_background_check UNIQUE (app_client_id, family_member_id)
+);
+ALTER TABLE volunteer_role ADD COLUMN IF NOT EXISTS requires_background_check BOOLEAN;

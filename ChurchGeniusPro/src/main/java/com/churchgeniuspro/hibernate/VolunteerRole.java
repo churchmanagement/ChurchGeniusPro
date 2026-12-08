@@ -35,4 +35,12 @@ public class VolunteerRole {
 
     @Column(name = "delete_flag", nullable = false)
     private boolean deleteFlag = false;
+
+    /**
+     * True when only volunteers with a current cleared background check may be suggested
+     * for this role (2026-12-08). Null on every role that existed before the column was
+     * added, which means "not required" — unchanged behaviour.
+     */
+    @Column(name = "requires_background_check")
+    private Boolean requiresBackgroundCheck;
 }

@@ -26,7 +26,8 @@ import java.util.Set;
  *
  * <p><b>Who can be suggested for a role on a date</b>: a volunteer whose profile is Active and
  * lists the role, who is a live member of this church, and who on that date is not already
- * serving (any role), has not declined, and is not marked unavailable.
+ * serving (any role), has not declined, and is not marked unavailable. A role marked "requires a
+ * background check" also needs a cleared check that is still current on that date.
  *
  * <p><b>Order (fairness)</b>: fewest times served in the {@value #LOOKBACK_DAYS} days before the
  * date, then longest since last serving (never served first), then name. One person is
@@ -77,7 +78,11 @@ public class VolunteerSchedulingService {
           // not already asked for that date (serving or declined: either way, do not ask again)
           + "AND NOT EXISTS (SELECT 1 FROM volunteer_assignment a WHERE a.app_client_id = :cid AND a.family_member_id = fm.id AND a.delete_flag = false AND a.event_date = :date) "
           + "AND NOT EXISTS (SELECT 1 FROM volunteer_blockout b WHERE b.app_client_id = :cid AND b.family_member_id = fm.id AND b.delete_flag = false "
-          + "   AND b.start_date <= :date AND b.end_date >= :date)";
+          + "   AND b.start_date <= :date AND b.end_date >= :date) "
+          // a role that requires a background check takes only people whose check is cleared and still current on that date (2026-12-08)
+          + "AND (COALESCE((SELECT r.requires_background_check FROM volunteer_role r WHERE r.id = :role AND r.app_client_id = :cid), false) = false "
+          + "  OR EXISTS (SELECT 1 FROM volunteer_background_check c WHERE c.app_client_id = :cid AND c.family_member_id = fm.id AND c.status = 'CLEARED' "
+          + "     AND (c.expiry_date IS NULL OR c.expiry_date >= :date)))";
 
     static final String ROLE = "SELECT role_name, max_capacity FROM volunteer_role WHERE id = :role AND app_client_id = :cid AND delete_flag = false";
 
