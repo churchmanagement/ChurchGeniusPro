@@ -113,7 +113,11 @@
         <div class="card-header">
           <span class="card-title">🎵 Worship Schedule</span>
           <!-- "Manage Worship" is only accessible to Members; staff see the schedule directly -->
-          <a id="manageWorshipBtn" href="/memberWorship" class="btn btn-primary btn-sm">🎵 Manage Worship</a>
+          <span style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+            <!-- Chord charts, CCLI details and the song usage report (2026-12-08) -->
+            <a id="worshipChartsBtn" href="/worshipCharts" class="btn btn-secondary btn-sm">🎼 Chords &amp; CCLI</a>
+            <a id="manageWorshipBtn" href="/memberWorship" class="btn btn-primary btn-sm">🎵 Manage Worship</a>
+          </span>
         </div>
         <div class="card-body" style="padding:0;">
           <div id="worshipScheduleWrap" style="padding:16px 20px;">

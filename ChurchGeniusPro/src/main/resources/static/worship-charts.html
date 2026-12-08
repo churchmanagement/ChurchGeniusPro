@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#673147" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <title>Chords &amp; CCLI — Church Genius Pro</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f6fa;color:#333;}
+    .wc-back{display:inline-block;font-size:13px;color:#673147;font-weight:600;margin-bottom:10px;}
+    .wc-title{font-size:22px;font-weight:700;color:#673147;}
+    .wc-sub{font-size:13px;color:#6b6b6b;margin:4px 0 16px;}
+    .wc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+    .wc-tab{min-height:40px;padding:8px 18px;border-radius:7px;border:1px solid #d6d6d6;background:#fff;font-size:13px;font-weight:600;color:#555;cursor:pointer;font-family:inherit;}
+    .wc-tab.on{background:#673147;color:#fff;border-color:#673147;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:18px 22px;margin-bottom:18px;}
+    .card h2{font-size:16px;color:#673147;margin-bottom:8px;}
+    .card p{font-size:13.5px;color:#4a4a4a;line-height:1.5;margin-bottom:10px;}
+    .wc-btn{min-height:40px;padding:8px 16px;border-radius:7px;font-size:13.5px;font-weight:600;cursor:pointer;border:1.5px solid #673147;background:#673147;color:#fff;font-family:inherit;}
+    .wc-btn.sec{background:#fff;color:#673147;}
+    .wc-btn.warn{background:#fff;color:#a32020;border-color:#a32020;}
+    .wc-btn.sm{min-height:34px;padding:5px 11px;font-size:12.5px;}
+    .wc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;}
+    .wc-field{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 180px;}
+    .wc-field.small{flex:0 1 130px;}
+    .wc-field label{font-size:12px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.3px;}
+    .wc-field input,.wc-field select,.wc-field textarea{width:100%;min-height:40px;padding:8px 11px;border:1.5px solid #d6d6d6;border-radius:7px;font-size:14px;color:#333;background:#fff;font-family:inherit;}
+    .wc-field textarea{min-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;white-space:pre;overflow:auto;}
+    .wc-msg{margin-top:10px;font-size:13.5px;color:#a32020;}
+    .wc-msg.ok{color:#256b38;}
+    .wc-wrap{overflow-x:auto;}
+    table.wc{width:100%;border-collapse:collapse;font-size:13.5px;}
+    table.wc th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#555;text-align:left;padding:8px 10px;border-bottom:2px solid #e6e8f0;white-space:nowrap;}
+    table.wc td{padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;overflow-wrap:anywhere;}
+    .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#fff3e0;color:#8a4b00;}
+    .wc-missing{display:flex;flex-wrap:wrap;gap:8px;}
+    /* the chart */
+    .ch-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:6px;}
+    .ch-title{font-size:20px;font-weight:700;color:#222;}
+    .ch-meta{font-size:12.5px;color:#555;}
+    .ch-body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;line-height:1.25;margin-top:12px;}
+    .ch-line{display:flex;flex-wrap:wrap;margin-bottom:6px;min-height:1.2em;}
+    .ch-seg{display:inline-flex;flex-direction:column;white-space:pre;}
+    .ch-chord{font-weight:700;color:#673147;min-height:1.25em;padding-right:.5em;}
+    .ch-heading{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:700;color:#555;margin:14px 0 6px;font-size:13.5px;text-transform:uppercase;letter-spacing:.4px;}
+    .ch-foot{margin-top:16px;font-size:12px;color:#555;border-top:1px solid #eee;padding-top:8px;}
+    @media print{
+      .sidebar,.topbar,.app-footer,.wc-back,.wc-title,.wc-sub,.wc-tabs,.no-print,#paneLibrary,#paneUsage,#editCard{display:none!important;}
+      .page-content{padding:0;} .card{box-shadow:none;padding:0;} body{background:#fff;}
+      .ch-chord{color:#000;}
+    }
+    @media (max-width:820px){.card{padding:14px 12px;}.ch-body{font-size:13.5px;}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <a class="wc-back" href="/worshipPlanning">← Worship Planning</a>
+      <div class="wc-title">Chords &amp; CCLI</div>
+      <div class="wc-sub">Chord charts for your songs, the CCLI details for each, and a song usage report for your CCLI reporting.</div>
+
+      <div class="wc-tabs" role="tablist">
+        <button type="button" class="wc-tab on" id="tabLibrary" role="tab" aria-selected="true">Songs</button>
+        <button type="button" class="wc-tab" id="tabUsage" role="tab" aria-selected="false">Song usage report</button>
+      </div>
+
+      <!-- ── Songs ── -->
+      <div id="paneLibrary">
+        <div class="card">
+          <div class="wc-row" style="justify-content:space-between;">
+            <div class="wc-field" style="max-width:340px;"><label for="wcSearch">Search</label><input type="search" id="wcSearch" placeholder="Song title" /></div>
+            <button type="button" class="wc-btn" id="wcNew">+ Add a song</button>
+          </div>
+          <div class="wc-wrap" style="margin-top:12px;"><table class="wc" data-cgp-export="off"><thead><tr><th scope="col">Song</th><th scope="col">Key</th><th scope="col">CCLI song number</th><th scope="col">Chart</th><th scope="col">Actions</th></tr></thead><tbody id="wcBody"></tbody></table></div>
+          <div class="wc-msg" id="msgLib" role="alert"></div>
+        </div>
+        <div class="card" id="missingCard" style="display:none;">
+          <h2>On your set lists, without a chart</h2>
+          <p>Songs planned in the last twelve months that have no entry here yet. Choose one to add its chart and CCLI number.</p>
+          <div class="wc-missing" id="wcMissing"></div>
+        </div>
+      </div>
+
+      <!-- ── Chart viewer ── -->
+      <div class="card" id="viewCard" style="display:none;">
+        <div class="wc-row no-print" style="margin-bottom:12px;">
+          <div class="wc-field small"><label for="chKey">Key</label><select id="chKey"></select></div>
+          <button type="button" class="wc-btn sec sm" id="chDown" aria-label="Lower by a half step">− ½</button>
+          <button type="button" class="wc-btn sec sm" id="chUp" aria-label="Raise by a half step">+ ½</button>
+          <button type="button" class="wc-btn sec sm" id="chPrint">Print</button>
+          <button type="button" class="wc-btn sec sm" id="chEdit">Edit</button>
+          <button type="button" class="wc-btn sec sm" id="chClose">Close</button>
+        </div>
+        <div class="ch-head"><div class="ch-title" id="chTitle"></div><div class="ch-meta" id="chMeta"></div></div>
+        <div class="ch-body" id="chBody"></div>
+        <div class="ch-foot" id="chFoot"></div>
+      </div>
+
+      <!-- ── Editor ── -->
+      <div class="card" id="editCard" style="display:none;">
+        <h2 id="edHeading">Add a song</h2>
+        <div class="wc-row">
+          <div class="wc-field"><label for="edTitle">Song title *</label><input type="text" id="edTitle" maxlength="500" /></div>
+          <div class="wc-field small"><label for="edKey">Key</label><input type="text" id="edKey" maxlength="8" placeholder="G" /></div>
+          <div class="wc-field small"><label for="edCcli">CCLI song number</label><input type="text" id="edCcli" maxlength="20" inputmode="numeric" placeholder="22025" /></div>
+        </div>
+        <div class="wc-row" style="margin-top:10px;">
+          <div class="wc-field"><label for="edAuthor">Author</label><input type="text" id="edAuthor" maxlength="300" /></div>
+          <div class="wc-field"><label for="edCopyright">Copyright line</label><input type="text" id="edCopyright" maxlength="500" /></div>
+        </div>
+        <div class="wc-field" style="margin-top:10px;">
+          <label for="edChart">Chart</label>
+          <textarea id="edChart" spellcheck="false" placeholder="Verse 1&#10;A[G]mazing [C]grace, how [G]sweet the [D]sound"></textarea>
+        </div>
+        <p style="margin-top:8px;">Type the words and put each chord in square brackets just before the syllable it falls on. A line with only “Verse 1” or “Chorus” becomes a heading. Add only songs your church is licensed to use.</p>
+        <div class="wc-row">
+          <button type="button" class="wc-btn" id="edSave">Save</button>
+          <button type="button" class="wc-btn sec" id="edCancel">Cancel</button>
+          <button type="button" class="wc-btn warn" id="edDelete" style="display:none;">Delete this song</button>
+        </div>
+        <div class="wc-msg" id="msgEd" role="alert"></div>
+      </div>
+
+      <!-- ── Usage ── -->
+      <div id="paneUsage" style="display:none;">
+        <div class="card">
+          <h2>Song usage report</h2>
+          <p>Every song on your worship set lists between two dates, with how many times it was planned. Use it to enter your song usage in CCLI’s reporting. A song counts once per service date.</p>
+          <div class="wc-row">
+            <div class="wc-field small"><label for="usFrom">From</label><input type="date" id="usFrom" /></div>
+            <div class="wc-field small"><label for="usTo">To</label><input type="date" id="usTo" /></div>
+            <button type="button" class="wc-btn" id="usRun">Show report</button>
+            <button type="button" class="wc-btn sec" id="usXlsx" disabled>⬇ Download Excel</button>
+          </div>
+          <div class="wc-msg" id="msgUs" role="alert"></div>
+          <div class="wc-wrap" style="margin-top:12px;"><table class="wc" id="usTable" data-cgp-export="off" style="display:none;"><thead><tr><th scope="col">Song</th><th scope="col">CCLI song number</th><th scope="col">Author</th><th scope="col">Times used</th><th scope="col">Dates</th></tr></thead><tbody id="usBody"></tbody></table></div>
+        </div>
+      </div>
+    </main>
+    <footer id="app-footer" class="app-footer"></footer>
+  </div>
+</div>
+
+<script src="/chord-transpose.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var C = window.CGP_chords, LIB = { charts: [], withoutChart: [] }, CUR = null, STEPS = 0, EDIT_ID = null, LAST_USAGE = null;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function api(method, url, body) {
+    var opt = { method: method, credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    return fetch(url, opt).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
+  }
+  function say(id, text, good) { var m = $(id); m.textContent = text || ''; m.className = 'wc-msg' + (good ? ' ok' : ''); }
+  function btn(text, cls, fn, label) { var b = el('button', 'wc-btn sm ' + (cls || ''), text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; }
+
+  /* ── tabs ── */
+  function tab(name) {
+    $('paneLibrary').style.display = name === 'library' ? '' : 'none';
+    $('paneUsage').style.display = name === 'usage' ? '' : 'none';
+    [['tabLibrary', 'library'], ['tabUsage', 'usage']].forEach(function (t) { $(t[0]).className = 'wc-tab' + (t[1] === name ? ' on' : ''); $(t[0]).setAttribute('aria-selected', t[1] === name ? 'true' : 'false'); });
+    if (name === 'usage') { $('viewCard').style.display = 'none'; $('editCard').style.display = 'none'; }
+  }
+  $('tabLibrary').addEventListener('click', function () { tab('library'); });
+  $('tabUsage').addEventListener('click', function () { tab('usage'); });
+
+  /* ── library ── */
+  function load() {
+    return api('GET', '/api/worship/charts').then(function (res) {
+      if (!res.ok) { say('msgLib', (res.j && res.j.error) || 'Could not load the songs.'); return; }
+      LIB = res.j; renderLibrary();
+    });
+  }
+  function renderLibrary() {
+    var q = $('wcSearch').value.trim().toLowerCase(), body = $('wcBody'); body.textContent = '';
+    var rows = LIB.charts.filter(function (c) { return !q || c.title.toLowerCase().indexOf(q) >= 0; });
+    rows.forEach(function (c) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, c.title));
+      tr.appendChild(el('td', null, c.defaultKey || ''));
+      var td = el('td'); if (c.ccliNumber) td.textContent = c.ccliNumber; else td.appendChild(el('span', 'tag', 'Not entered')); tr.appendChild(td);
+      tr.appendChild(el('td', null, c.hasChart ? 'Yes' : 'No'));
+      var act = el('td');
+      if (c.hasChart) act.appendChild(btn('Open', '', function () { open(c.id); }, 'Open the chart for ' + c.title));
+      act.appendChild(document.createTextNode(' '));
+      act.appendChild(btn('Edit', 'sec', function () { edit(c.id); }, 'Edit ' + c.title));
+      tr.appendChild(act); body.appendChild(tr);
+    });
+    if (!rows.length) { var tr = el('tr'), td = el('td', null, LIB.charts.length ? 'No song matches.' : 'No songs yet. Add your first song.'); td.colSpan = 5; td.style.color = '#6b6b6b'; tr.appendChild(td); body.appendChild(tr); }
+    var miss = $('wcMissing'); miss.textContent = '';
+    $('missingCard').style.display = LIB.withoutChart.length ? '' : 'none';
+    LIB.withoutChart.forEach(function (t) { miss.appendChild(btn(t, 'sec', function () { edit(null, t); }, 'Add a chart for ' + t)); });
+  }
+  $('wcSearch').addEventListener('input', renderLibrary);
+  $('wcNew').addEventListener('click', function () { edit(null, ''); });
+
+  /* ── viewer ── */
+  function open(id) {
+    api('GET', '/api/worship/charts/' + id).then(function (res) {
+      if (!res.ok) { say('msgLib', (res.j && res.j.error) || 'Could not open that song.'); return; }
+      show(res.j);
+    });
+  }
+  function show(chart) {
+    CUR = chart; STEPS = 0;
+    $('editCard').style.display = 'none'; $('viewCard').style.display = '';
+    var sel = $('chKey'); sel.textContent = '';
+    if (CUR.defaultKey) {
+      C.keys(C.isMinor(CUR.defaultKey)).forEach(function (k) { var o = el('option', null, k); o.value = k; sel.appendChild(o); });
+      sel.value = C.transposeKey(CUR.defaultKey, 0); sel.disabled = false;
+    } else { var o = el('option', null, 'Not set'); o.value = ''; sel.appendChild(o); sel.disabled = true; }
+    draw();
+    $('viewCard').scrollIntoView({ block: 'start' });
+  }
+  function draw() {
+    var key = CUR.defaultKey ? C.transposeKey(CUR.defaultKey, STEPS) : '';
+    var flats = key ? C.prefersFlats(key) : false;
+    $('chTitle').textContent = CUR.title;
+    $('chMeta').textContent = (key ? 'Key of ' + key : '') + (STEPS % 12 && CUR.defaultKey ? ' (written in ' + CUR.defaultKey + ')' : '');
+    if (key) $('chKey').value = key;
+    var body = $('chBody'); body.textContent = '';
+    C.parse(CUR.chart).forEach(function (line) {
+      if (line.heading) { body.appendChild(el('div', 'ch-heading', line.text)); return; }
+      var row = el('div', 'ch-line');
+      line.segments.forEach(function (s) {
+        var seg = el('span', 'ch-seg');
+        seg.appendChild(el('span', 'ch-chord', s.chord ? C.transposeChord(s.chord, STEPS, flats) : ''));
+        seg.appendChild(el('span', null, s.text || (s.chord ? ' ' : '')));
+        row.appendChild(seg);
+      });
+      body.appendChild(row);
+    });
+    var foot = [];
+    if (CUR.author) foot.push(CUR.author);
+    if (CUR.copyright) foot.push(CUR.copyright);
+    if (CUR.ccliNumber) foot.push('CCLI Song # ' + CUR.ccliNumber);
+    $('chFoot').textContent = foot.join('  ·  ');
+    $('chFoot').style.display = foot.length ? '' : 'none';
+  }
+  $('chKey').addEventListener('change', function () { STEPS = C.steps(CUR.defaultKey, this.value); draw(); });
+  $('chUp').addEventListener('click', function () { STEPS = (STEPS + 1) % 12; draw(); });
+  $('chDown').addEventListener('click', function () { STEPS = (STEPS + 11) % 12; draw(); });
+  $('chPrint').addEventListener('click', function () { window.print(); });
+  $('chClose').addEventListener('click', function () { $('viewCard').style.display = 'none'; });
+  $('chEdit').addEventListener('click', function () { edit(CUR.id); });
+
+  /* ── editor ── */
+  function fill(c) {
+    EDIT_ID = c.id || null;
+    $('edHeading').textContent = EDIT_ID ? 'Edit song' : 'Add a song';
+    $('edTitle').value = c.title || ''; $('edKey').value = c.defaultKey || ''; $('edCcli').value = c.ccliNumber || '';
+    $('edAuthor').value = c.author || ''; $('edCopyright').value = c.copyright || ''; $('edChart').value = c.chart || '';
+    $('edDelete').style.display = EDIT_ID ? '' : 'none';
+    say('msgEd', ''); $('viewCard').style.display = 'none'; $('editCard').style.display = '';
+    $('editCard').scrollIntoView({ block: 'start' }); $('edTitle').focus();
+  }
+  function edit(id, title) {
+    if (!id) { fill({ title: title || '' }); return; }
+    api('GET', '/api/worship/charts/' + id).then(function (res) { if (res.ok) fill(res.j); else say('msgLib', (res.j && res.j.error) || 'Could not open that song.'); });
+  }
+  $('edSave').addEventListener('click', function () {
+    var body = { title: $('edTitle').value, defaultKey: $('edKey').value, ccliNumber: $('edCcli').value, author: $('edAuthor').value, copyright: $('edCopyright').value, chart: $('edChart').value };
+    if (EDIT_ID) body.id = EDIT_ID;
+    api('POST', '/api/worship/charts', body).then(function (res) {
+      if (!res.ok) { say('msgEd', (res.j && res.j.error) || 'Could not save.'); return; }
+      $('editCard').style.display = 'none';
+      load().then(function () { if (res.j.hasChart) show(res.j); });
+    }).catch(function () { say('msgEd', 'Could not save. Please try again.'); });
+  });
+  $('edCancel').addEventListener('click', function () { $('editCard').style.display = 'none'; });
+  $('edDelete').addEventListener('click', function () {
+    if (!EDIT_ID || !window.confirm('Delete this song’s chart and CCLI details? Your set lists are not changed.')) return;
+    api('DELETE', '/api/worship/charts/' + EDIT_ID).then(function (res) {
+      if (!res.ok) { say('msgEd', (res.j && res.j.error) || 'Could not delete.'); return; }
+      $('editCard').style.display = 'none'; load();
+    });
+  });
+
+  /* ── usage ── */
+  (function () {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    var half = m < 6 ? [y + '-01-01', y + '-06-30'] : [y + '-07-01', y + '-12-31'];     // default: the current half-year; any dates can be chosen
+    $('usFrom').value = half[0]; $('usTo').value = half[1];
+  })();
+  ['usFrom', 'usTo'].forEach(function (id) { $(id).addEventListener('change', function () { $('usXlsx').disabled = true; }); });
+  $('usRun').addEventListener('click', function () {
+    var q = 'from=' + encodeURIComponent($('usFrom').value) + '&to=' + encodeURIComponent($('usTo').value);
+    if (!$('usFrom').value || !$('usTo').value) { say('msgUs', 'Choose a start date and an end date.'); return; }
+    api('GET', '/api/worship/charts/usage?' + q).then(function (res) {
+      if (!res.ok) { say('msgUs', (res.j && res.j.error) || 'Could not build the report.'); $('usTable').style.display = 'none'; $('usXlsx').disabled = true; return; }
+      LAST_USAGE = q; $('usXlsx').disabled = !res.j.songs.length;
+      var body = $('usBody'); body.textContent = '';
+      res.j.songs.forEach(function (s) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, s.title));
+        var td = el('td'); if (s.ccliNumber) td.textContent = s.ccliNumber; else td.appendChild(el('span', 'tag', 'Not entered')); tr.appendChild(td);
+        tr.appendChild(el('td', null, s.author || ''));
+        tr.appendChild(el('td', null, String(s.times)));
+        tr.appendChild(el('td', null, s.dates.join(', ')));
+        body.appendChild(tr);
+      });
+      $('usTable').style.display = res.j.songs.length ? '' : 'none';
+      say('msgUs', !res.j.songs.length ? 'No songs were on a set list in that period.'
+        : (res.j.withoutCcli ? res.j.withoutCcli + (res.j.withoutCcli === 1 ? ' song has' : ' songs have') + ' no CCLI song number yet. Add it on the Songs tab.' : ''), !res.j.withoutCcli && !!res.j.songs.length);
+    }).catch(function () { say('msgUs', 'Could not build the report. Please try again.'); });
+  });
+  $('usXlsx').addEventListener('click', function () { if (LAST_USAGE) window.location.href = '/api/worship/charts/usage.xlsx?' + LAST_USAGE; });
+
+  /* opened from a set list with ?title=… → show that song's chart, or start adding it */
+  load().then(function () {
+    var t = new URLSearchParams(location.search).get('title');
+    if (!t) return;
+    api('GET', '/api/worship/charts/by-title?title=' + encodeURIComponent(t)).then(function (res) {
+      if (res.ok && res.j.found && res.j.hasChart) show(res.j); else if (res.ok && res.j.found) fill(res.j); else if (res.ok) fill({ title: t });
+    });
+  });
+})();
+</script>
+<script>
+window.CGP_PAGE = { activePage: 'general/kids-ministry', pageTitle: 'Chords & CCLI', openSection: 'general' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

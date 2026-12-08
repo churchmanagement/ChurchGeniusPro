@@ -97,7 +97,7 @@ public final class SubscriptionFeatureCatalog {
         new Feature("volunteers",     "Volunteer Scheduling",   "Ministry",   List.of(
                 "/event-volunteers", "/volunteers")),
         new Feature("worship",        "Worship Planning",       "Ministry",   List.of(
-                "/worshipPlanning", "/memberWorship", "/sundaySchool", "/api/worship")),
+                "/worshipPlanning", "/memberWorship", "/worshipCharts", "/sundaySchool", "/api/worship")),
         new Feature("eventRegistration", "Event Registration",  "Ministry",   List.of(
                 "/event", "/events", "/event-details", "/eventcalendar", "/api/events")),
         new Feature("attendance",     "Attendance",             "Ministry",   List.of(

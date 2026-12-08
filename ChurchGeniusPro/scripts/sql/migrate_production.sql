@@ -3184,3 +3184,22 @@ CREATE TABLE IF NOT EXISTS volunteer_blockout (
 );
 CREATE INDEX IF NOT EXISTS idx_volunteer_blockout_member ON volunteer_blockout (app_client_id, family_member_id, start_date);
 ALTER TABLE volunteer_assignment ADD COLUMN IF NOT EXISTS replaces_assignment_id BIGINT;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-08  Phase 17: chord charts and CCLI details per song title.
+-- One NEW table; worship_song and song are not changed.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS worship_chart (
+    id          BIGSERIAL PRIMARY KEY,
+    client_id   VARCHAR(100) NOT NULL,
+    title       VARCHAR(500) NOT NULL,
+    title_key   VARCHAR(500) NOT NULL,
+    ccli_number VARCHAR(20),
+    author      VARCHAR(300),
+    copyright   VARCHAR(500),
+    default_key VARCHAR(8),
+    chart       TEXT,
+    updated_by  VARCHAR(150),
+    updated_at  TIMESTAMP    NOT NULL,
+    CONSTRAINT uq_worship_chart_title UNIQUE (client_id, title_key)
+);
