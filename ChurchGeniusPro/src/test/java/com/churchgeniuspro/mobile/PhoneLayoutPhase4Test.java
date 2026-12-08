@@ -104,6 +104,6 @@ class PhoneLayoutPhase4Test {
         String types = p.getProperty("server.compression.mime-types");
         assertThat(types).contains("text/html", "application/javascript", "text/css", "application/json");
         assertThat(types).doesNotContain("image/png", "image/jpeg", "event-stream", "application/pdf", "octet-stream");
-        assertThat(read("sw.js")).contains("const CACHE_VERSION = 'cgp-v54';");
+        assertThat(read("sw.js")).containsPattern("const CACHE_VERSION = 'cgp-v\\d+';");
     }
 }

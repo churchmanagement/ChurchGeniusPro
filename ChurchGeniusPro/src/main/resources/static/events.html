@@ -654,6 +654,8 @@
       acts += pastAct('✅', 'Check-In', "window.location.href='/event-checkin-admin?eventId=" + ev.id + "'");
     if (canDoEventAction('general.events.edit'))
       acts += pastAct('✏️', 'Edit', "window.location.href='/event?id=" + ev.id + "'");
+    if (canDoEventAction('general.events.edit'))
+      acts += pastAct('📄', 'Duplicate', "window.location.href='/event?copyFrom=" + ev.id + "'");
     acts += pastAct('👥', 'Registrants', "openRegModal(" + ev.id + ",'" + nameJs + "'" + (ev.encryptedId ? ",'" + esc(ev.encryptedId) + "'" : ",null") + ")");
     if (canDoEventAction('general.events.emailsms'))
       acts += pastAct('🙋', 'Volunteers', "window.location.href='/event-volunteers?eventId=" + ev.id + "'");
@@ -750,6 +752,7 @@
       '<div class="event-card-actions" onclick="event.stopPropagation()">' +
         (canDoEventAction('general.eventcheckin') && (!window.CGP_hasFeature || window.CGP_hasFeature('eventCheckin')) ? '<button class="btn-primary btn-sm" onclick="window.location.href=\'/event-checkin-admin?eventId=' + ev.id + '\'">✅ Check-In</button>' : '') +
         (canDoEventAction('general.events.edit')     ? '<button class="btn-secondary btn-sm" onclick="window.location.href=\'/event?id=' + ev.id + '\'">✏️ Edit</button>' : '') +
+        (canDoEventAction('general.events.edit')     ? '<button class="btn-secondary btn-sm" onclick="window.location.href=\'/event?copyFrom=' + ev.id + '\'">📄 Duplicate</button>' : '') +
         '<button class="btn-secondary btn-sm" onclick="openRegModal(' + ev.id + ',\'' + esc(ev.eventName).replace(/'/g,"\\'") + '\'' + (ev.encryptedId ? ',\'' + esc(ev.encryptedId) + '\'' : ',null') + ')">👥 Registrants</button>' +
         (canDoEventAction('general.events.emailsms') ? '<button class="btn-secondary btn-sm" onclick="window.location.href=\'/event-volunteers?eventId=' + ev.id + '\'">🙋 Volunteers</button>' : '') +
         (canDoEventAction('general.events.edit')     ? '<button class="btn-secondary btn-sm" onclick="openRrModal(' + ev.id + ',\'' + esc(ev.eventName).replace(/'/g,"\\'") + '\')">Invite</button>' : '') +
