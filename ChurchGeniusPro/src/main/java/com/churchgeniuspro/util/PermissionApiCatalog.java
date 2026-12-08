@@ -74,6 +74,8 @@ public final class PermissionApiCatalog {
         new Rule("/api/home/followups",    true,  List.of("more.followups")),
         new Rule("/api/home/prayer",       true,  List.of("general.ministry.prayer")),
         new Rule("/api/home/next-service", true,  List.of("general.ministry.worship")),
+        // Self-service people import (2026-12-08): opened from Families; Admin logins only (checked in the controller).
+        new Rule("/api/data-import",       false, List.of("admin.family")),
         // Weekly care list (2026-12-08): lives on the Follow-Ups page.
         new Rule("/api/care-list",         false, List.of("more.followups")));
 

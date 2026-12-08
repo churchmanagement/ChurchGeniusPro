@@ -569,6 +569,9 @@
         </div>
         <div class="page-header-actions">
           <a class="btn-report" id="familyReportLink" href="/familySearchReport" title="Search, filter, print and download family and member reports">📊 Report</a>
+          <!-- Import people from a file (2026-12-08): Admin logins only; the server checks again. -->
+          <a class="btn-report" id="familyImportLink" href="/data-import" style="display:none;" title="Import people and households from a CSV or Excel file">⬆ Import</a>
+          <script>(function(){try{var r=localStorage.getItem('role');if(localStorage.getItem('church')!=='true'&&(r==='Admin'||r==='SuperAdmin'))document.getElementById('familyImportLink').style.display='';}catch(e){}})();</script>
           <button class="btn-add" onclick="window.location.href='/family'">＋ Add Family</button>
         </div>
       </div>

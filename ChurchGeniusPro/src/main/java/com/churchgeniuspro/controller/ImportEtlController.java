@@ -141,10 +141,28 @@ public class ImportEtlController {
 
     // ───────────────────────── gate helpers ─────────────────────────
 
-    /** @return the service-admin id, or null if not authenticated. */
+    /**
+     * A church admin acting through {@link DataImportController} (2026-12-08). That controller
+     * checks the church login itself, takes the church from the session, and then calls this
+     * controller's methods in-process with this marker as a request attribute. A request
+     * attribute can only be set by server code — never by a browser — so the
+     * {@code /api/serviceadmin/etl} URLs are exactly as closed as before.
+     */
+    public record ChurchActor(String username) {}
+
+    /** Request attribute carrying a {@link ChurchActor}. Set only by {@link DataImportController}. */
+    public static final String CHURCH_ACTOR_ATTR = ImportEtlController.class.getName() + ".churchActor";
+
+    /** @return the service-admin id (or the church actor of an in-process self-service call), or null if not authenticated. */
     private Object adminId(HttpServletRequest request) {
+        if (request.getAttribute(CHURCH_ACTOR_ATTR) instanceof ChurchActor c && c.username() != null && !c.username().isBlank()) return c;
         HttpSession s = request.getSession(false);
         return s == null ? null : s.getAttribute("serviceAdminId");
+    }
+
+    /** Who did it, for the audit trail: {@code serviceadmin:<id>} as before, or {@code church:<username>}. */
+    static String actor(Object admin) {
+        return admin instanceof ChurchActor c ? "church:" + c.username() : "serviceadmin:" + admin;
     }
 
     private ResponseEntity<Map<String, Object>> unauthorized() {
@@ -265,7 +283,7 @@ public class ImportEtlController {
         if (!isRealClient(clientId))
             return ResponseEntity.status(400).body(err("Unknown or missing clientId"));
 
-        String createdBy = "serviceadmin:" + admin;
+        String createdBy = actor(admin);
         try {
             ImportRun run = runService.createRun(clientId.trim(), createdBy, body.get("sourceLabel"),
                 body.get("sourcePreset"), body.get("dateOrder"), "true".equalsIgnoreCase(body.get("aiAssist")));
@@ -322,7 +340,7 @@ public class ImportEtlController {
             return ResponseEntity.status(400).body(err("Unknown target status: " + body.get("status")));
 
         try {
-            ImportRun run = runService.transition(id, clientId.trim(), "serviceadmin:" + admin, target);
+            ImportRun run = runService.transition(id, clientId.trim(), actor(admin), target);
             return ResponseEntity.ok(ok("run", runView(run)));
         } catch (ImportRunException e) {
             return ResponseEntity.status(409).body(err(e.getMessage()));
@@ -342,7 +360,7 @@ public class ImportEtlController {
             return ResponseEntity.status(400).body(err("Unknown or missing clientId"));
 
         try {
-            ImportRun run = runService.discard(id, clientId.trim(), "serviceadmin:" + admin,
+            ImportRun run = runService.discard(id, clientId.trim(), actor(admin),
                 body == null ? null : body.get("reason"));
             return ResponseEntity.ok(ok("run", runView(run)));
         } catch (ImportRunException e) {
@@ -439,7 +457,7 @@ public class ImportEtlController {
                 rec.setFileName(name.length() > 255 ? name.substring(0, 255) : name);
                 rec.setSizeBytes((long) bytes.length); rec.setSha256(sha); rec.setFormat(fmt);
                 rec.setRowCount(ex.rowCount()); rec.setIdColumn(ex.idColumn());
-                rec.setUploadedBy("serviceadmin:" + admin); rec.setForced(force);
+                rec.setUploadedBy(actor(admin)); rec.setForced(force);
                 rec.setTargetTable(targetHint); rec.setSuggestedTable(detected.table());
                 rec = fileRepo.save(rec);
             }
@@ -454,11 +472,11 @@ public class ImportEtlController {
             detail.put("sha256", sha);
             detail.put("idColumn", String.valueOf(ex.idColumn()));
             detail.put("forced", force);
-            runService.recordAudit(id, tenant, "serviceadmin:" + admin, "EXTRACT", detail);
+            runService.recordAudit(id, tenant, actor(admin), "EXTRACT", detail);
 
             // Advance lifecycle only from DRAFT; re-extracts leave PROFILED as-is.
             if (current == ImportRunStatus.DRAFT) {
-                runService.transition(id, tenant, "serviceadmin:" + admin, ImportRunStatus.PROFILED);
+                runService.transition(id, tenant, actor(admin), ImportRunStatus.PROFILED);
             }
 
             Map<String, Object> out = new LinkedHashMap<>();
@@ -548,7 +566,7 @@ public class ImportEtlController {
         try {
             @SuppressWarnings("unchecked")
             List<Map<String, String>> entries = (List<Map<String, String>>) body.get("entries");
-            int n = dictionaryService.save(id, tenant, "serviceadmin:" + admin, String.valueOf(body.get("dictionary")), entries);
+            int n = dictionaryService.save(id, tenant, actor(admin), String.valueOf(body.get("dictionary")), entries);
             return ResponseEntity.ok(ok("saved", n));
         } catch (ImportRunException e) {
             return ResponseEntity.status(404).body(err(e.getMessage()));
@@ -661,7 +679,7 @@ public class ImportEtlController {
         }
         try {
             return guard.guard(id, () -> {
-                List<MappingRule> rules = mappingService.suggest(id, tenant, "serviceadmin:" + admin,
+                List<MappingRule> rules = mappingService.suggest(id, tenant, actor(admin),
                     body.get("targetTable"), body.get("sourceTable"));
                 Map<String, Object> res = ok("mappings", rules.stream().map(this::mappingView).toList());
                 res.put("review", mappingService.review(id, tenant, body.get("targetTable"), body.get("sourceTable")));
@@ -671,7 +689,7 @@ public class ImportEtlController {
                 ImportRun run = runService.getRun(id, tenant);
                 if (ImportRunStatus.fromString(run.getStatus()) == ImportRunStatus.PROFILED
                         && rules.stream().anyMatch(r -> "AUTO".equals(r.getStatus()))) {
-                    runService.transition(id, tenant, "serviceadmin:" + admin, ImportRunStatus.MAPPED);
+                    runService.transition(id, tenant, actor(admin), ImportRunStatus.MAPPED);
                 }
                 return ResponseEntity.ok(res);
             });
@@ -724,7 +742,7 @@ public class ImportEtlController {
             return ResponseEntity.status(404).body(err(e.getMessage()));
         }
         try {
-            MappingRule rule = mappingService.updateRule(id, tenant, "serviceadmin:" + admin,
+            MappingRule rule = mappingService.updateRule(id, tenant, actor(admin),
                 body.get("targetTable"), body.get("targetColumn"),
                 body.get("sourceTable"), body.get("sourceColumn"),
                 body.get("transform"), body.get("decision"));
@@ -732,7 +750,7 @@ public class ImportEtlController {
             // First confirmed mapping moves the run forward.
             if ("CONFIRMED".equalsIgnoreCase(body.get("decision"))
                     && ImportRunStatus.fromString(run.getStatus()) == ImportRunStatus.PROFILED) {
-                runService.transition(id, tenant, "serviceadmin:" + admin, ImportRunStatus.MAPPED);
+                runService.transition(id, tenant, actor(admin), ImportRunStatus.MAPPED);
             }
             return ResponseEntity.ok(ok("mapping", mappingView(rule)));
         } catch (MappingException e) {
@@ -777,7 +795,7 @@ public class ImportEtlController {
         if (!isRealClient(clientId))
             return ResponseEntity.status(400).body(err("Unknown or missing clientId"));
         final String tenant = clientId.trim();
-        final String actor = "serviceadmin:" + admin;
+        final String actor = actor(admin);
         final String targetTable = body.get("targetTable");
 
         final ImportRun run;
@@ -1142,7 +1160,7 @@ public class ImportEtlController {
         try {
             runService.getRun(id, tenant);
             return guard.guard(id, () -> {
-                ImportBatch b = loadService.createBatch(id, tenant, "serviceadmin:" + admin, body.get("targetTable"));
+                ImportBatch b = loadService.createBatch(id, tenant, actor(admin), body.get("targetTable"));
                 return ResponseEntity.ok(ok("batch", batchView(b)));
             });
         } catch (BusyException e) {
@@ -1186,7 +1204,7 @@ public class ImportEtlController {
         try {
             Long runId = loadService.getBatch(batchId, tenant).getRunId();
             return guard.guard(runId, () -> {
-                ImportBatch b = loadService.loadBatch(batchId, tenant, "serviceadmin:" + admin);
+                ImportBatch b = loadService.loadBatch(batchId, tenant, actor(admin));
                 return ResponseEntity.ok(ok("batch", batchView(b)));
             });
         } catch (BusyException e) {
@@ -1210,7 +1228,7 @@ public class ImportEtlController {
         try {
             Long runId = loadService.getBatch(batchId, tenant).getRunId();
             return guard.guard(runId, () -> {
-                ImportBatch b = loadService.rollbackBatch(batchId, tenant, "serviceadmin:" + admin);
+                ImportBatch b = loadService.rollbackBatch(batchId, tenant, actor(admin));
                 return ResponseEntity.ok(ok("batch", batchView(b)));
             });
         } catch (BusyException e) {
@@ -1260,7 +1278,7 @@ public class ImportEtlController {
         String clientId = body == null ? null : body.get("clientId");
         if (!isRealClient(clientId)) return ResponseEntity.status(400).body(err("Unknown or missing clientId"));
         try {
-            ImportRun run = runService.updateSettings(id, clientId.trim(), "serviceadmin:" + admin, body.get("dateOrder"), body.get("sourceLabel"));
+            ImportRun run = runService.updateSettings(id, clientId.trim(), actor(admin), body.get("dateOrder"), body.get("sourceLabel"));
             return ResponseEntity.ok(ok("run", runView(run)));
         } catch (ImportRunException e) {
             return ResponseEntity.status(e.getMessage() != null && e.getMessage().contains("not found") ? 404 : 409).body(err(e.getMessage()));
@@ -1512,7 +1530,7 @@ public class ImportEtlController {
         try {
             runService.getRun(id, tenant);
             return guard.guard(id, () -> {
-                List<ImportBatch> done = loadService.loadRun(id, tenant, "serviceadmin:" + admin);
+                List<ImportBatch> done = loadService.loadRun(id, tenant, actor(admin));
                 return ResponseEntity.ok(ok("batches", done.stream().map(this::batchView).toList()));
             });
         } catch (BusyException e) {
@@ -1535,7 +1553,7 @@ public class ImportEtlController {
         try {
             runService.getRun(id, tenant);
             return guard.guard(id, () -> {
-                List<ImportBatch> done = loadService.rollbackRun(id, tenant, "serviceadmin:" + admin);
+                List<ImportBatch> done = loadService.rollbackRun(id, tenant, actor(admin));
                 return ResponseEntity.ok(ok("batches", done.stream().map(this::batchView).toList()));
             });
         } catch (BusyException e) {
@@ -1610,7 +1628,7 @@ public class ImportEtlController {
             r.setValidationMsgs(rewriteHouseholdMsg(r.getValidationMsgs(), decision));
             familyRepo.save(r);
         }
-        runService.recordAudit(id, tenant, "serviceadmin:" + admin, "HOUSEHOLD", Map.of("key", key, "decision", String.valueOf(decision), "rows", rows.size()));
+        runService.recordAudit(id, tenant, actor(admin), "HOUSEHOLD", Map.of("key", key, "decision", String.valueOf(decision), "rows", rows.size()));
         Map<String, Object> res = ok("key", key);
         res.put("decision", decision); res.put("rows", rows.size());
         return ResponseEntity.ok(res);

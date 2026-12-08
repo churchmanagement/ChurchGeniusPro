@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#673147" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <title>Import people — Church Genius Pro</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f6fa;color:#333;}
+    .di-back{display:inline-block;font-size:13px;color:#673147;font-weight:600;margin-bottom:10px;}
+    .di-title{font-size:22px;font-weight:700;color:#673147;}
+    .di-sub{font-size:13px;color:#6b6b6b;margin:4px 0 18px;}
+    .di-steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-bottom:16px;}
+    .di-steps li{font-size:13px;font-weight:600;color:#6b6b6b;background:#fff;border:1px solid #e0e0e0;border-radius:999px;padding:7px 14px;}
+    .di-steps li.on{background:#673147;color:#fff;border-color:#673147;}
+    .di-steps li.done{color:#256b38;border-color:#b9d8c1;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:20px 24px;margin-bottom:20px;}
+    .card h2{font-size:16px;color:#673147;margin-bottom:6px;}
+    .card p{font-size:13.5px;color:#4a4a4a;line-height:1.5;margin-bottom:10px;}
+    .di-btn{min-height:44px;padding:10px 20px;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid #673147;background:#673147;color:#fff;font-family:inherit;}
+    .di-btn.sec{background:#fff;color:#673147;}
+    .di-btn.warn{background:#fff;color:#a32020;border-color:#a32020;}
+    .di-btn:disabled{opacity:.5;cursor:not-allowed;}
+    .di-btn.sm{min-height:36px;padding:6px 12px;font-size:12.5px;}
+    .di-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+    .di-msg{margin-top:12px;font-size:13.5px;color:#a32020;}
+    .di-msg.ok{color:#256b38;}
+    .di-wrap{overflow-x:auto;}
+    table.di{width:100%;border-collapse:collapse;font-size:13.5px;}
+    table.di th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#555;text-align:left;padding:8px 10px;border-bottom:2px solid #e6e8f0;white-space:nowrap;}
+    table.di td{padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top;overflow-wrap:anywhere;}
+    table.di select{width:100%;min-width:180px;min-height:40px;padding:6px 10px;border:1.5px solid #d6d6d6;border-radius:7px;font-size:14px;background:#fff;color:#333;}
+    .di-sample{color:#6b6b6b;font-size:12.5px;}
+    .di-req{color:#a32020;font-weight:700;}
+    .di-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0;}
+    .di-count{border:1px solid #e6e8f0;border-radius:10px;padding:12px 14px;}
+    .di-count b{display:block;font-size:24px;color:#673147;}
+    .di-count span{font-size:12.5px;color:#555;}
+    .di-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;}
+    .di-tab{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid #d6d6d6;background:#fff;font-size:13px;font-weight:600;color:#555;cursor:pointer;font-family:inherit;}
+    .di-tab.on{background:#673147;color:#fff;border-color:#673147;}
+    .tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;}
+    .tag.ok{background:#e6f4ea;color:#256b38;} .tag.err{background:#fdeaea;color:#a32020;} .tag.dup{background:#fff3e0;color:#8a4b00;}
+    @media (max-width:820px){.card{padding:14px 12px;}.di-btn{flex:1;}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <a class="di-back" href="/viewfamily">← Families</a>
+      <div class="di-title">Import people</div>
+      <div class="di-sub">Bring people and households in from a CSV or Excel file. Nothing is added until the last step, and an import can be undone.</div>
+
+      <ol class="di-steps" id="diSteps" aria-label="Steps">
+        <li data-s="1">1. Upload</li><li data-s="2">2. Match columns</li><li data-s="3">3. Review</li><li data-s="4">4. Import</li>
+      </ol>
+
+      <!-- Step 1 -->
+      <section class="card" id="step1">
+        <h2>Upload your file</h2>
+        <p>Use one row per person, with a heading row at the top (for example First name, Last name, Email, Phone, Address). CSV or Excel, up to 5 MB and 5,000 rows.</p>
+        <label for="diFile" style="font-size:13px;font-weight:600;color:#555;display:block;margin-bottom:6px;">File</label>
+        <input type="file" id="diFile" accept=".csv,.xlsx,.xls" />
+        <div class="di-actions"><button type="button" class="di-btn" id="diUpload">Upload</button></div>
+        <div class="di-msg" id="msg1" role="alert"></div>
+        <div id="diAgain" style="display:none;" class="di-actions"><button type="button" class="di-btn sec" id="diUploadAgain">Upload it again anyway</button></div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="card" id="step2" style="display:none;">
+        <h2>Match columns</h2>
+        <p>For each field, choose the column in your file that holds it. Fields left on “Not in my file” are skipped. <span class="di-req">*</span> means the field is needed.</p>
+        <div class="di-wrap"><table class="di" data-cgp-export="off"><thead><tr><th scope="col">Field</th><th scope="col">Column in your file</th><th scope="col">Examples from your file</th></tr></thead><tbody id="mapBody"></tbody></table></div>
+        <div class="di-actions">
+          <button type="button" class="di-btn" id="diCheck">Check my file</button>
+          <button type="button" class="di-btn sec" id="diCancel2">Cancel this import</button>
+        </div>
+        <div class="di-msg" id="msg2" role="alert"></div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="card" id="step3" style="display:none;">
+        <h2>Review</h2>
+        <p>Nothing has been added yet. Rows with a problem are left out. People who look like someone already in your records are skipped unless you choose otherwise; existing records are never changed.</p>
+        <div class="di-counts" id="diCounts"></div>
+        <div class="di-tabs" id="diTabs" role="tablist" aria-label="Rows to show"></div>
+        <div class="di-wrap"><table class="di" data-cgp-export="off"><thead><tr><th scope="col">Row</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Result</th><th scope="col">Decision</th></tr></thead><tbody id="rowBody"></tbody></table></div>
+        <div class="di-actions" id="diMore" style="display:none;"><button type="button" class="di-btn sec sm" id="diMoreBtn">Show more rows</button></div>
+        <div class="di-actions">
+          <button type="button" class="di-btn" id="diImport">Import</button>
+          <button type="button" class="di-btn sec" id="diSkipAll" style="display:none;">Skip all undecided</button>
+          <button type="button" class="di-btn sec" id="diBack3">Back to matching</button>
+          <button type="button" class="di-btn sec" id="diCancel3">Cancel this import</button>
+        </div>
+        <div class="di-msg" id="msg3" role="alert"></div>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="card" id="step4" style="display:none;">
+        <h2 id="doneTitle">Import finished</h2>
+        <p id="doneText"></p>
+        <div class="di-actions">
+          <a class="di-btn" href="/viewfamily" style="text-decoration:none;display:inline-flex;align-items:center;">View families</a>
+          <button type="button" class="di-btn warn" id="diUndo">Undo this import</button>
+          <button type="button" class="di-btn sec" id="diNew">Import another file</button>
+        </div>
+        <div class="di-msg" id="msg4" role="alert"></div>
+      </section>
+
+      <!-- History -->
+      <section class="card" id="history" style="display:none;">
+        <h2>Earlier imports</h2>
+        <div class="di-wrap"><table class="di" data-cgp-export="off"><thead><tr><th scope="col">File</th><th scope="col">Started</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody id="histBody"></tbody></table></div>
+      </section>
+    </main>
+    <footer id="app-footer" class="app-footer"></footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var RUN = null, FIELDS = [], FILTER = 'all', OFFSET = 0, PAGE = 50, SUMMARY = null;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function api(method, url, body, isForm) {
+    var opt = { method: method, credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    if (body && isForm) opt.body = body;
+    else if (body) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    return fetch(url, opt).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); });
+  }
+  function say(id, text, good) { var m = $(id); m.textContent = text || ''; m.className = 'di-msg' + (good ? ' ok' : ''); }
+  function fail(id, res, fallback) { say(id, (res && res.j && (res.j.message || res.j.error)) || fallback); }
+
+  function show(step) {
+    [1, 2, 3, 4].forEach(function (n) { $('step' + n).style.display = n === step ? '' : 'none'; });
+    document.querySelectorAll('#diSteps li').forEach(function (li) {
+      var n = Number(li.dataset.s);
+      li.className = n === step ? 'on' : (n < step ? 'done' : '');
+      if (n === step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+  }
+
+  /* ── Step 1 ── */
+  function upload(again) {
+    var f = $('diFile').files[0];
+    $('diAgain').style.display = 'none';
+    if (!f) { say('msg1', 'Choose a file to upload.'); return; }
+    var fd = new FormData(); fd.append('file', f); if (again) fd.append('again', 'true');
+    $('diUpload').disabled = true; say('msg1', 'Reading your file…', true);
+    api('POST', '/api/data-import/upload', fd, true).then(function (res) {
+      $('diUpload').disabled = false;
+      if (res.status === 409) { fail('msg1', res, 'This file was uploaded before.'); $('diAgain').style.display = ''; return; }
+      if (!res.ok) { fail('msg1', res, 'Could not read that file.'); return; }
+      say('msg1', '');
+      RUN = res.j.runId;
+      renderMatch(res.j.columns || [], res.j.mappings || []);
+      show(2);
+    }).catch(function () { $('diUpload').disabled = false; say('msg1', 'Could not upload. Please try again.'); });
+  }
+
+  /* ── Step 2 ── */
+  function renderMatch(columns, mappings) {
+    var byField = {}; mappings.forEach(function (m) { byField[m.targetColumn] = m; });
+    var samples = {}; columns.forEach(function (c) { samples[c.column] = c.samples; });
+    var body = $('mapBody'); body.textContent = '';
+    FIELDS.forEach(function (f) {
+      var m = byField[f.name] || {};
+      var active = m.status === 'AUTO' || m.status === 'CONFIRMED';
+      var tr = el('tr');
+      var td1 = el('td', null, f.label); if (f.required) { td1.appendChild(document.createTextNode(' ')); td1.appendChild(el('span', 'di-req', '*')); }
+      var sel = el('select'); sel.setAttribute('aria-label', 'Column for ' + f.label);
+      var none = el('option', null, 'Not in my file'); none.value = ''; sel.appendChild(none);
+      columns.forEach(function (c) { var o = el('option', null, c.column); o.value = c.column; sel.appendChild(o); });
+      sel.value = active && m.sourceColumn ? m.sourceColumn : '';
+      var td3 = el('td', 'di-sample', sampleText(samples[sel.value]));
+      sel.addEventListener('change', function () {
+        td3.textContent = sampleText(samples[sel.value]);
+        api('PUT', '/api/data-import/runs/' + RUN + '/mappings', { field: f.name, column: sel.value }).then(function (res) {
+          if (!res.ok) fail('msg2', res, 'Could not save that match.'); else say('msg2', '');
+        });
+      });
+      /* a suggestion the engine was unsure of is shown unselected, so nothing is imported by a guess */
+      var td2 = el('td'); td2.appendChild(sel);
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      body.appendChild(tr);
+    });
+  }
+  function sampleText(s) {
+    if (s == null || s === '') return '';
+    try { var a = typeof s === 'string' ? JSON.parse(s) : s; if (Array.isArray(a)) return a.slice(0, 3).join(', '); } catch (e) {}
+    return String(s).slice(0, 80);
+  }
+  function check() {
+    $('diCheck').disabled = true; say('msg2', 'Checking every row…', true);
+    api('POST', '/api/data-import/runs/' + RUN + '/check').then(function (res) {
+      $('diCheck').disabled = false;
+      if (!res.ok) { fail('msg2', res, 'Could not check the file.'); return; }
+      say('msg2', '');
+      SUMMARY = res.j.summary; FILTER = 'all'; renderSummary(); loadRows(true); show(3);
+    }).catch(function () { $('diCheck').disabled = false; say('msg2', 'Could not check the file. Please try again.'); });
+  }
+
+  /* ── Step 3 ── */
+  function renderSummary() {
+    var s = SUMMARY || {}, box = $('diCounts'); box.textContent = '';
+    [[s.willInsert, 'will be added'], [s.willSkip, 'will be skipped (already in your records, or repeated in the file)'], [s.error, 'have a problem and are left out'], [s.review, 'need your decision']]
+      .forEach(function (c) { var d = el('div', 'di-count'); d.appendChild(el('b', null, String(c[0] || 0))); d.appendChild(el('span', null, c[1])); box.appendChild(d); });
+    var tabs = $('diTabs'); tabs.textContent = '';
+    [['all', 'All rows (' + (s.total || 0) + ')'], ['review', 'Need a decision (' + (s.review || 0) + ')'], ['duplicates', 'Possible duplicates'], ['error', 'Problems (' + (s.error || 0) + ')'], ['new', 'New people']]
+      .forEach(function (t) {
+        var b = el('button', 'di-tab' + (FILTER === t[0] ? ' on' : ''), t[1]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', FILTER === t[0] ? 'true' : 'false');
+        b.addEventListener('click', function () { FILTER = t[0]; renderSummary(); loadRows(true); });
+        tabs.appendChild(b);
+      });
+    $('diSkipAll').style.display = (s.review || 0) > 0 ? '' : 'none';
+    $('diImport').disabled = !((s.willInsert || 0) > 0) || (s.review || 0) > 0;
+    say('msg3', (s.review || 0) > 0 ? 'Decide the rows that need a decision before importing.' : ((s.willInsert || 0) > 0 ? '' : 'There is nothing to add from this file.'));
+  }
+  function refreshSummary() {
+    return api('GET', '/api/data-import/runs/' + RUN + '/summary').then(function (res) { if (res.ok) { SUMMARY = res.j.summary; renderSummary(); } });
+  }
+  function messages(r) {
+    var out = [];
+    try { var a = typeof r.validationMsgs === 'string' ? JSON.parse(r.validationMsgs) : r.validationMsgs; (a || []).forEach(function (m) { if (m && m.message) out.push(m.message.replace(/ #\d+/g, '').replace(/; default action \w+/i, '')); }); } catch (e) {}
+    return out.join(' ');
+  }
+  function loadRows(reset) {
+    if (reset) { OFFSET = 0; $('rowBody').textContent = ''; }
+    api('GET', '/api/data-import/runs/' + RUN + '/rows?filter=' + encodeURIComponent(FILTER) + '&limit=' + PAGE + '&offset=' + OFFSET).then(function (res) {
+      if (!res.ok) { fail('msg3', res, 'Could not load the rows.'); return; }
+      var body = $('rowBody');
+      (res.j.rows || []).forEach(function (r) {
+        var v = r.values || {}, tr = el('tr');
+        tr.appendChild(el('td', null, r.sourceRowId == null ? '' : String(r.sourceRowId)));
+        tr.appendChild(el('td', null, ((v.firstName || '') + ' ' + (v.lastName || '')).trim() || '(no name)'));
+        tr.appendChild(el('td', null, v.email || ''));
+        tr.appendChild(el('td', null, v.phone || ''));
+        var dup = r.matchTier && r.matchTier !== 'NONE', td = el('td');
+        td.appendChild(el('span', 'tag ' + (r.rowStatus === 'ERROR' ? 'err' : dup ? 'dup' : 'ok'), r.rowStatus === 'ERROR' ? 'Problem' : dup ? 'Possible duplicate' : 'New'));
+        var why = messages(r); if (why) { td.appendChild(document.createTextNode(' ')); td.appendChild(el('span', 'di-sample', why)); }
+        tr.appendChild(td);
+        var dec = el('td');
+        if (r.rowStatus !== 'ERROR' && dup) {
+          [['SKIP', 'Skip'], ['INSERT', 'Import as new']].forEach(function (a) {
+            var b = el('button', 'di-btn sm' + (r.dedupeAction === a[0] ? '' : ' sec'), a[1]); b.type = 'button'; b.style.marginRight = '6px';
+            b.setAttribute('aria-pressed', r.dedupeAction === a[0] ? 'true' : 'false');
+            b.addEventListener('click', function () {
+              api('PATCH', '/api/data-import/runs/' + RUN + '/rows/' + r.id, { action: a[0] }).then(function (x) {
+                if (!x.ok) { fail('msg3', x, 'Could not save that decision.'); return; }
+                refreshSummary().then(function () { loadRows(true); });
+              });
+            });
+            dec.appendChild(b);
+          });
+        } else dec.textContent = r.rowStatus === 'ERROR' ? 'Left out' : 'Add';
+        tr.appendChild(dec);
+        body.appendChild(tr);
+      });
+      OFFSET += (res.j.rows || []).length;
+      $('diMore').style.display = OFFSET < (res.j.total || 0) ? '' : 'none';
+      if (!body.children.length) { var tr = el('tr'), td = el('td', 'di-sample', 'No rows in this view.'); td.colSpan = 6; tr.appendChild(td); body.appendChild(tr); }
+    });
+  }
+  function doImport() {
+    var n = (SUMMARY && SUMMARY.willInsert) || 0;
+    if (!window.confirm('Add ' + n + ' ' + (n === 1 ? 'person' : 'people') + ' to your records?')) return;
+    $('diImport').disabled = true; say('msg3', 'Importing…', true);
+    api('POST', '/api/data-import/runs/' + RUN + '/import').then(function (res) {
+      if (!res.ok) { $('diImport').disabled = false; fail('msg3', res, 'The import did not finish. Nothing was added.'); return; }
+      $('doneTitle').textContent = 'Import finished';
+      $('doneText').textContent = n + (n === 1 ? ' person was' : ' people were') + ' added. If something looks wrong, Undo removes exactly what this import added.';
+      $('diUndo').style.display = ''; say('msg4', ''); show(4); loadHistory();
+    }).catch(function () { $('diImport').disabled = false; say('msg3', 'The import did not finish. Check Earlier imports below before trying again.'); });
+  }
+  function undo(runId, msgId, after) {
+    if (!window.confirm('Remove everything this import added? Records you had before are not touched.')) return;
+    api('POST', '/api/data-import/runs/' + runId + '/undo').then(function (res) {
+      if (!res.ok) { fail(msgId, res, 'Could not undo the import.'); return; }
+      after();
+    });
+  }
+  function cancel(msgId) {
+    if (!RUN) { reset(); return; }
+    api('POST', '/api/data-import/runs/' + RUN + '/discard').then(function (res) {
+      if (!res.ok) { fail(msgId, res, 'Could not cancel.'); return; }
+      reset(); loadHistory();
+    });
+  }
+  function reset() { RUN = null; SUMMARY = null; $('diFile').value = ''; say('msg1', ''); show(1); }
+
+  /* ── History ── */
+  var STATUS = { DRAFT: 'Started', PROFILED: 'Uploaded', MAPPED: 'Columns matched', STAGED: 'Checked', VALIDATED: 'Checked', APPROVED: 'Ready to import', LOADED: 'Imported', ROLLED_BACK: 'Undone', DISCARDED: 'Cancelled', FAILED: 'Did not finish' };
+  function loadHistory() {
+    api('GET', '/api/data-import/runs').then(function (res) {
+      var runs = (res.ok && res.j.runs) || [], body = $('histBody'); body.textContent = '';
+      $('history').style.display = runs.length ? '' : 'none';
+      runs.forEach(function (r) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, r.sourceLabel || 'File'));
+        tr.appendChild(el('td', null, String(r.createdDate || '').replace('T', ' ').slice(0, 16)));
+        tr.appendChild(el('td', null, STATUS[r.status] || r.status));
+        var td = el('td');
+        if (r.status === 'LOADED' || r.status === 'FAILED') {
+          var b = el('button', 'di-btn sm warn', 'Undo'); b.type = 'button'; b.setAttribute('aria-label', 'Undo the import of ' + (r.sourceLabel || 'this file'));
+          b.addEventListener('click', function () { undo(r.id, 'msg4', function () { loadHistory(); }); });
+          td.appendChild(b);
+        }
+        tr.appendChild(td); body.appendChild(tr);
+      });
+    });
+  }
+
+  $('diUpload').addEventListener('click', function () { upload(false); });
+  $('diUploadAgain').addEventListener('click', function () { upload(true); });
+  $('diCheck').addEventListener('click', check);
+  $('diCancel2').addEventListener('click', function () { cancel('msg2'); });
+  $('diCancel3').addEventListener('click', function () { cancel('msg3'); });
+  $('diBack3').addEventListener('click', function () { show(2); });
+  $('diMoreBtn').addEventListener('click', function () { loadRows(false); });
+  $('diSkipAll').addEventListener('click', function () {
+    api('POST', '/api/data-import/runs/' + RUN + '/skip-undecided').then(function (res) {
+      if (!res.ok) { fail('msg3', res, 'Could not skip those rows.'); return; }
+      refreshSummary().then(function () { loadRows(true); });
+    });
+  });
+  $('diImport').addEventListener('click', doImport);
+  $('diUndo').addEventListener('click', function () {
+    undo(RUN, 'msg4', function () {
+      $('doneTitle').textContent = 'Import undone'; $('doneText').textContent = 'Everything this import added has been removed.';
+      $('diUndo').style.display = 'none'; loadHistory();
+    });
+  });
+  $('diNew').addEventListener('click', reset);
+
+  show(1);
+  api('GET', '/api/data-import/fields').then(function (res) {
+    if (!res.ok) { say('msg1', (res.j && res.j.message) || 'Importing data is not available for this login.'); $('diUpload').disabled = true; return; }
+    FIELDS = res.j.fields || [];
+    loadHistory();
+  });
+})();
+</script>
+<script>
+window.CGP_PAGE = { activePage: 'admin/family', pageTitle: 'Import people', openSection: 'admin' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>
