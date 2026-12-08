@@ -2509,6 +2509,16 @@ window.applyMemberNavFilter = function(privMap) {
         <div style="color:#6b6b6b;font-size:13px;padding:10px 0;">Loading…</div>
       </div>
     </div>
+    <!-- Dates I can't serve (2026-12-08): schedule suggestions leave the member out on these dates. -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🗓️ Dates I can't serve</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;">
+        <div><label for="vbMyFrom" style="display:block;font-size:12px;font-weight:600;color:#555;">From</label><input type="date" id="vbMyFrom" style="padding:8px 10px;border:1px solid #ddd;border-radius:8px;min-height:40px;"></div>
+        <div><label for="vbMyTo" style="display:block;font-size:12px;font-weight:600;color:#555;">To (optional)</label><input type="date" id="vbMyTo" style="padding:8px 10px;border:1px solid #ddd;border-radius:8px;min-height:40px;"></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="vbMyAdd()">Add</button>
+      </div>
+      <div id="vbMyList"><div style="color:#6b6b6b;font-size:13px;padding:6px 0;">Loading…</div></div>
+    </div>
     </div><!-- end volPane_upcoming -->
 
     <div id="volPane_history" class="sub-tab-pane">
@@ -7358,6 +7368,7 @@ function eventVolToAssignment(ev) {
   };
 }
 function loadVolAssignments() {
+  vbMyLoad();
   Promise.all([
     fetch('/api/volunteers/my/assignments').then(function(r){
       // A 401 (not a member session) or any error returns a JSON object,
@@ -7406,6 +7417,30 @@ function loadVolAssignments() {
         + '</div>';
     }).join('');
   }).catch(function(e){ console.error(e); });
+}
+
+/* Dates I can't serve (2026-12-08) — /api/volunteers/my/blockouts always acts on the signed-in member. */
+function vbMyLoad() {
+  var div = document.getElementById('vbMyList'); if (!div) return;
+  fetch('/api/volunteers/my/blockouts').then(function(r){ return r.ok ? r.json() : []; }).then(function(list){
+    if (!Array.isArray(list) || !list.length) { div.innerHTML = '<div style="color:#6b6b6b;font-size:13px;padding:6px 0;">No dates added.</div>'; return; }
+    div.innerHTML = list.map(function(b){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #ece6ee;border-radius:8px;margin-bottom:6px;">'
+        + '<div style="flex:1;font-size:13px;">' + escMH(b.from) + (b.to !== b.from ? ' to ' + escMH(b.to) : '') + '</div>'
+        + '<button class="btn btn-secondary btn-xs" type="button" onclick="vbMyRemove(' + b.id + ')" aria-label="Remove ' + escMH(b.from) + '">Remove</button></div>';
+    }).join('');
+  }).catch(function(){ div.innerHTML = ''; });
+}
+function vbMyAdd() {
+  var f = document.getElementById('vbMyFrom').value;
+  if (!f) { showToastMH('Choose a date.', true); return; }
+  CGP_api('/api/volunteers/my/blockouts', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ from: f, to: document.getElementById('vbMyTo').value }) })
+    .then(function(){ document.getElementById('vbMyFrom').value = ''; document.getElementById('vbMyTo').value = ''; vbMyLoad(); showToastMH('Saved.'); })
+    .catch(function(e){ showToastMH(CGP_errorMessage(e, 'Could not save'), true); });
+}
+function vbMyRemove(id) {
+  CGP_api('/api/volunteers/my/blockouts/' + id, { method:'DELETE' }).then(function(){ vbMyLoad(); })
+    .catch(function(e){ showToastMH(CGP_errorMessage(e, 'Could not remove'), true); });
 }
 
 function respondVol(assignmentId, status) {

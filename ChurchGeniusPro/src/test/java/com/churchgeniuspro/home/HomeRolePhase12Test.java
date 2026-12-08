@@ -326,7 +326,9 @@ class HomeRolePhase12Test {
         assertThat(Files.readString(Paths.get("src/main/resources/static/session.js"))).contains("if (window.CGP_navFinal) window.CGP_navFinal();");
 
         String sql = Files.readString(Paths.get("scripts/sql/migrate_production.sql"));
-        String section = sql.substring(sql.indexOf("Phase 12: starter Favorites"));
+        // this phase's own section only: from its heading to the next section's rule line (later phases add their own below)
+        int from = sql.indexOf("Phase 12: starter Favorites"), ownRule = sql.indexOf("\n-- ──", from), next = sql.indexOf("\n-- ──", ownRule + 1);
+        String section = sql.substring(from, next < 0 ? sql.length() : next);
         assertThat(section).contains("CREATE TABLE IF NOT EXISTS user_favorite_seed", "CONSTRAINT uq_user_favorite_seed UNIQUE (client_id, user_ref)");
         assertThat(section).doesNotContain("ALTER TABLE", "DROP ", "UPDATE ", "DELETE ");
     }

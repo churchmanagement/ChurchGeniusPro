@@ -3164,3 +3164,23 @@ CREATE TABLE IF NOT EXISTS care_list_subscription (
     created_at    TIMESTAMP    NOT NULL,
     CONSTRAINT uq_care_list_subscription UNIQUE (app_client_id, app_user_id)
 );
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-08  Phase 16: volunteer auto-scheduling.
+-- One NEW table (dates a volunteer cannot serve) and one NEW nullable column
+-- (which declined assignment a replacement stands in for). No existing row is
+-- changed; the column is NULL on every existing assignment.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS volunteer_blockout (
+    id               BIGSERIAL PRIMARY KEY,
+    app_client_id    VARCHAR(100) NOT NULL,
+    family_member_id INTEGER      NOT NULL,
+    start_date       DATE         NOT NULL,
+    end_date         DATE         NOT NULL,
+    note             VARCHAR(300),
+    created_by       VARCHAR(150),
+    created_at       TIMESTAMP    NOT NULL,
+    delete_flag      BOOLEAN      NOT NULL DEFAULT FALSE
+);
+CREATE INDEX IF NOT EXISTS idx_volunteer_blockout_member ON volunteer_blockout (app_client_id, family_member_id, start_date);
+ALTER TABLE volunteer_assignment ADD COLUMN IF NOT EXISTS replaces_assignment_id BIGINT;

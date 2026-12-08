@@ -254,6 +254,59 @@
 
   <!-- == ASSIGNMENTS ================================================== -->
   <div id="tab-assignments" class="tab-pane">
+
+    <!-- Needs a replacement (2026-12-08): declined, still ahead, nobody in their place yet. Hidden when there is none. -->
+    <div class="card" id="vsReplaceCard" style="display:none;">
+      <div class="card-header"><span class="card-title">Needs a replacement</span></div>
+      <table class="data-table" data-cgp-export="off">
+        <thead><tr><th>Date</th><th>Role</th><th>Declined by</th><th>Put in their place</th><th>Actions</th></tr></thead>
+        <tbody id="vsReplaceBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Suggest a schedule (2026-12-08): proposes people; nothing is saved until "Save schedule". -->
+    <div class="card" id="vsCard">
+      <div class="card-header">
+        <span class="card-title">Suggest a schedule</span>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="vsToggle()" id="vsToggleBtn" aria-expanded="false" aria-controls="vsPanel">Open</button>
+      </div>
+      <div id="vsPanel" style="display:none;">
+        <p style="font-size:13px;color:#555;margin:0 0 12px;">Choose a date and how many people each role needs. People who can fill the role and are free that day are suggested, those who have served least lately first. You can change anyone before saving.</p>
+        <div class="form-row">
+          <div class="form-group"><label for="vsDate">Date *</label><input type="date" id="vsDate"></div>
+          <div class="form-group"><label for="vsLabel">Service or event name</label><input type="text" id="vsLabel" maxlength="300" placeholder="e.g. Sunday Service"></div>
+          <div class="form-group"><label for="vsShift">Time</label><input type="text" id="vsShift" maxlength="100" placeholder="e.g. 9:00 AM"></div>
+        </div>
+        <div id="vsRoles" style="margin:10px 0;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" type="button" onclick="vsSuggest()">Suggest people</button>
+          <button class="btn btn-primary btn-sm" type="button" id="vsSaveBtn" onclick="vsSave()" style="display:none;">Save schedule</button>
+        </div>
+        <div id="vsResult" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <!-- Unavailable dates (2026-12-08): set by volunteers in the Member Portal or here. -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Unavailable dates</span>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="vbToggle()" id="vbToggleBtn" aria-expanded="false" aria-controls="vbPanel">Open</button>
+      </div>
+      <div id="vbPanel" style="display:none;">
+        <div class="form-row">
+          <div class="form-group"><label for="vbMember">Volunteer *</label><select id="vbMember"></select></div>
+          <div class="form-group"><label for="vbFrom">From *</label><input type="date" id="vbFrom"></div>
+          <div class="form-group"><label for="vbTo">To</label><input type="date" id="vbTo"></div>
+          <div class="form-group"><label for="vbNote">Note</label><input type="text" id="vbNote" maxlength="300"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="vbAdd()">Add</button>
+        <table class="data-table" style="margin-top:12px;" data-cgp-export="off">
+          <thead><tr><th>Volunteer</th><th>From</th><th>To</th><th>Note</th><th>Actions</th></tr></thead>
+          <tbody id="vbBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-header">
         <span class="card-title">Volunteer Assignments</span>
@@ -449,7 +502,7 @@ function showTab(name, btn) {
   if (name === 'roles')        loadRoles();
   if (name === 'members')      loadMembersTab();
   if (name === 'roster')       loadProfiles();
-  if (name === 'assignments')  { loadProfiles(); loadAssignments(); }
+  if (name === 'assignments')  { loadProfiles(); loadAssignments(); vsLoadReplacements(); }
 }
 
 /* ===================================================================
@@ -1068,6 +1121,128 @@ function deleteProfile(profileId, name) {
 /* =========================================================================
    ASSIGNMENTS
 ========================================================================= */
+/* ===================================================================
+   AUTO-SCHEDULING (2026-12-08): suggest, save, replace, unavailable dates
+=================================================================== */
+var vsLast = null;
+function vsPost(url, body, method) {
+  return CGP_api(url, { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+}
+function vsToggle() {
+  var p = document.getElementById('vsPanel'), open = p.style.display === 'none';
+  p.style.display = open ? '' : 'none';
+  var b = document.getElementById('vsToggleBtn'); b.textContent = open ? 'Close' : 'Open'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) (allRoles.length ? Promise.resolve() : CGP_api('/api/volunteers/roles').then(function(d){ allRoles = d; })).then(vsRenderRoles).catch(function(e){ CGP_showError(e, 'Could not load roles'); });
+}
+function vsRenderRoles() {
+  var box = document.getElementById('vsRoles');
+  if (!allRoles.length) { box.innerHTML = '<div class="empty-state">Add volunteer roles on the Roles tab first.</div>'; return; }
+  box.innerHTML = '<table class="data-table" data-cgp-export="off"><thead><tr><th>Role</th><th>People needed</th></tr></thead><tbody>'
+    + allRoles.map(function(r){
+        return '<tr><td>' + esc(r.roleName) + (r.ministry ? ' <span style="color:#6b6b6b;">(' + esc(r.ministry) + ')</span>' : '') + '</td>'
+          + '<td><input type="number" min="0" max="20" value="0" class="vs-count" data-role="' + r.id + '" aria-label="People needed for ' + esc(r.roleName) + '" style="width:90px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;"></td></tr>';
+      }).join('') + '</tbody></table>';
+}
+function vsSuggest() {
+  var date = document.getElementById('vsDate').value;
+  var roles = [];
+  document.querySelectorAll('.vs-count').forEach(function(i){ var n = parseInt(i.value, 10); if (n > 0) roles.push({ roleId: Number(i.dataset.role), count: n }); });
+  if (!date) { toast('Choose a date.', true); return; }
+  if (!roles.length) { toast('Enter how many people at least one role needs.', true); return; }
+  vsPost('/api/volunteers/schedule/suggest', { date: date, roles: roles }).then(function(d){ vsLast = d; vsRenderResult(); })
+    .catch(function(e){ CGP_showError(e, 'Could not suggest a schedule'); });
+}
+function vsRenderResult() {
+  var box = document.getElementById('vsResult'), any = false;
+  box.innerHTML = vsLast.roles.map(function(r, ri){
+    var pool = r.suggested.concat(r.alternates);
+    var rows = r.suggested.map(function(c, ci){
+      any = true;
+      return '<tr><td><select class="vs-pick" data-ri="' + ri + '" aria-label="Person ' + (ci + 1) + ' for ' + esc(r.roleName) + '" style="padding:7px 10px;border:1px solid #ddd;border-radius:8px;min-width:200px;">'
+        + pool.map(function(o){ return '<option value="' + o.memberId + '"' + (o.memberId === c.memberId ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('')
+        + '<option value="">Leave empty</option></select></td>'
+        + '<td>' + c.servedRecently + ' in the last ' + (vsLast.lookbackDays / 7) + ' weeks</td><td>' + (c.lastServed || 'Never') + '</td></tr>';
+    }).join('');
+    var notes = [];
+    if (r.alreadyServing) notes.push(r.alreadyServing + ' already serving that day');
+    if (r.overCapacity) notes.push('the role takes ' + r.capacity + ' at most');
+    if (r.unfilled) notes.push(r.unfilled + ' ' + (r.unfilled === 1 ? 'place has' : 'places have') + ' nobody available');
+    return '<div style="margin-bottom:14px;"><div style="font-weight:700;color:#673147;margin-bottom:4px;">' + esc(r.roleName) + '</div>'
+      + (notes.length ? '<div style="font-size:12.5px;color:#8a4b00;margin-bottom:6px;">' + esc(notes.join('; ')) + '.</div>' : '')
+      + (rows ? '<table class="data-table" data-cgp-export="off"><thead><tr><th>Person</th><th>Served</th><th>Last served</th></tr></thead><tbody>' + rows + '</tbody></table>' : '')
+      + '</div>';
+  }).join('');
+  document.getElementById('vsSaveBtn').style.display = any ? '' : 'none';
+}
+function vsSave() {
+  var picks = [], seen = {}, dup = false;
+  document.querySelectorAll('.vs-pick').forEach(function(sel){
+    if (!sel.value) return;
+    if (seen[sel.value]) dup = true;
+    seen[sel.value] = true;
+    picks.push({ roleId: vsLast.roles[Number(sel.dataset.ri)].roleId, memberId: Number(sel.value) });
+  });
+  if (dup) { toast('The same person is chosen twice. Each person can serve one role that day.', true); return; }
+  if (!picks.length) { toast('Nobody is chosen.', true); return; }
+  vsPost('/api/volunteers/schedule/apply', { date: vsLast.date, eventLabel: document.getElementById('vsLabel').value, shiftTime: document.getElementById('vsShift').value, picks: picks })
+    .then(function(d){
+      var msg = d.created + (d.created === 1 ? ' assignment' : ' assignments') + ' created as pending.';
+      if (d.skipped && d.skipped.length) msg += ' ' + d.skipped.map(function(s){ return s.reason; }).join(' ');
+      toast(msg, !d.created);
+      document.getElementById('vsResult').innerHTML = '<div style="font-size:13px;color:#256b38;">' + esc(msg) + ' Volunteers are told when you send notifications.</div>';
+      document.getElementById('vsSaveBtn').style.display = 'none'; vsLast = null;
+      loadAssignments();
+    }).catch(function(e){ CGP_showError(e, 'Could not save the schedule'); });
+}
+function vsLoadReplacements() {
+  CGP_api('/api/volunteers/schedule/needs-replacement').then(function(list){
+    document.getElementById('vsReplaceCard').style.display = list.length ? '' : 'none';
+    document.getElementById('vsReplaceBody').innerHTML = list.map(function(r){
+      var pick = r.candidates.length
+        ? '<select id="vsRep_' + r.assignmentId + '" aria-label="Replacement for ' + esc(r.declinedBy) + '" style="padding:7px 10px;border:1px solid #ddd;border-radius:8px;min-width:180px;">'
+          + r.candidates.map(function(c){ return '<option value="' + c.memberId + '">' + esc(c.name) + ' (' + c.servedRecently + ' lately)</option>'; }).join('') + '</select>'
+        : '<span style="color:#6b6b6b;">Nobody else is available</span>';
+      return '<tr><td>' + esc(r.eventDate) + (r.eventLabel ? '<div style="font-size:12px;color:#6b6b6b;">' + esc(r.eventLabel) + '</div>' : '') + '</td><td>' + esc(r.roleName) + '</td><td>' + esc(r.declinedBy) + '</td><td>' + pick + '</td>'
+        + '<td>' + (r.candidates.length ? '<button class="btn btn-primary btn-sm" type="button" onclick="vsReplace(' + r.assignmentId + ')">Assign replacement</button>' : '') + '</td></tr>';
+    }).join('');
+  }).catch(function(){ document.getElementById('vsReplaceCard').style.display = 'none'; });
+}
+function vsReplace(assignmentId) {
+  var sel = document.getElementById('vsRep_' + assignmentId);
+  vsPost('/api/volunteers/schedule/replace/' + assignmentId, { memberId: sel ? Number(sel.value) : null }).then(function(d){
+    toast(d.name + ' is assigned as pending. Send notifications to tell them.');
+    vsLoadReplacements(); loadAssignments();
+  }).catch(function(e){ CGP_showError(e, 'Could not assign a replacement'); vsLoadReplacements(); });
+}
+function vbToggle() {
+  var p = document.getElementById('vbPanel'), open = p.style.display === 'none';
+  p.style.display = open ? '' : 'none';
+  var b = document.getElementById('vbToggleBtn'); b.textContent = open ? 'Close' : 'Open'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) return;
+  var sel = document.getElementById('vbMember');
+  sel.innerHTML = '<option value="">Choose…</option>' + allProfiles.map(function(v){
+    return '<option value="' + v.familyMemberId + '">' + esc(v.memberName || ((v.firstName || '') + ' ' + (v.lastName || '')).trim() || ('Member ' + v.familyMemberId)) + '</option>'; }).join('');
+  vbLoad();
+}
+function vbLoad() {
+  CGP_api('/api/volunteers/blockouts').then(function(list){
+    document.getElementById('vbBody').innerHTML = list.length ? list.map(function(b){
+      return '<tr><td>' + esc(b.name) + '</td><td>' + esc(b.from) + '</td><td>' + esc(b.to) + '</td><td>' + esc(b.note || '') + '</td>'
+        + '<td><button class="btn btn-danger btn-sm" type="button" onclick="vbRemove(' + b.id + ')" aria-label="Remove unavailable dates for ' + esc(b.name) + '">Remove</button></td></tr>';
+    }).join('') : '<tr><td colspan="5" style="color:#6b6b6b;">No unavailable dates ahead.</td></tr>';
+  }).catch(function(e){ CGP_showError(e, 'Could not load unavailable dates'); });
+}
+function vbAdd() {
+  var m = document.getElementById('vbMember').value, f = document.getElementById('vbFrom').value;
+  if (!m || !f) { toast('Choose a volunteer and a start date.', true); return; }
+  vsPost('/api/volunteers/blockouts', { memberId: Number(m), from: f, to: document.getElementById('vbTo').value, note: document.getElementById('vbNote').value })
+    .then(function(){ toast('Saved.'); document.getElementById('vbFrom').value = ''; document.getElementById('vbTo').value = ''; document.getElementById('vbNote').value = ''; vbLoad(); })
+    .catch(function(e){ CGP_showError(e, 'Could not save'); });
+}
+function vbRemove(id) {
+  CGP_api('/api/volunteers/blockouts/' + id, { method: 'DELETE' }).then(function(){ vbLoad(); }).catch(function(e){ CGP_showError(e, 'Could not remove'); });
+}
+
 function loadAssignments() {
   CGP_api('/api/volunteers/assignments').then(function(d){
     allAssignments = d;

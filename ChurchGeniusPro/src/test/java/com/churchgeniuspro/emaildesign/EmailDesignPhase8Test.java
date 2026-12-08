@@ -314,7 +314,9 @@ class EmailDesignPhase8Test {
             assertThat(PermissionApiCatalog.ruleFor("/api/email-designs/preview", method)).isNotNull();
         }
         String sql = Files.readString(Paths.get("scripts/sql/migrate_production.sql"));
-        String section = sql.substring(sql.indexOf("Phase 8: saved email designs"));
+        // this phase's own section only: from its heading to the next section's rule line (later phases add their own below)
+        int from = sql.indexOf("Phase 8: saved email designs"), ownRule = sql.indexOf("\n-- ──", from), next = sql.indexOf("\n-- ──", ownRule + 1);
+        String section = sql.substring(from, next < 0 ? sql.length() : next);
         assertThat(section).contains("CREATE TABLE IF NOT EXISTS email_design", "app_client_id VARCHAR(100) NOT NULL",
                 "design_json   TEXT", "CREATE INDEX IF NOT EXISTS ix_email_design_church");
         assertThat(section).doesNotContain("ALTER TABLE", "DROP ", "UPDATE ", "DELETE ");

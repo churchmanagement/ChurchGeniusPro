@@ -68,4 +68,12 @@ public class VolunteerAssignment {
 
     @Column(name = "delete_flag", nullable = false)
     private boolean deleteFlag = false;
+
+    /**
+     * Set on an assignment created to replace a declined one (2026-12-08): the id of the
+     * declined assignment. Null on every ordinary assignment, including all rows that
+     * existed before the column was added.
+     */
+    @Column(name = "replaces_assignment_id")
+    private Long replacesAssignmentId;
 }
