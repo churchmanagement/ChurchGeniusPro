@@ -73,7 +73,7 @@ class MemberAccountDeletionTest {
     }
 
     @Test
-    @DisplayName("the login is scrubbed; the church's membership record is only stamped")
+    @DisplayName("the login is closed (soft delete, restorable); the church's membership record is only stamped")
     void deletesLoginKeepsRecord() {
         MemberAccountDeletionService.Outcome out = svc.deleteOwnAccount(REF, 7, CHURCH, "ann", PW);
         assertThat(out.ok()).isTrue();
@@ -89,13 +89,22 @@ class MemberAccountDeletionTest {
         assertThat(login.getLinkGroup()).isNull();
         verify(rememberMe).revokeAllFor(42);
         assertThat(sub.isActive()).isFalse();
-        verify(blocks).deleteAllInvolving(CHURCH, 7);
+        // soft delete (2026-12-03): what a Service Admin restore needs is kept on the row,
+        // and nothing that belongs to the login is erased
+        assertThat(login.getDeletedUsername()).isEqualTo("ann");
+        assertThat(login.getDeletedKind()).isEqualTo("MEMBER");
+        assertThat(login.getDeletedAt()).isNotNull();
+        verify(blocks, never()).deleteAllInvolving(any(), any());
+        verify(prefs, never()).delete(any());
+        verify(favs, never()).delete(any());
+        verify(dash, never()).delete(any());
+        verify(tips, never()).delete(any());
 
         // chat
         assertThat(sent.getSenderName()).isEqualTo("Former member");
         assertThat(sent.getBody()).as("other person's inbox keeps the text").isEqualTo("hi");
-        assertThat(sent.isDeletedBySender()).isTrue();
-        assertThat(received.isDeletedByRecipient()).isTrue();
+        assertThat(sent.isDeletedBySender()).as("mailbox kept for a restore").isFalse();
+        assertThat(received.isDeletedByRecipient()).isFalse();
 
         // the church's record: NOT deleted, NOT flagged, nothing but the stamp
         assertThat(member.isDeleteFlag()).isFalse();

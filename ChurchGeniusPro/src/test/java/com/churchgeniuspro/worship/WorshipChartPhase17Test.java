@@ -169,8 +169,9 @@ class WorshipChartPhase17Test {
         String page = Files.readString(Paths.get("src/main/resources/static/worship-charts.html"));
         assertThat(page).doesNotContain("innerHTML").contains("/chord-transpose.js").contains("/api/worship/charts/usage.xlsx?");
         String sql = Files.readString(Paths.get("scripts/sql/migrate_production.sql"));
-        int from = sql.indexOf("Phase 17: chord charts"), rule = sql.indexOf("\n-- ──", from);
-        String section = sql.substring(rule);
+        // this phase's own section only: from its heading to the next section's rule line
+        int from = sql.indexOf("Phase 17: chord charts"), rule = sql.indexOf("\n-- ──", from), next = sql.indexOf("\n-- ──", rule + 1);
+        String section = sql.substring(rule, next < 0 ? sql.length() : next);
         assertThat(section).contains("CREATE TABLE IF NOT EXISTS worship_chart", "CONSTRAINT uq_worship_chart_title UNIQUE (client_id, title_key)")
                 .doesNotContain("ALTER TABLE", "DROP ", "UPDATE ", "DELETE ");
         for (String untouched : List.of("hibernate/WorshipSong.java", "hibernate/Song.java", "controller/WorshipPlanningController.java", "controller/SongBookController.java")) {

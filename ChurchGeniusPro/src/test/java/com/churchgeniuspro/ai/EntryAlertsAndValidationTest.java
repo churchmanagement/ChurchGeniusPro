@@ -481,8 +481,10 @@ class EntryAlertsAndValidationTest {
         for (String ctl : List.of("IncomeController", "ExpenseController"))
             assertThat(Files.readString(Path.of("src/main/java/com/churchgeniuspro/controller/" + ctl + ".java")))
                 .contains("entryAlerts.check(EntryAlertService.owner(request)", "Boolean.TRUE.equals(body.get(\"alertsConfirmed\"))");
+        // 2026-12-03 (user decision): "Delete my login" is a soft delete the Service Admin can restore,
+        // so the login's alert settings are deliberately KEPT with it (was: removed with the login).
         assertThat(Files.readString(Path.of("src/main/java/com/churchgeniuspro/service/StaffAccountDeletionService.java")))
-            .contains("entryAlerts.deleteForLogin(appClientId, username)");
+            .doesNotContain("entryAlerts.deleteForLogin(");
         assertThat(Files.readString(Path.of("scripts/sql/migrate_production.sql")))
             .contains("CREATE TABLE IF NOT EXISTS entry_alert_setting", "ux_entry_alert_login_role_kind UNIQUE (app_client_id, username, role, kind)");
         String engine = Files.readString(Path.of("src/main/resources/static/ai-assistant.js"));

@@ -116,6 +116,16 @@ public class FamilyService {
      *       removed.</li>
      * </ul>
      */
+    /** The family's own Inactive flag as stored (false when the family is not this church's). */
+    @Transactional(readOnly = true)
+    public boolean isFamilyInactive(Integer id, String appClientId) {
+        try {
+            return findOrThrow(id, appClientId).isInactive();
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     @Transactional
     public Family update(Integer id, FamilyBO bo, String appClientId) {
         Family family = findOrThrow(id, appClientId);

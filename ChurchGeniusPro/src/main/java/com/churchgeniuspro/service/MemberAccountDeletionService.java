@@ -29,17 +29,18 @@ import java.util.List;
  * Member self-service account deletion (mobile Phase 2, M4 — Apple 5.1.1(v) and the
  * Google Play account-deletion policy).
  *
- * <h3>What is deleted — the member's LOGIN and everything that exists only for it</h3>
+ * <h3>What happens — the member's LOGIN is closed (soft delete, 2026-12-03)</h3>
  * <ul>
  *   <li>{@code signup}: marked deleted + inactive, password hash erased, username
  *       rewritten to {@code deleted-<id>-<hex>} (so the address can register again
- *       later), unlinked from any account link-group.</li>
- *   <li>Every remember-me credential (all devices), every push subscription of the
- *       login, member preferences, favourites, dashboard layout, trial-tip state,
- *       and the blocks the member placed or was the subject of.</li>
+ *       later), unlinked from any account link-group. The original username, the time
+ *       and the kind are kept in {@code deleted_username / deleted_at / deleted_kind}
+ *       so the Service Admin can restore the login ({@link DeletedAccountService}).</li>
+ *   <li>Every remember-me credential (all devices) and every push subscription of the
+ *       login ends. Member preferences, favourites, dashboard layout, trial-tip state
+ *       and chat blocks are kept for a possible restore.</li>
  *   <li>Members Chat: messages they SENT keep their text in the other person's inbox
- *       but the sender name becomes "Former member"; their own inbox and sent views
- *       are marked deleted on their side.</li>
+ *       but the sender name shows "Former member" until the login is restored.</li>
  * </ul>
  *
  * <h3>What is kept — the CHURCH's records</h3>
@@ -156,7 +157,12 @@ public class MemberAccountDeletionService {
         String memberEmail = member.getEmail();
         String memberName  = MemberSafetyService.displayName(member);
 
-        // 1. The login itself.
+        // 1. The login itself. Closed, not erased (2026-12-03): the original username is kept
+        //    so the Service Admin can restore the login; the password is still erased, so a
+        //    restored login needs Forgot Password.
+        login.setDeletedUsername(login.getUsername());
+        login.setDeletedAt(now);
+        login.setDeletedKind(DeletedAccountService.KIND_MEMBER);
         login.setDeleted(true);
         login.setActive(false);
         login.setPassword("");
@@ -170,30 +176,19 @@ public class MemberAccountDeletionService {
         login.setUpdated(new Date());
         logins.save(login);
 
-        // 2. Everything that exists only for the login.
+        // 2. Sign-ins end everywhere. Preferences, favourites, dashboard layout and chat
+        //    blocks are KEPT (soft delete) so a restored login finds them again.
         rememberMe.revokeAllFor(login.getId());
         for (PushSubscription ps : pushSubs.findByUserKeyAndActiveTrue(memberRef)) {
             ps.setActive(false);
             pushSubs.save(ps);
         }
-        memberPrefs.findByMemberId(memberId).ifPresent(memberPrefs::delete);
-        favorites.findByClientIdAndUserRefOrderBySortOrderAscIdAsc(appClientId, "member:" + memberId)
-                 .forEach(favorites::delete);
-        if (username != null) {
-            dashboardPrefs.findByUsernameAndClientId(username, appClientId).ifPresent(dashboardPrefs::delete);
-            tipState.findByClientIdAndUsername(appClientId, username).forEach(tipState::delete);
-        }
-        blocks.deleteAllInvolving(appClientId, memberId);
 
-        // 3. Members Chat: their name leaves other people's inboxes; their own views go.
+        // 3. Members Chat: while the login is closed their name does not show in other
+        //    people's inboxes. A restore puts the name back (DeletedAccountService).
         List<MemberMessage> sent = messages.findSent(memberId);
         for (MemberMessage m : sent) {
             m.setSenderName(FORMER_MEMBER);
-            m.setDeletedBySender(true);
-            messages.save(m);
-        }
-        for (MemberMessage m : messages.findInbox(memberId)) {
-            m.setDeletedByRecipient(true);
             messages.save(m);
         }
 
@@ -204,8 +199,8 @@ public class MemberAccountDeletionService {
         // 5. Tell the church (bell on /viewusers) — never blocks the deletion.
         notifications.record(appClientId, PublicSubmissionNotificationService.Type.ACCOUNT_DELETION,
                 "Member portal account deleted",
-                memberName + " deleted their member portal login. Their membership record, giving history and "
-                        + "statements are unchanged; remove them from the roster only if the church decides to.",
+                memberName + " closed their member portal login. Their membership record, giving history and "
+                        + "statements are unchanged. ChurchGeniusPro support can restore the login if it is needed again.",
                 member.getId() == null ? null : member.getId().longValue());
 
         log.info("Member account deleted: signup id={} member id={} church={}", login.getId(), memberId, appClientId);
@@ -219,7 +214,8 @@ public class MemberAccountDeletionService {
             String safeName = name == null ? "" : name.replace("<", "&lt;").replace(">", "&gt;");
             String html = "<p>Hello " + safeName + ",</p>"
                     + "<p>Your Church Genius Pro member portal account has been deleted as you requested. "
-                    + "You can no longer sign in with it.</p>"
+                    + "You can no longer sign in with it. The closed login is kept on file; if you need it "
+                    + "back, ask your church office or write to support@churchgeniuspro.com.</p>"
                     + "<p>Your church keeps its own membership and giving records, which it needs for its "
                     + "accounting and year-end statements. If you would also like to be removed from the "
                     + "church's records, please contact the church office directly.</p>"

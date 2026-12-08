@@ -87,6 +87,28 @@ public class SignUp {
     @Column(name = "credential_version", nullable = false)
     private Integer credentialVersion = 0;
 
+    /**
+     * Soft delete of a login by its own user (2026-12-03, user decision): "Delete my account"
+     * in the Member Portal and "Delete my login" on Account &amp; Privacy close the login but
+     * keep it restorable by the Service Admin. These columns hold what a restore needs; they
+     * are all {@code null} on a live login and on logins closed before this change (those
+     * cannot be restored, their username was not kept).
+     */
+    @Column(name = "deleted_username")
+    private String deletedUsername;
+
+    /** When the user closed the login. */
+    @Column(name = "deleted_at")
+    private java.time.Instant deletedAt;
+
+    /** {@code MEMBER} or {@code STAFF}. */
+    @Column(name = "deleted_kind", length = 16)
+    private String deletedKind;
+
+    /** A staff login's e-mail at the time it was closed (the app_user row's address is released). */
+    @Column(name = "deleted_email")
+    private String deletedEmail;
+
     /** Call whenever the password is set to a new value (reset, claim, admin reset). */
     public void markCredentialChanged() {
         credentialVersion = (credentialVersion == null ? 0 : credentialVersion) + 1;
