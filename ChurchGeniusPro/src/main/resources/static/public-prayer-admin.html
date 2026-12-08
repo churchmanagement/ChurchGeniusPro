@@ -12,7 +12,7 @@
     button { cursor:pointer; font-family:inherit; border:none; background:none; }
     body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f6fa; color:#333; }
     .page-title { font-size:20px; font-weight:800; color:#1e2139; }
-    .page-subtitle { font-size:13px; color:#9fa8c4; margin:2px 0 16px; }
+    .page-subtitle { font-size:13px; color:#696f81; margin:2px 0 16px; }
     .card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); overflow:hidden; }
     .card-header { display:flex; align-items:center; gap:12px; padding:13px 18px; border-bottom:1px solid #eef0f6; background:#fafbfe; flex-wrap:wrap; }
     .card-header h2 { font-size:14px; font-weight:700; color:#1e2139; flex:1; }
@@ -21,7 +21,7 @@
     .tab.active { background:#673147; color:#fff; border-color:#673147; }
     .table-wrap { overflow:auto; }
     table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    th { background:#f5f6fb; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#9fa8c4; padding:9px 10px; text-align:left; border-bottom:2px solid #eef0f8; white-space:nowrap; }
+    th { background:#f5f6fb; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#696f81; padding:9px 10px; text-align:left; border-bottom:2px solid #eef0f8; white-space:nowrap; }
     td { padding:9px 10px; border-bottom:1px solid #f3f4f9; vertical-align:top; }
     select { border:1.5px solid #dde0ec; border-radius:7px; padding:5px 7px; font-size:12px; background:#fff; }
     .pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:700; }
@@ -37,7 +37,7 @@
     .modal-h { display:flex; align-items:center; padding:14px 18px; border-bottom:1px solid #eef0f6; }
     .modal-h h3 { flex:1; font-size:15px; margin:0; } .modal-b { padding:18px; }
     .note { border-left:3px solid #673147; background:#faf7f9; padding:8px 10px; border-radius:6px; margin-bottom:8px; }
-    .note .meta { font-size:11px; color:#999; } .ntype { font-weight:700; color:#673147; font-size:11px; }
+    .note .meta { font-size:11px; color:#6b6b6b; } .ntype { font-weight:700; color:#673147; font-size:11px; }
     textarea,input { width:100%; border:1.5px solid #dde0ec; border-radius:8px; padding:8px 10px; font-size:13px; font-family:inherit; }
     .btn { background:#673147; color:#fff; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:700; }
     .muted { color:#9aa; }
@@ -70,7 +70,7 @@
               <th>Name</th><th>Email</th><th>Phone</th><th>Request</th><th>Share</th><th>Source</th>
               <th>Date</th><th>Status</th><th>Assigned Volunteer</th><th>Actions</th>
             </tr></thead>
-            <tbody id="rows"><tr><td colspan="10" style="text-align:center;color:#aaa;padding:18px;">Loading…</td></tr></tbody>
+            <tbody id="rows"><tr><td colspan="10" style="text-align:center;color:#6b6b6b;padding:18px;">Loading…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -109,9 +109,9 @@
 
   async function load() {
     var tb = document.getElementById('rows');
-    tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#aaa;padding:18px;">Loading…</td></tr>';
+    tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6b6b6b;padding:18px;">Loading…</td></tr>';
     try { LIST = await (await fetch('/api/ppr?source=' + SRC)).json(); } catch { LIST=[]; }
-    if (!LIST.length) { tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#aaa;padding:18px;">No public prayer requests.</td></tr>'; return; }
+    if (!LIST.length) { tb.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6b6b6b;padding:18px;">No public prayer requests.</td></tr>'; return; }
     tb.innerHTML = LIST.map(function (p) {
       var name = (esc(p.firstName||'')+' '+esc(p.lastName||'')).trim() || '—';
       var statusSel = '<select onchange="setStatus('+p.id+',this.value)">' + STATUSES.map(s=>'<option'+(s===p.status?' selected':'')+'>'+s+'</option>').join('') + '</select>';

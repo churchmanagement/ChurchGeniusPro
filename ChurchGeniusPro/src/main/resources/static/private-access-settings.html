@@ -12,12 +12,12 @@
     button { cursor:pointer; font-family:inherit; border:none; background:none; }
     body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f6fa; color:#333; }
     .page-title { font-size:20px; font-weight:800; color:#1e2139; }
-    .page-subtitle { font-size:13px; color:#9fa8c4; margin:2px 0 18px; }
+    .page-subtitle { font-size:13px; color:#696f81; margin:2px 0 18px; }
     .card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:20px; overflow:hidden; }
     .card-header { display:flex; align-items:center; gap:10px; padding:13px 20px; border-bottom:1px solid #eef0f6; background:#fafbfe; }
     .card-header h2 { font-size:14px; font-weight:700; color:#1e2139; flex:1; }
     .card-body { padding:20px; }
-    .muted { color:#8a8a8a; font-size:12.5px; line-height:1.55; }
+    .muted { color:#6b6b6b; font-size:12.5px; line-height:1.55; }
     .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
     .toggle-row { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; color:#1e2139; }
     input[type=checkbox] { width:17px; height:17px; cursor:pointer; accent-color:#673147; }
@@ -38,7 +38,7 @@
     .net-checks { display:flex; flex-wrap:wrap; gap:12px; }
     .net-checks label { font-size:12.5px; display:flex; align-items:center; gap:5px; }
     table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    th { background:#f5f6fb; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#9fa8c4; padding:8px 10px; text-align:left; border-bottom:2px solid #eef0f8; }
+    th { background:#f5f6fb; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#696f81; padding:8px 10px; text-align:left; border-bottom:2px solid #eef0f8; }
     td { padding:8px 10px; border-bottom:1px solid #f3f4f9; }
     .st-BLOCKED { color:#c62828; font-weight:700; } .st-ALLOWED { color:#2e7d32; font-weight:700; } .st-OVERRIDE { color:#8a6d00; font-weight:700; }
     .warn { background:#fff8e1; border:1px solid #ffe082; color:#8a6d00; padding:10px 14px; border-radius:9px; font-size:12.5px; margin-top:10px; }
@@ -107,7 +107,7 @@
           <div style="overflow:auto;max-height:46vh;border:1px solid #eef0f6;border-radius:8px;">
             <table>
               <thead><tr><th>When</th><th>User</th><th>IP</th><th>Page</th><th>Status</th><th>Reason</th></tr></thead>
-              <tbody id="auditBody"><tr><td colspan="6" style="text-align:center;color:#aaa;padding:14px;">No access attempts logged yet.</td></tr></tbody>
+              <tbody id="auditBody"><tr><td colspan="6" style="text-align:center;color:#6b6b6b;padding:14px;">No access attempts logged yet.</td></tr></tbody>
             </table>
           </div>
           <div class="audit-more">
@@ -276,7 +276,7 @@
       fresh.forEach(x => { if (x.id != null) auditSeen.add(x.id); });
       auditRows = auditRows.concat(fresh);
       auditHasMore = !!d.hasMore;
-      if (!auditRows.length) tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:14px;">No access attempts logged yet.</td></tr>';
+      if (!auditRows.length) tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#6b6b6b;padding:14px;">No access attempts logged yet.</td></tr>';
       else tb.insertAdjacentHTML('beforeend', fresh.map(auditRowHtml).join(''));
       renderAuditMore('idle');
     } catch (e) {

@@ -57,7 +57,7 @@
     /* Filter card */
     .rpt-header{margin-bottom:20px;}
     .rpt-title{font-size:22px;font-weight:700;color:#673147;}
-    .rpt-sub{font-size:13px;color:#888;margin-top:4px;}
+    .rpt-sub{font-size:13px;color:#6b6b6b;margin-top:4px;}
     .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:20px 24px;margin-bottom:20px;}
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;align-items:end;}
     .form-grid .span2{grid-column:span 2;}
@@ -70,7 +70,7 @@
     /* Contributor searchable combobox */
     .combo-wrap{position:relative;}
     .combo-input{width:100%;padding:10px 36px 10px 13px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:14px;color:#333;outline:none;transition:border-color .2s,box-shadow .2s;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat right 12px center;font-family:inherit;}
-    .combo-input::placeholder{color:#bbb;}
+    .combo-input::placeholder{color:#6b6b6b;}
     .combo-input:focus{border-color:#673147;box-shadow:0 0 0 3px rgba(103,49,71,.1);}
     .combo-input.open{border-radius:7px 7px 0 0;border-bottom-color:transparent;}
     .combo-dropdown{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid #673147;border-top:none;border-radius:0 0 7px 7px;max-height:220px;overflow-y:auto;z-index:300;box-shadow:0 8px 20px rgba(0,0,0,.12);}
@@ -78,13 +78,13 @@
     .combo-option{padding:10px 13px;cursor:pointer;font-size:14px;color:#333;transition:background .12s;}
     .combo-option.combo-section,.combo-section-header{padding:6px 13px 4px;font-size:10px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.6px;cursor:default;background:#fafafa;}
     .combo-option:hover:not(.combo-section){background:#eef0fb;color:#673147;}
-    .combo-no-match{padding:10px 13px;font-size:13px;color:#bbb;font-style:italic;cursor:default;}
+    .combo-no-match{padding:10px 13px;font-size:13px;color:#6b6b6b;font-style:italic;cursor:default;}
     .filter-section-divider{width:100%;border:none;border-top:1px dashed #e0e0e0;margin:10px 0 4px;}
     .btn-primary{padding:10px 22px;background:transparent;color:#673147;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,color .18s;border:none;}
     .btn-primary:hover{background:#673147;color:#fff;}
     .btn-pdf{padding:10px 18px;background:#43a047;color:#fff;border-radius:7px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
     .btn-pdf:hover{background:#2e7d32;}
-    .tr-hint{font-size:12px;color:#888;line-height:1.5;margin-top:8px;}
+    .tr-hint{font-size:12px;color:#6b6b6b;line-height:1.5;margin-top:8px;}
     .tr-msg{margin:0 0 14px;padding:10px 14px;border-radius:7px;background:#fdecea;border:1px solid #f5c2c0;color:#8a1c16;font-size:13.5px;}
     .tr-msg.info{background:#eef4fb;border-color:#cfdff2;color:#274a73;}
     .tr-aibar{margin:0 0 16px;padding:12px 14px;border-radius:8px;background:#fff8e6;border:1px solid #f0dca0;color:#5c4a12;font-size:13px;line-height:1.55;display:flex;flex-direction:column;gap:10px;}
@@ -92,7 +92,7 @@
     @media print{.tr-aibar,.tr-msg{display:none !important;}}
     .rpt-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
     .rpt-actions-title{font-size:15px;font-weight:700;color:#673147;}
-    .empty-msg{text-align:center;padding:32px;color:#bbb;font-size:13px;}
+    .empty-msg{text-align:center;padding:32px;color:#6b6b6b;font-size:13px;}
     ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:#d0d0d0;border-radius:3px;}
     .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);}
 
@@ -146,7 +146,7 @@
     .btn-letter-text { font-size:13px; background:transparent; color:#673147; border:1px solid #c5a0b5; border-radius:6px; padding:6px 14px; cursor:pointer; font-weight:600; transition:background .15s, color .15s, border-color .15s; }
     .btn-letter-text:hover { background:#673147; color:#fff; border-color:#673147; }
 
-    .lt-hint{font-size:12px;color:#888;line-height:1.6;margin-bottom:14px;}
+    .lt-hint{font-size:12px;color:#676767;line-height:1.6;margin-bottom:14px;}
     .lt-hint code{background:#f3eef1;color:#673147;padding:1px 5px;border-radius:3px;font-size:11.5px;}
     .lt-label{font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.4px;margin:14px 0 6px;}
     .lt-toolbar{display:flex;gap:4px;flex-wrap:wrap;padding:6px 8px;border:1px solid #ddd;border-bottom:none;border-radius:7px 7px 0 0;background:#f9f9f9;}
@@ -235,12 +235,12 @@
           <div>
             <input type="text" id="ltSigName" maxlength="200" placeholder="Church name (default)"
                    style="width:100%;padding:8px 10px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:13px;font-family:inherit;" />
-            <div style="font-size:11px;color:#888;margin-top:3px;">Name — leave blank to print your church name.</div>
+            <div style="font-size:11px;color:#676767;margin-top:3px;">Name — leave blank to print your church name.</div>
           </div>
           <div>
             <input type="text" id="ltSigTitle" maxlength="200" placeholder="Finance Department (default)"
                    style="width:100%;padding:8px 10px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:13px;font-family:inherit;" />
-            <div style="font-size:11px;color:#888;margin-top:3px;">Title — leave blank for "Finance Department".</div>
+            <div style="font-size:11px;color:#676767;margin-top:3px;">Title — leave blank for "Finance Department".</div>
           </div>
         </div>
 
@@ -255,7 +255,7 @@
         <div class="form-grid">
           <div class="field">
             <label>Financial Year</label>
-            <select id="yearSelect"></select>
+            <select id="yearSelect" aria-label="Financial Year"></select>
           </div>
           <div class="field">
             <label for="contributorType">Contributors to include</label>
@@ -278,7 +278,7 @@
         <hr class="filter-section-divider"/>
         <div class="form-grid" style="margin-top:6px;">
           <div class="field">
-            <label>Contributor <span style="font-weight:400;text-transform:none;color:#aaa;">(optional — leave blank for everyone in the selection above)</span></label>
+            <label>Contributor <span style="font-weight:400;text-transform:none;color:#6b6b6b;">(optional — leave blank for everyone in the selection above)</span></label>
             <div class="combo-wrap">
               <input type="text" id="contributorInput" class="combo-input"
                      placeholder="Search member or guest contributor…"

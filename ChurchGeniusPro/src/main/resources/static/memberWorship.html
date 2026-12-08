@@ -72,7 +72,7 @@
     /* ── Controls row ── */
     .ctrl-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid #f0e8ec;}
     .ctrl-group{display:flex;flex-direction:column;gap:4px;}
-    .ctrl-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.4px;}
+    .ctrl-label{font-size:11px;font-weight:700;color:#6b6b6b;text-transform:uppercase;letter-spacing:.4px;}
     .ctrl-input{padding:7px 10px;border:1.5px solid #e0d0d8;border-radius:7px;font-size:13px;color:#333;outline:none;font-family:inherit;background:#fff;}
     .ctrl-input:focus{border-color:#673147;box-shadow:0 0 0 2px rgba(103,49,71,.1);}
 
@@ -96,7 +96,7 @@
     .instrument-header{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#faf5f8;border-bottom:1px solid #ede0e6;}
     .instrument-name{font-size:13px;font-weight:700;color:#673147;flex:1;}
     .instrument-body{padding:10px 12px;display:flex;flex-direction:column;gap:4px;}
-    .empty-hint{font-size:12px;color:#bbb;font-style:italic;padding:4px 0;}
+    .empty-hint{font-size:12px;color:#6b6b6b;font-style:italic;padding:4px 0;}
     .rotation-hint{display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:11px;color:#7b5e67;background:#fdf3f6;border:1px solid #ecdde4;border-radius:6px;padding:6px 9px;line-height:1.4;}
     /* ── Skip-dates picker ── */
     .skip-dates-bar{padding:10px 16px 14px;border-top:1px solid #f0e8ec;background:#fdf9fb;}
@@ -104,11 +104,11 @@
     .skip-dates-chips{display:flex;flex-wrap:wrap;gap:6px;}
     .skip-chip{font-size:12px;padding:4px 11px;border-radius:14px;border:1px solid #c5a8b8;background:#fff;cursor:pointer;color:#555;transition:all .15s;}
     .skip-chip.skipped{background:#673147;color:#fff;border-color:#4a235a;text-decoration:line-through;}
-    .skip-dates-hint{font-size:11px;color:#aaa;margin-top:6px;}
+    .skip-dates-hint{font-size:11px;color:#6b6b6b;margin-top:6px;}
     /* ── Skipped rows in pivot table ── */
-    tr.row-skipped td{background:#f5f5f5 !important;color:#bbb;font-style:italic;}
-    tr.row-skipped .pivot-date-cell{color:#bbb;}
-    .skip-row-btn{font-size:11px;background:none;border:1px dashed #ccc;border-radius:5px;padding:2px 7px;cursor:pointer;color:#aaa;margin-top:4px;display:block;width:100%;}
+    tr.row-skipped td{background:#f5f5f5 !important;color:#6b6b6b;font-style:italic;}
+    tr.row-skipped .pivot-date-cell{color:#6b6b6b;}
+    .skip-row-btn{font-size:11px;background:none;border:1px dashed #ccc;border-radius:5px;padding:2px 7px;cursor:pointer;color:#6b6b6b;margin-top:4px;display:block;width:100%;}
     .skip-row-btn:hover{border-color:#e53935;color:#e53935;}
     .skip-row-btn.unskip{border-color:#43a047;color:#43a047;}
     .skip-row-btn.unskip:hover{background:#e8f5e9;}
@@ -143,7 +143,7 @@
     .song-lib-chip{display:inline-flex;align-items:center;background:#fff;border:1px solid #d4c2cc;border-radius:8px;padding:4px 10px;font-size:12px;color:#555;cursor:grab;gap:4px;user-select:none;}
     .song-lib-chip:hover{background:#f0e8ec;border-color:#673147;}
     /* lib-chip = styled pill used inside weekSongMgr library palette */
-    .song-lib-palette-label{width:100%;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;}
+    .song-lib-palette-label{width:100%;font-size:11px;font-weight:700;color:#6b6b6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;}
     .lib-chip{display:inline-flex;align-items:center;background:#fff;border:1px solid #d4c2cc;border-radius:8px;padding:4px 10px;font-size:12px;color:#555;cursor:grab;gap:4px;user-select:none;transition:background .12s,border-color .12s;}
     .lib-chip:hover{background:#f0e8ec;border-color:#673147;color:#673147;}
     .lib-chip-heading{background:#f5f0f2;font-weight:700;color:#673147;border-color:#c5a8b8;}
@@ -156,7 +156,7 @@
     .song-mgr-modal{background:#fff;border-radius:16px;width:620px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;}
     .song-mgr-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #f0e8ec;background:#fdf8fb;flex-shrink:0;}
     .song-mgr-title{font-size:15px;font-weight:700;color:#673147;}
-    .song-mgr-close{font-size:20px;color:#999;padding:2px 6px;border-radius:5px;}
+    .song-mgr-close{font-size:20px;color:#6b6b6b;padding:2px 6px;border-radius:5px;}
     .song-mgr-close:hover{background:#f0e8ec;color:#673147;}
     .song-mgr-toolbar{display:flex;gap:8px;padding:12px 18px;border-bottom:1px solid #f0e8ec;background:#fdf8fb;flex-wrap:wrap;flex-shrink:0;}
     .song-mgr-input{flex:1;min-width:160px;padding:7px 11px;border:1.5px solid #e0d0d8;border-radius:7px;font-size:13px;font-family:inherit;outline:none;}
@@ -168,12 +168,12 @@
     .song-mgr-item.heading-item{background:#f5f0f2;font-weight:700;color:#673147;}
     .song-mgr-drag-handle{color:#ccc;font-size:14px;cursor:grab;flex-shrink:0;}
     .song-mgr-item-title{flex:1;font-size:13px;}
-    .song-mgr-item-type{font-size:10px;color:#aaa;padding:1px 6px;border-radius:6px;background:#f0f0f0;flex-shrink:0;}
+    .song-mgr-item-type{font-size:10px;color:#6b6b6b;padding:1px 6px;border-radius:6px;background:#f0f0f0;flex-shrink:0;}
     .song-mgr-item-del{font-size:14px;color:#ccc;padding:2px 5px;border-radius:5px;flex-shrink:0;}
     .song-mgr-item-del:hover{background:#ffebee;color:#c62828;}
-    .song-mgr-empty{text-align:center;padding:24px;color:#bbb;font-size:13px;}
+    .song-mgr-empty{text-align:center;padding:24px;color:#6b6b6b;font-size:13px;}
     .song-mgr-footer{padding:12px 18px;border-top:1px solid #f0e8ec;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;background:#fdf8fb;flex-wrap:wrap;gap:8px;}
-    .song-mgr-count{font-size:12px;color:#999;}
+    .song-mgr-count{font-size:12px;color:#6b6b6b;}
     .drag-over-item{background:#f0e8ec !important;border-color:#673147 !important;}
 
     /* ── Modal (add group/instrument/member) ── */
@@ -191,14 +191,14 @@
     .msearch-selected{display:flex;align-items:center;justify-content:space-between;gap:8px;
       background:#f0e8ec;border:1.5px solid #c5a8b8;border-radius:8px;padding:8px 12px;
       font-size:14px;font-weight:600;color:#673147;cursor:default;}
-    .msearch-selected-rm{cursor:pointer;color:#999;font-size:16px;line-height:1;padding:0 2px;border-radius:4px;}
+    .msearch-selected-rm{cursor:pointer;color:#6b6b6b;font-size:16px;line-height:1;padding:0 2px;border-radius:4px;}
     .msearch-selected-rm:hover{background:#f5c0c0;color:#c62828;}
     .msearch-input-wrap{position:relative;}
     .msearch-input{width:100%;padding:9px 36px 9px 12px;border:1.5px solid #e0e0e0;border-radius:8px;
       font-size:14px;outline:none;font-family:inherit;box-sizing:border-box;}
     .msearch-input:focus{border-color:#673147;box-shadow:0 0 0 2px rgba(103,49,71,.1);}
     .msearch-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);
-      cursor:pointer;color:#bbb;font-size:16px;line-height:1;}
+      cursor:pointer;color:#6b6b6b;font-size:16px;line-height:1;}
     .msearch-clear:hover{color:#673147;}
     .msearch-list{border:1.5px solid #e0d0d8;border-top:none;border-radius:0 0 8px 8px;
       background:#fff;max-height:210px;overflow-y:auto;box-shadow:0 6px 18px rgba(0,0,0,.1);}
@@ -209,8 +209,8 @@
     .msearch-item .msearch-avatar{width:26px;height:26px;border-radius:50%;background:#e8d0d8;
       display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
       color:#673147;flex-shrink:0;}
-    .msearch-empty{padding:14px;font-size:13px;color:#aaa;text-align:center;}
-    .msearch-hint{font-size:11px;color:#aaa;margin-top:5px;}
+    .msearch-empty{padding:14px;font-size:13px;color:#6b6b6b;text-align:center;}
+    .msearch-hint{font-size:11px;color:#6b6b6b;margin-top:5px;}
 
     /* ── Auto-assignment pivot table ── */
     .auto-group-block{margin-bottom:28px;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);padding:18px 20px;}
@@ -236,12 +236,12 @@
     .member-chip:hover{background:#e6d4de;}
     .chip-del{background:none;border:none;cursor:pointer;font-size:13px;color:#b09aab;padding:0 1px;line-height:1;}
     .chip-del:hover{color:#e53935;}
-    .cell-add-btn{font-size:11px;background:none;border:1px dashed #c5a8b8;border-radius:6px;padding:2px 7px;cursor:pointer;color:#888;}
+    .cell-add-btn{font-size:11px;background:none;border:1px dashed #c5a8b8;border-radius:6px;padding:2px 7px;cursor:pointer;color:#6b6b6b;}
     .cell-add-btn:hover{border-color:#673147;color:#673147;background:#faf5f8;}
     .pivot-song-cell{min-width:100px;}
     .roster-drag-hint{font-size:10px;font-weight:400;color:#e0c8d4;}
     .roster-wrap{margin-top:14px;background:#faf5f8;border:1px solid #e8e0eb;border-radius:10px;padding:12px 14px;}
-    .roster-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;}
+    .roster-label{font-size:11px;font-weight:700;color:#6b6b6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;}
     .roster-instruments{display:flex;flex-wrap:wrap;gap:16px;}
     .roster-inst-block{min-width:140px;}
     .roster-inst-name{font-size:12px;font-weight:700;color:#673147;margin-bottom:6px;}
@@ -346,7 +346,7 @@
           Creates empty schedule rows for the chosen dates — nobody is assigned and no rotation runs. Fill each cell yourself with “+ Add” or by dragging from the roster.
         </div>
         <div class="card-body" id="manualAssignmentArea" style="min-height:60px;">
-          <p style="color:#888;margin:12px 0;">Loading…</p>
+          <p style="color:#6b6b6b;margin:12px 0;">Loading…</p>
         </div>
       </div>
     </div>
@@ -466,9 +466,9 @@
       <input type="text" class="modal-input" id="modalMemberManual" placeholder="Full name" />
     </div>
     <div class="modal-field">
-      <label class="modal-label">Rotation Order <span style="font-weight:400;color:#aaa;">(optional)</span></label>
+      <label class="modal-label">Rotation Order <span style="font-weight:400;color:#6b6b6b;">(optional)</span></label>
       <input type="number" class="modal-input" id="modalMemberOrder" placeholder="Leave blank = manual only" min="1" />
-      <div style="font-size:11px;color:#aaa;margin-top:4px;line-height:1.5;">
+      <div style="font-size:11px;color:#6b6b6b;margin-top:4px;line-height:1.5;">
         Leave blank to exclude from auto-assignment (manual use only).<br/>
         Set 1, 2, 3… to rotate one member per date in sequence.
       </div>
@@ -536,7 +536,7 @@
     </div>
     <div class="song-mgr-footer">
       <span class="song-mgr-count" id="songMgrCount"></span>
-      <span style="font-size:12px;color:#aaa;">Drag rows to reorder · Changes save immediately</span>
+      <span style="font-size:12px;color:#6b6b6b;">Drag rows to reorder · Changes save immediately</span>
     </div>
   </div>
 </div>
@@ -562,7 +562,7 @@
     </div>
     <div class="song-mgr-footer">
       <span class="song-mgr-count" id="weekSongMgrCount"></span>
-      <span style="font-size:12px;color:#aaa;">Drag rows to reorder · Changes save immediately</span>
+      <span style="font-size:12px;color:#6b6b6b;">Drag rows to reorder · Changes save immediately</span>
     </div>
   </div>
 </div>
@@ -691,7 +691,7 @@ async function loadGroups() {
 function renderGroups() {
   const container = document.getElementById('groupList');
   if (!groups.length) {
-    container.innerHTML = '<div style="color:#bbb;font-size:13px;">No groups yet. Click "+ Add Group" to create one.</div>';
+    container.innerHTML = '<div style="color:#6b6b6b;font-size:13px;">No groups yet. Click "+ Add Group" to create one.</div>';
     return;
   }
   container.innerHTML = groups.map(g => renderGroupCard(g)).join('');
@@ -1268,7 +1268,7 @@ function renderManualSchedule() {
   const visible = (manualRows || []).filter(r => !r.assignmentDate || r.assignmentDate >= todayIso);
 
   if (!visible.length) {
-    wrap.innerHTML = '<p style="color:#888;margin:12px 0;" id="manualEmpty">No manual assignments yet. Use “+ Add Empty Dates” above to create schedule rows, then assign members by hand.</p>';
+    wrap.innerHTML = '<p style="color:#6b6b6b;margin:12px 0;" id="manualEmpty">No manual assignments yet. Use “+ Add Empty Dates” above to create schedule rows, then assign members by hand.</p>';
     return;
   }
 
@@ -2322,7 +2322,7 @@ function renderInlineSongs(groupId, dateStr, songs, sched = 'auto') {
 function renderSongLibraryBlock(groupId) {
   return `<div class="song-lib-block" id="songLibBlock_${groupId}">
     <div class="song-lib-header">
-      <span class="song-lib-title">📚 Song Library <span style="font-size:11px;font-weight:400;color:#888">(shared across all weeks)</span></span>
+      <span class="song-lib-title">📚 Song Library <span style="font-size:11px;font-weight:400;color:#6b6b6b">(shared across all weeks)</span></span>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <input type="file" id="libFile_${groupId}" accept=".docx,.pdf,.txt" style="display:none"
           onchange="uploadLibraryDoc(${groupId},this)" />

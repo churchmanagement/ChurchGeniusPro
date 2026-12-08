@@ -77,7 +77,7 @@
     .upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .upload-icon { font-size: 40px; margin-bottom: 12px; }
     .upload-label { font-size: 15px; font-weight: 600; color: #673147; margin-bottom: 6px; }
-    .upload-hint { font-size: 13px; color: #aaa; }
+    .upload-hint { font-size: 13px; color: #6b6b6b; }
 
     /* Preview */
     .preview-wrap { display: none; margin: 24px 0; text-align: center; }
@@ -87,14 +87,14 @@
       border: 1.5px solid #dde0ec; border-radius: 10px; padding: 8px;
       background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.06);
     }
-    .preview-name { font-size: 13px; color: #888; margin-top: 8px; }
+    .preview-name { font-size: 13px; color: #6b6b6b; margin-top: 8px; }
 
     /* Actions */
     .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
     .btn-upload { padding: 11px 28px; background: #673147; color: #fff; font-size: 14px; font-weight: 600; border-radius: 8px; transition: background .2s; }
     .btn-upload:hover { background: #4f2538; }
     .btn-upload:disabled { opacity: .6; cursor: not-allowed; }
-    .btn-remove { padding: 11px 22px; background: #fff; color: #e53935; font-size: 14px; font-weight: 600; border: 1.5px solid #e53935; border-radius: 8px; transition: background .2s; display: none; }
+    .btn-remove { padding: 11px 22px; background: #fff; color: #d03430; font-size: 14px; font-weight: 600; border: 1.5px solid #e53935; border-radius: 8px; transition: background .2s; display: none; }
     .btn-remove:hover { background: #fff5f5; }
     .btn-remove.visible { display: inline-flex; }
 
@@ -148,7 +148,7 @@
                ondragover="event.preventDefault();this.classList.add('drag-over')"
                ondragleave="this.classList.remove('drag-over')"
                ondrop="handleDrop(event)">
-            <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(this)" />
+            <input type="file" id="fileInput" aria-label="Choose a logo image" accept="image/*" onchange="handleFileSelect(this)" />
             <div class="upload-icon">📤</div>
             <div class="upload-label">Click or drag an image here</div>
             <div class="upload-hint">PNG, JPG, GIF or WebP · Recommended: square · Max 5 MB</div>
@@ -210,7 +210,7 @@
             </div>
           </div>
 
-          <h2 style="margin-top:28px;">Website &amp; Social Media <span style="font-weight:400;color:#999;font-size:12px;">(optional)</span></h2>
+          <h2 style="margin-top:28px;">Website &amp; Social Media <span style="font-weight:400;color:#6b6b6b;font-size:12px;">(optional)</span></h2>
           <div class="cp-field">
             <label for="cpWebsite">Website URL</label>
             <input type="url" id="cpWebsite" placeholder="https://yourchurch.org" />

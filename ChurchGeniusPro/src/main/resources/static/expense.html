@@ -66,8 +66,8 @@
       border-radius: 20px; padding: 7px 16px;
     }
     .search-wrap input { border: none; background: none; outline: none; font-size: 13px; color: #333; width: 185px; }
-    .search-wrap input::placeholder { color: #bbb; }
-    .search-icon { color: #bbb; font-size: 14px; }
+    .search-wrap input::placeholder { color: #6b6b6b; }
+    .search-icon { color: #6b6b6b; font-size: 14px; }
     .tb-link    { font-size: 13px; color: #555; }
     .tb-link:hover { color: #673147; }
     .tb-dropdown { font-size: 13px; color: #673147; font-weight: 600; display: flex; align-items: center; gap: 3px; }
@@ -82,7 +82,7 @@
     /* ── Page header ─────────────────────────────────────── */
     .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
     .page-title  { font-size: 22px; font-weight: 700; color: #673147; }
-    .page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
     .date-badge {
       background: #e8eaf6; border: 1px solid #c5cae9; border-radius: 20px;
       padding: 7px 16px; font-size: 13px; font-weight: 600; color: #673147;
@@ -136,7 +136,7 @@
       background: #fff; font-family: inherit;
     }
     .form-group input::placeholder,
-    .form-group textarea::placeholder { color: #bbb; }
+    .form-group textarea::placeholder { color: #6b6b6b; }
     .form-group input:focus,
     .form-group select:focus,
     .form-group textarea:focus { border-color: #673147; box-shadow: 0 0 0 3px rgba(103,49,71,.1); }
@@ -155,12 +155,12 @@
       transition: border-color .2s, box-shadow .2s;
       background: #fff; font-family: inherit;
     }
-    .combo-input::placeholder { color: #bbb; }
+    .combo-input::placeholder { color: #6b6b6b; }
     .combo-input:focus { border-color: #673147; box-shadow: 0 0 0 3px rgba(103,49,71,.1); }
     .combo-input.invalid { border-color: #e53935; }
     .combo-icon {
       position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      color: #bbb; font-size: 14px; pointer-events: none;
+      color: #6b6b6b; font-size: 14px; pointer-events: none;
     }
     .combo-dropdown {
       position: absolute; top: calc(100% + 4px); left: 0; right: 0;
@@ -173,7 +173,7 @@
       padding: 9px 13px; font-size: 14px; color: #333; cursor: pointer;
     }
     .combo-option:hover { background: #e8eaf6; color: #673147; }
-    .combo-empty { padding: 9px 13px; font-size: 13px; color: #aaa; font-style: italic; }
+    .combo-empty { padding: 9px 13px; font-size: 13px; color: #6b6b6b; font-style: italic; }
 
     /* ── Form actions ─────────────────────────────────────── */
     .form-actions { display: flex; gap: 12px; margin-top: 20px; justify-content: flex-end; }
@@ -213,7 +213,7 @@
     .expense-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .expense-table th {
       text-align: left; padding: 11px 14px;
-      font-size: 11px; font-weight: 700; color: #888;
+      font-size: 11px; font-weight: 700; color: #6b6b6b;
       text-transform: uppercase; letter-spacing: .5px;
       border-bottom: 2px solid #f0f0f0; white-space: nowrap;
     }
@@ -250,7 +250,7 @@
     .btn-delete:hover  { background: #673147; color: #fff; border-color: #673147; }
 
     /* ── Empty state ─────────────────────────────────────── */
-    .empty-state { text-align: center; padding: 52px 20px; color: #bbb; }
+    .empty-state { text-align: center; padding: 52px 20px; color: #6b6b6b; }
     .empty-icon  { font-size: 44px; margin-bottom: 14px; }
     .empty-text  { font-size: 14px; }
 
@@ -348,7 +348,7 @@
           <!-- Fund (Main Source) -->
           <div class="form-group">
             <label>Fund (eg:Tithe) <span class="required-star">*</span></label>
-            <select id="fFund">
+            <select id="fFund" aria-label="Fund">
               <option value="">— Select Fund —</option>
             </select>
             <span class="field-hint" id="fFundHint"></span>
@@ -357,14 +357,14 @@
           <!-- Date -->
           <div class="form-group">
             <label>Date <span class="required-star">*</span></label>
-            <input type="date" id="fDate" />
+            <input type="date" id="fDate" aria-label="Date" />
             <span class="field-hint" id="fDateHint"></span>
           </div>
 
           <!-- Method -->
           <div class="form-group">
             <label>Method (eg:Cash) <span class="required-star">*</span></label>
-            <select id="fMethod">
+            <select id="fMethod" aria-label="Payment method">
               <option value="">— Select Method —</option>
             </select>
             <span class="field-hint" id="fMethodHint"></span>
@@ -1094,21 +1094,21 @@ window.CGP_PAGE = { activePage: 'accounting/expense', pageTitle: 'Expense', open
   .cs-modal{background:#fff;border-radius:14px;width:640px;max-width:100%;box-shadow:0 22px 60px rgba(0,0,0,.32);overflow:hidden;}
   .cs-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #eee;}
   .cs-title{font-size:16px;font-weight:700;color:#673147;}
-  .cs-x{border:none;background:none;font-size:22px;color:#999;cursor:pointer;line-height:1;}
+  .cs-x{border:none;background:none;font-size:22px;color:#6b6b6b;cursor:pointer;line-height:1;}
   .cs-body{padding:18px 20px;}
   .cs-drop{border:2px dashed #d6c2cd;border-radius:12px;padding:26px 18px;text-align:center;color:#7a6a72;background:#fbf6f8;}
   .cs-opts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
   .cs-opt{display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:9px;border:1.5px solid #673147;
     background:#fff;color:#673147;font-size:13.5px;font-weight:600;cursor:pointer;}
   .cs-opt:hover{background:#f3e9ef;}
-  .cs-note{font-size:12px;color:#999;margin-top:12px;text-align:center;}
-  .cs-spin{text-align:center;padding:26px;color:#888;font-size:14px;}
+  .cs-note{font-size:12px;color:#6b6b6b;margin-top:12px;text-align:center;}
+  .cs-spin{text-align:center;padding:26px;color:#6b6b6b;font-size:14px;}
   .cs-bar{height:6px;border-radius:4px;background:#eee;overflow:hidden;margin:12px auto 0;max-width:260px;}
   .cs-bar > i{display:block;height:100%;width:0;background:#673147;transition:width .2s;}
   .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
   .cs-field{display:flex;flex-direction:column;gap:4px;}
   .cs-field.full{grid-column:1/-1;}
-  .cs-field label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center;}
+  .cs-field label{font-size:11px;font-weight:700;color:#6b6b6b;text-transform:uppercase;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center;}
   .cs-field input,.cs-field select{padding:9px 11px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:14px;color:#333;outline:none;background:#fff;}
   .cs-field input:focus,.cs-field select:focus{border-color:#673147;}
   .cs-field.low input{border-color:#e6a23c;background:#fff9ef;}

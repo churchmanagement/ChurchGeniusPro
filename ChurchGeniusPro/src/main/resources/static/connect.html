@@ -41,15 +41,15 @@
         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"
                aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;opacity:0;" />
         <div class="sect">Personal Information</div>
-        <div class="row"><div><label>First Name</label><input id="firstName" /></div><div><label>Last Name</label><input id="lastName" /></div></div>
-        <label>Email Address</label><input id="email" type="email" />
-        <label>Phone Number</label><input id="phone" type="tel" />
-        <label>Address</label><input id="address" />
+        <div class="row"><div><label>First Name</label><input id="firstName" aria-label="First Name" /></div><div><label>Last Name</label><input id="lastName" aria-label="Last Name" /></div></div>
+        <label>Email Address</label><input id="email" aria-label="Email Address" type="email" />
+        <label>Phone Number</label><input id="phone" aria-label="Phone Number" type="tel" />
+        <label>Address</label><input id="address" aria-label="Address" />
         <div class="row">
-          <div><label>Gender</label><select id="gender"><option value="">—</option><option>Male</option><option>Female</option></select></div>
-          <div><label>Marital Status</label><select id="maritalStatus"><option value="">—</option><option>Single</option><option>Married</option><option>Other</option></select></div>
+          <div><label>Gender</label><select id="gender" aria-label="Gender"><option value="">—</option><option>Male</option><option>Female</option></select></div>
+          <div><label>Marital Status</label><select id="maritalStatus" aria-label="Marital Status"><option value="">—</option><option>Single</option><option>Married</option><option>Other</option></select></div>
         </div>
-        <label>Birth Date</label><input id="birthDate" type="date" />
+        <label>Birth Date</label><input id="birthDate" aria-label="Birth Date" type="date" />
 
         <div class="sect">Contact Preferences</div>
         <div class="prefs">
@@ -59,7 +59,7 @@
         </div>
 
         <div class="sect">Additional Information</div>
-        <label>How Did You Hear About Us?</label><input id="howHeard" />
+        <label>How Did You Hear About Us?</label><input id="howHeard" aria-label="How Did You Hear About Us?" />
 
         <button class="btn" type="submit" id="submitBtn">Submit</button>
         <div id="msg" class="msg"></div>

@@ -12,7 +12,7 @@
     button { cursor:pointer; font-family:inherit; border:none; background:none; }
     body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f6fa; color:#333; }
     .page-title { font-size:20px; font-weight:800; color:#1e2139; }
-    .page-subtitle { font-size:13px; color:#9fa8c4; margin:2px 0 18px; }
+    .page-subtitle { font-size:13px; color:#696f81; margin:2px 0 18px; }
     .card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:20px; overflow:hidden; }
     .card-header { display:flex; align-items:center; gap:10px; padding:13px 20px; border-bottom:1px solid #eef0f6; background:#fafbfe; }
     .card-header h2 { font-size:14px; font-weight:700; color:#1e2139; flex:1; }
@@ -33,13 +33,13 @@
     .perm-list { display:flex; flex-wrap:wrap; gap:10px; }
     .perm-list label { font-weight:500; display:flex; align-items:center; gap:5px; font-size:12.5px; }
     table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    th { background:#f5f6fb; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#9fa8c4; padding:9px 10px; text-align:left; border-bottom:2px solid #eef0f8; }
+    th { background:#f5f6fb; font-size:10px; text-transform:uppercase; letter-spacing:.4px; color:#696f81; padding:9px 10px; text-align:left; border-bottom:2px solid #eef0f8; }
     td { padding:9px 10px; border-bottom:1px solid #f3f4f9; vertical-align:middle; }
     .pill { display:inline-block; padding:2px 9px; border-radius:11px; font-size:11px; font-weight:700; }
     .pill.on { background:#e8f5e9; color:#2e7d32; } .pill.off { background:#fdecea; color:#c62828; }
     .feedback { padding:10px 16px; border-radius:9px; font-size:13px; margin-bottom:16px; display:none; }
     .feedback.ok { display:block; background:#e8f5e9; color:#2e7d32; } .feedback.err { display:block; background:#ffebee; color:#c62828; }
-    .muted { color:#8a8a8a; font-size:12px; }
+    .muted { color:#6b6b6b; font-size:12px; }
     .nfc-row { display:flex; gap:8px; align-items:stretch; }
     .nfc-row input { flex:1; }
     @media (max-width:640px){ .grid{ grid-template-columns:1fr; } .field.full{ grid-column:span 1; } }
@@ -74,19 +74,19 @@
             <div class="field"><label>Email <span class="muted">(for OTP)</span></label><input type="email" id="email" placeholder="email@example.com" /></div>
             <div class="field"><label>Phone</label><input type="text" id="phone" placeholder="(optional)" /></div>
             <div class="field"><label>Link to user <span class="muted">(optional)</span></label>
-              <select id="userId"><option value="">— none —</option></select></div>
+              <select id="userId" aria-label="Link to user (optional)"><option value="">— none —</option></select></div>
             <div class="field"><label>Session role</label>
-              <select id="role"><option value="User">User</option><option value="Admin">Admin</option></select></div>
+              <select id="role" aria-label="Session role"><option value="User">User</option><option value="Admin">Admin</option></select></div>
             <div class="field"><label>6-digit PIN <span class="muted">(when PIN required)</span></label>
               <input type="text" id="pin" inputmode="numeric" maxlength="6" placeholder="••••••" /></div>
             <div class="field"><label>Factors</label>
               <div style="display:flex;gap:16px;align-items:center;padding-top:6px;">
-                <span class="toggle"><input type="checkbox" id="requirePin" checked> Require PIN</span>
-                <span class="toggle"><input type="checkbox" id="requireOtp" checked> Require email OTP</span>
+                <span class="toggle"><input type="checkbox" id="requirePin" aria-label="Require PIN" checked> Require PIN</span>
+                <span class="toggle"><input type="checkbox" id="requireOtp" aria-label="Require email OTP" checked> Require email OTP</span>
               </div>
             </div>
-            <div class="field"><label>Valid from</label><input type="datetime-local" id="validFrom" /></div>
-            <div class="field"><label>Valid until</label><input type="datetime-local" id="validUntil" /></div>
+            <div class="field"><label>Valid from</label><input type="datetime-local" id="validFrom" aria-label="Valid from" /></div>
+            <div class="field"><label>Valid until</label><input type="datetime-local" id="validUntil" aria-label="Valid until" /></div>
             <div class="field full"><label>Allowed pages</label><div class="perm-list" id="permList"></div></div>
           </div>
           <div style="margin-top:18px;display:flex;gap:10px;">
@@ -102,7 +102,7 @@
         <div class="card-body" style="overflow:auto;">
           <table>
             <thead><tr><th>Holder</th><th>Serial</th><th>Email</th><th>Factors</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody id="rows"><tr><td colspan="6" style="text-align:center;color:#aaa;padding:14px;">No tags registered yet.</td></tr></tbody>
+            <tbody id="rows"><tr><td colspan="6" style="text-align:center;color:#6b6b6b;padding:14px;">No tags registered yet.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -113,7 +113,7 @@
         <div class="card-body" style="overflow:auto;max-height:42vh;">
           <table>
             <thead><tr><th>When</th><th>Holder</th><th>Serial</th><th>IP</th><th>Status</th><th>Detail</th></tr></thead>
-            <tbody id="histRows"><tr><td colspan="6" style="text-align:center;color:#aaa;padding:14px;">No NTAG logins yet.</td></tr></tbody>
+            <tbody id="histRows"><tr><td colspan="6" style="text-align:center;color:#6b6b6b;padding:14px;">No NTAG logins yet.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -206,7 +206,7 @@
   async function loadList() {
     try { LIST = await (await fetch('/api/ntag')).json(); } catch { LIST = []; }
     const tb = document.getElementById('rows');
-    if (!LIST.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:14px;">No tags registered yet.</td></tr>'; return; }
+    if (!LIST.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#6b6b6b;padding:14px;">No tags registered yet.</td></tr>'; return; }
     tb.innerHTML = LIST.map(c => {
       const revoked = c.status === 'Revoked';
       const status = revoked ? '<span class="pill off">Revoked</span>' : (c.ntagEnabled ? '<span class="pill on">Enabled</span>' : '<span class="pill off">Disabled</span>');
@@ -255,7 +255,7 @@
   async function fetchHist(url){ try { return await (await fetch(url)).json(); } catch { return []; } }
   function renderHistory(rows) {
     const tb = document.getElementById('histRows');
-    if (!rows || !rows.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:14px;">No NTAG logins yet.</td></tr>'; return; }
+    if (!rows || !rows.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#6b6b6b;padding:14px;">No NTAG logins yet.</td></tr>'; return; }
     const cls = s => s==='SUCCESS'?'on':'off';
     tb.innerHTML = rows.map(h => `<tr>
       <td>${h.time?esc(new Date(h.time).toLocaleString()):'—'}</td>

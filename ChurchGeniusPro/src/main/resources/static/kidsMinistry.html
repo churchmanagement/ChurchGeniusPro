@@ -29,7 +29,7 @@
     .tab-bar { display:flex; gap:4px; margin-bottom:20px; background:#fff;
       border-radius:10px; padding:6px; box-shadow:0 2px 8px rgba(0,0,0,.06); flex-wrap:wrap; }
     .tab-btn { padding:8px 18px; border-radius:7px; font-size:13px; font-weight:600;
-      color:#888; transition:background .15s,color .15s; }
+      color:#6b6b6b; transition:background .15s,color .15s; }
     .tab-btn.active { background:#673147; color:#fff; }
     .tab-btn:hover:not(.active) { background:#f0e8ec; color:#673147; }
     .tab-pane { display:none; } .tab-pane.active { display:block; }
@@ -43,7 +43,7 @@
     .stat-card { background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.07);
       padding:18px 20px; display:flex; flex-direction:column; gap:4px; }
     .stat-num { font-size:28px; font-weight:800; color:#673147; }
-    .stat-label { font-size:12px; color:#888; font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+    .stat-label { font-size:12px; color:#6b6b6b; font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
     /* ── Buttons ── */
     .btn { padding:7px 16px; border-radius:8px; font-size:13px; font-weight:600;
       transition:background .15s; border:none; cursor:pointer; }
@@ -67,7 +67,7 @@
     .item-row { display:flex; align-items:center; gap:8px; padding:8px 12px;
       border:1px solid #ece6ee; border-radius:8px; margin-bottom:6px; background:#fdfafd; }
     .item-name { flex:1; font-size:13px; font-weight:600; }
-    .item-sub  { font-size:11px; color:#888; }
+    .item-sub  { font-size:11px; color:#6b6b6b; }
     .chip { display:inline-block; background:#f0e8ec; color:#673147; border-radius:10px;
       padding:2px 10px; font-size:11px; font-weight:600; }
     .chip-green { background:#e8f5e9; color:#2e7d32; }
@@ -123,9 +123,9 @@
     .km-member-option:last-child { border-bottom:none; }
     .km-member-option:hover, .km-member-option.focused { background:#f0e8ec; }
     .km-member-option .km-opt-name { font-weight:600; color:#333; }
-    .km-member-option .km-opt-sub { font-size:11px; color:#888; margin-top:1px; }
+    .km-member-option .km-opt-sub { font-size:11px; color:#6b6b6b; margin-top:1px; }
     .km-member-clear { position:absolute; right:10px; top:50%; transform:translateY(-50%);
-      font-size:16px; color:#aaa; cursor:pointer; line-height:1; display:none; }
+      font-size:16px; color:#6b6b6b; cursor:pointer; line-height:1; display:none; }
     .km-member-clear.visible { display:block; }
     .km-member-badge { display:inline-flex; align-items:center; gap:6px; background:#f0e8ec;
       color:#673147; border-radius:20px; padding:3px 10px; font-size:12px; font-weight:600;
@@ -133,7 +133,7 @@
     .km-member-badge-x { cursor:pointer; font-size:15px; line-height:1; color:#673147; opacity:.6; }
     .km-member-badge-x:hover { opacity:1; }
     /* ── Empty state ── */
-    .empty-state { text-align:center; padding:40px 20px; color:#aaa; font-size:14px; }
+    .empty-state { text-align:center; padding:40px 20px; color:#6b6b6b; font-size:14px; }
     .empty-icon { font-size:36px; margin-bottom:10px; }
     /* ── Compose modal ── */
     #composeModal .modal-box { max-width:520px; }
@@ -206,7 +206,7 @@
     .vol-dd-item { padding:9px 14px; cursor:pointer; }
     .vol-dd-item:hover { background:#f5f0f3; }
     .vol-dd-name { font-size:13px; font-weight:600; }
-    .vol-dd-meta { font-size:11px; color:#888; }
+    .vol-dd-meta { font-size:11px; color:#6b6b6b; }
     .vol-manual-btn { padding:9px 16px; border-radius:8px; background:transparent; color:#673147; border:1px solid #c5a0b5; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:.15s; }
     .vol-manual-btn:hover { background:#673147; color:#fff; }
     .vol-table-wrap { overflow-x:auto; margin-bottom:12px; }
@@ -306,7 +306,7 @@
     .ss-item-row { display:flex; align-items:center; gap:8px; padding:8px 10px;
       border:1px solid #ece6ee; border-radius:8px; margin-bottom:6px; background:#fdfafd; }
     .ss-item-name { flex:1; font-size:13px; font-weight:600; }
-    .ss-item-sub  { font-size:11px; color:#888; }
+    .ss-item-sub  { font-size:11px; color:#6b6b6b; }
     .ss-chip { display:inline-block; background:#f0e8ec; color:#673147; border-radius:10px;
       padding:2px 10px; font-size:11px; font-weight:600; }
     .ss-chip-green { background:#e8f5e9; color:#2e7d32; }
@@ -348,14 +348,14 @@
     .member-search-inner { display:flex; align-items:center; border:1.5px solid #ddd; border-radius:7px; overflow:hidden; transition:border-color .2s; background:#fff; }
     .member-search-inner:focus-within { border-color:#673147; }
     .member-search-inner input { flex:1; padding:8px 10px; border:none; outline:none; font-size:13px; color:#333; background:transparent; font-family:inherit; }
-    .member-search-clear { padding:4px 8px; font-size:14px; color:#bbb; cursor:pointer; line-height:1; }
+    .member-search-clear { padding:4px 8px; font-size:14px; color:#6b6b6b; cursor:pointer; line-height:1; }
     .member-search-clear:hover { color:#e53935; }
     .member-dd { position:absolute; top:calc(100% + 3px); left:0; right:0; background:#fff; border:1px solid #e0e0e0; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.12); max-height:200px; overflow-y:auto; z-index:6000; display:none; }
     .member-dd.open { display:block; }
     .member-dd-item { padding:8px 12px; font-size:13px; cursor:pointer; border-bottom:1px solid #f5f5f5; }
     .member-dd-item:last-child { border-bottom:none; }
     .member-dd-item:hover, .member-dd-item.hi { background:#f0e8ec; }
-    .member-dd-empty { padding:12px; font-size:13px; color:#bbb; text-align:center; }
+    .member-dd-empty { padding:12px; font-size:13px; color:#6b6b6b; text-align:center; }
     .member-badge { display:none; align-items:center; gap:6px; background:#f0e8ec; border-radius:20px; padding:4px 10px; margin-top:6px; font-size:13px; font-weight:600; color:#673147; }
     .member-badge.show { display:inline-flex; }
     .member-badge-rm { cursor:pointer; font-size:15px; color:#9e4060; line-height:1; }
@@ -513,7 +513,7 @@
            workflow, labels, codes, lookup, attendance), scoped to the
            logged-in church via an encrypted cid fetched at load. -->
       <div id="checkinFrameWrap" style="position:relative;width:100%;height:74vh;background:#faf7f9;">
-        <div id="checkinFrameLoading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;">Loading check-in station…</div>
+        <div id="checkinFrameLoading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b6b6b;font-size:13px;">Loading check-in station…</div>
         <iframe id="checkinFrame" title="Kids Check-In" style="width:100%;height:100%;border:0;display:none;"></iframe>
       </div>
     </div>
@@ -575,7 +575,7 @@
         <table class="vol-table">
           <thead><tr><th>Name</th><th>Roles</th><th>Status</th><th>Contact</th><th>Actions</th></tr></thead>
           <tbody id="kmVolTableBody">
-            <tr><td colspan="5" style="text-align:center;color:#aaa;padding:18px;">No volunteers assigned yet.</td></tr>
+            <tr><td colspan="5" style="text-align:center;color:#6b6b6b;padding:18px;">No volunteers assigned yet.</td></tr>
           </tbody>
         </table>
       </div>
@@ -595,18 +595,18 @@
         <button class="btn btn-secondary btn-sm" onclick="exportHistoryCsv()">⬇ Export CSV</button>
       </div>
       <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
-        <div><label style="font-size:11px;font-weight:600;color:#777;display:block;">Start Date</label>
+        <div><label style="font-size:11px;font-weight:600;color:#6b6b6b;display:block;">Start Date</label>
           <input type="date" id="histFrom" style="padding:5px 8px;border-radius:7px;border:1px solid #ddd;font-size:13px;"></div>
-        <div><label style="font-size:11px;font-weight:600;color:#777;display:block;">End Date</label>
+        <div><label style="font-size:11px;font-weight:600;color:#6b6b6b;display:block;">End Date</label>
           <input type="date" id="histTo" style="padding:5px 8px;border-radius:7px;border:1px solid #ddd;font-size:13px;"></div>
-        <div><label style="font-size:11px;font-weight:600;color:#777;display:block;">Sort</label>
+        <div><label style="font-size:11px;font-weight:600;color:#6b6b6b;display:block;">Sort</label>
           <select id="histSort" onchange="renderHistory()" style="padding:6px 8px;border-radius:7px;border:1px solid #ddd;font-size:13px;">
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
           </select></div>
         <button class="btn btn-primary btn-sm" onclick="loadHistory()">Apply</button>
         <div style="flex:1;min-width:180px;">
-          <label style="font-size:11px;font-weight:600;color:#777;display:block;">Search</label>
+          <label style="font-size:11px;font-weight:600;color:#6b6b6b;display:block;">Search</label>
           <input type="text" id="histSearch" placeholder="Child, parent, code, or barcode…" oninput="renderHistory()"
             style="width:100%;padding:6px 10px;border-radius:7px;border:1px solid #ddd;font-size:13px;"></div>
       </div>
@@ -643,7 +643,7 @@
         <span class="ss-card-title">Classes</span>
         <button class="ss-btn ss-btn-primary ss-btn-sm" onclick="openClassModal()">+ New Class</button>
       </div>
-      <div id="classList"><p style="color:#aaa;font-size:13px;">Loading…</p></div>
+      <div id="classList"><p style="color:#6b6b6b;font-size:13px;">Loading…</p></div>
     </div>
 
     <!-- Selected class detail -->
@@ -660,7 +660,7 @@
             <span style="font-size:13px;font-weight:700;color:#555;">👩‍🏫 Teachers</span>
             <button class="ss-btn ss-btn-secondary ss-btn-sm" onclick="openTeacherModal()">+ Add Teacher</button>
           </div>
-          <div id="teacherList"><p style="color:#aaa;font-size:12px;">Loading…</p></div>
+          <div id="teacherList"><p style="color:#6b6b6b;font-size:12px;">Loading…</p></div>
         </div>
         <hr class="section-divider" />
 
@@ -682,7 +682,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
             <span style="font-size:13px;font-weight:700;color:#555;">📎 Files</span>
             <span style="display:flex;align-items:center;gap:10px;">
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#777;cursor:pointer;"
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#6b6b6b;cursor:pointer;"
                      title="When ticked, students enrolled in this class can view, download and print the file from their profile.">
                 <input type="checkbox" id="fileShareStudents" checked style="width:auto;margin:0;" />
                 Visible to students
@@ -933,7 +933,7 @@
       <input type="email" id="studentEmailInput" placeholder="student or parent email"/>
     </div>
     <div id="hohEmailRow" style="display:none;margin-bottom:12px;">
-      <label style="font-size:12px;color:#888;">No email on file. Use Head of Household's email?</label>
+      <label style="font-size:12px;color:#676767;">No email on file. Use Head of Household's email?</label>
       <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
         <span id="hohEmailDisplay" style="font-size:13px;color:#444;font-weight:600;"></span>
         <button class="ss-btn ss-btn-secondary ss-btn-xs" onclick="useHohEmail()">Use this</button>
@@ -1125,7 +1125,7 @@
     <div id="cAuditLine" style="display:none;font-size:11.5px;color:#8a8f9c;background:#faf7f9;border:1px solid #efe7ee;border-radius:7px;padding:7px 10px;margin-bottom:10px;"></div>
     <!-- Member / Guest lookup -->
     <div class="km-member-search-wrap" id="kmMemberSearchWrap">
-      <label>Link to Existing Member / Guest <span style="font-weight:400;color:#aaa;">(optional — add one or more siblings)</span></label>
+      <label>Link to Existing Member / Guest <span style="font-weight:400;color:#6b6b6b;">(optional — add one or more siblings)</span></label>
       <div style="position:relative;">
         <input type="text" class="km-member-search-input" id="kmMemberSearchInput"
           placeholder="Search by name…" autocomplete="off"
@@ -1139,7 +1139,7 @@
            that will be created when the user clicks Save. The currently
            "focused" chip drives the visible form fields. -->
       <div id="kmChildrenChips" style="margin-top:8px;display:none;flex-wrap:wrap;gap:6px;"></div>
-      <div id="kmChildrenChipsHint" style="margin-top:4px;display:none;font-size:11px;color:#888;">
+      <div id="kmChildrenChipsHint" style="margin-top:4px;display:none;font-size:11px;color:#676767;">
         Click a chip to edit that child. Save creates one record per chip — all sharing the parent / emergency / pickup info below.
       </div>
       <div id="kmMatchReview" style="margin-top:8px;display:none;"></div>
@@ -1201,7 +1201,7 @@
                      padding:8px 14px;border-radius:8px;">
         + Add another child for this parent
       </button>
-      <span style="font-size:11px;color:#888;margin-left:10px;align-self:center;">
+      <span style="font-size:11px;color:#676767;margin-left:10px;align-self:center;">
         Saves the current child as a draft and clears the fields for the next one.
       </span>
     </div>
@@ -1212,7 +1212,7 @@
          person auto-fills the three Parent fields; clearing it restores
          manual entry. -->
     <div class="km-member-search-wrap" id="kmParentPickerWrap" style="display:none;margin-bottom:14px;">
-      <label>Set Parent / Guardian <span style="font-weight:400;color:#aaa;">(from family)</span></label>
+      <label>Set Parent / Guardian <span style="font-weight:400;color:#6b6b6b;">(from family)</span></label>
       <div style="position:relative;">
         <input type="text" class="km-member-search-input" id="kmParentSearchInput"
           placeholder="Search Head / Spouse / Adults…" autocomplete="off"
@@ -1250,7 +1250,7 @@
     <div id="secPickup">
       <hr class="section-divider">
       <div style="font-size:12px;font-weight:700;color:#673147;margin-bottom:8px;">
-        Authorized Pickups <span style="font-weight:400;color:#aaa;font-size:11px;">(shared by all children on this form)</span>
+        Authorized Pickups <span style="font-weight:400;color:#6b6b6b;font-size:11px;">(shared by all children on this form)</span>
         <button type="button" onclick="addPickupRow()" class="btn btn-secondary btn-xs" style="margin-left:6px;">+ Add Person</button>
       </div>
       <div id="pickupList"></div>
@@ -1258,13 +1258,13 @@
     <div id="secFormPhoto">
       <hr class="section-divider">
       <div style="font-size:12px;font-weight:700;color:#673147;margin-bottom:8px;">
-        Paper Form Photo <span style="font-weight:400;color:#aaa;font-size:11px;">(optional — snap the completed paper form)</span>
+        Paper Form Photo <span style="font-weight:400;color:#6b6b6b;font-size:11px;">(optional — snap the completed paper form)</span>
       </div>
       <div class="form-row" style="align-items:center;gap:10px;flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('cFormPhotoInput').click()">⬆ Upload Image</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="kmOpenFormCamera()">📷 Take Photo</button>
         <input type="file" id="cFormPhotoInput" accept="image/*" style="display:none" onchange="kmCaptureFormPhoto(this)">
-        <span id="cFormPhotoStatus" style="font-size:12px;color:#888;"></span>
+        <span id="cFormPhotoStatus" style="font-size:12px;color:#676767;"></span>
       </div>
       <div id="cFormPhotoWrap" style="margin-top:8px;display:none;">
         <img id="cFormPhotoPreview" style="max-width:200px;max-height:170px;border:1px solid #e3d7e0;border-radius:8px;display:block;margin-bottom:6px;">
@@ -1308,9 +1308,9 @@
     <hr style="border:none;border-top:1px solid #efe7ee;margin:16px 0 12px;">
     <div style="font-size:13px;font-weight:700;color:#673147;margin-bottom:8px;">Pickup Expiration &amp; Alerts</div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-      <div><label style="font-size:11px;font-weight:600;color:#777;display:block;">Default Pickup Time</label>
+      <div><label style="font-size:11px;font-weight:600;color:#6b6b6b;display:block;">Default Pickup Time</label>
         <input type="time" id="suDefaultPickup" style="padding:6px 8px;border-radius:7px;border:1px solid #ddd;"></div>
-      <div><label style="font-size:11px;font-weight:600;color:#777;display:block;">Pickup Expiration Time</label>
+      <div><label style="font-size:11px;font-weight:600;color:#6b6b6b;display:block;">Pickup Expiration Time</label>
         <input type="time" id="suExpiration" style="padding:6px 8px;border-radius:7px;border:1px solid #ddd;"></div>
     </div>
     <div style="display:flex;gap:18px;margin-bottom:10px;">
@@ -1331,7 +1331,7 @@
 
     <hr style="border:none;border-top:1px solid #efe7ee;margin:16px 0 12px;">
     <div style="font-size:13px;font-weight:700;color:#673147;margin-bottom:4px;">Duplicate Matching</div>
-    <p style="font-size:11.5px;color:#888;margin-bottom:8px;">When importing children, flag possible duplicates by:</p>
+    <p style="font-size:11.5px;color:#676767;margin-bottom:8px;">When importing children, flag possible duplicates by:</p>
     <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
       <label style="display:flex;align-items:center;gap:9px;cursor:pointer;"><input type="checkbox" id="suDedupeName"> Child name (+ date of birth)</label>
       <label style="display:flex;align-items:center;gap:9px;cursor:pointer;"><input type="checkbox" id="suDedupePhone"> Parent / guardian phone</label>
@@ -1365,7 +1365,7 @@
     <div class="modal-title">Scan Check-Out Barcode</div>
     <p style="font-size:12.5px;color:#666;margin:0 0 10px;">Point the camera at the barcode on the printed check-in label.</p>
     <div id="coReader" style="width:100%;min-height:240px;background:#000;border-radius:10px;overflow:hidden;"></div>
-    <div id="coCameraMsg" style="font-size:12px;color:#888;margin-top:8px;text-align:center;"></div>
+    <div id="coCameraMsg" style="font-size:12px;color:#676767;margin-top:8px;text-align:center;"></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="coCloseCamera()">Close</button>
     </div>
@@ -1379,7 +1379,7 @@
     <input type="hidden" id="coVerifyCode">
     <div id="coVerifyChild" style="font-weight:700;color:#673147;margin-bottom:8px;"></div>
     <div id="coAuthorizedList" style="font-size:12.5px;color:#555;background:#faf7f9;border:1px solid #efe7ee;border-radius:8px;padding:10px;margin-bottom:12px;"></div>
-    <p style="font-size:12px;color:#888;margin-bottom:8px;">Confirm who is picking up — must match the parent/guardian or an authorized pickup.</p>
+    <p style="font-size:12px;color:#676767;margin-bottom:8px;">Confirm who is picking up — must match the parent/guardian or an authorized pickup.</p>
     <div class="form-row">
       <div class="form-group"><label>Picked up by (name)</label><input type="text" id="coPickupName" placeholder="Full name"></div>
       <div class="form-group"><label>Phone (optional)</label><input type="text" id="coPickupPhone" placeholder="Phone"></div>
@@ -1398,7 +1398,7 @@
     <div class="modal-title">Manual Check-Out</div>
     <input type="hidden" id="manualCoId">
     <div id="manualCoChild" style="font-weight:700;color:#673147;margin-bottom:6px;"></div>
-    <p style="font-size:12px;color:#888;margin:0 0 10px;">
+    <p style="font-size:12px;color:#676767;margin:0 0 10px;">
       Use only when no code or barcode is available. This override requires admin permission and a reason, and is logged for auditing.
     </p>
     <div class="form-group" style="margin-bottom:6px;">
@@ -1452,7 +1452,7 @@
       <video id="formCamVideo" autoplay playsinline muted style="width:100%;display:block;max-height:60vh;"></video>
       <canvas id="formCamCanvas" style="display:none;"></canvas>
     </div>
-    <div id="formCamMsg" style="font-size:12px;color:#888;margin-top:8px;text-align:center;"></div>
+    <div id="formCamMsg" style="font-size:12px;color:#676767;margin-top:8px;text-align:center;"></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" onclick="kmCloseFormCamera()">Cancel</button>
       <button class="btn btn-primary" id="formCamShoot" onclick="kmShootFormPhoto()">📸 Capture</button>
@@ -1594,9 +1594,9 @@
            under the child's name so it's the first piece of context the parent
            sees alongside the security code. -->
       <div id="successCheckinTime" style="font-size:13px;color:#555;margin-top:4px;font-weight:500;"></div>
-      <div style="font-size:12px;color:#888;margin:10px 0 4px;">Security Code</div>
+      <div style="font-size:12px;color:#676767;margin:10px 0 4px;">Security Code</div>
       <div class="security-code-big" id="successCode"></div>
-      <div style="font-size:12px;color:#888;margin-top:8px;">Show this code to pick up your child</div>
+      <div style="font-size:12px;color:#676767;margin-top:8px;">Show this code to pick up your child</div>
     </div>
     <!-- Allergy alert (2026-12-07): shown when the child has allergies on file. Print and Done stay
          disabled until the person checking the child in confirms they have seen it. -->
@@ -1804,14 +1804,14 @@ function visionStatusBadge(s) {
 }
 function visionStat(label, val) {
   return '<div style="flex:1 1 120px;min-width:120px;border:1px solid #eee;border-radius:8px;padding:8px 10px;">'
-       + '<div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.4px;">' + label + '</div>'
+       + '<div style="font-size:11px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.4px;">' + label + '</div>'
        + '<div style="font-size:18px;font-weight:700;">' + val + '</div></div>';
 }
 function loadVisionUsage() {
   var body = document.getElementById('visionUsageBody');
   var sum  = document.getElementById('visionUsageSummary');
   var empty = document.getElementById('visionUsageEmpty');
-  body.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#999;padding:14px;">Loading…</td></tr>';
+  body.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#6b6b6b;padding:14px;">Loading…</td></tr>';
   sum.innerHTML = ''; empty.style.display = 'none';
   fetch('/api/kids-ministry/vision-usage?limit=100', { headers: { 'Accept':'application/json' } })
     .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -1922,8 +1922,8 @@ function kmFilterDirectory() {
     var sub = [p.email, p.phone].filter(Boolean).join(' · ');
     return '<div class="km-dir-item" data-i="' + i + '" style="padding:8px 11px;cursor:pointer;border-bottom:1px solid #f3eef3;font-size:12.5px;" '
       + 'onmousedown="kmPickDirectory(' + i + ')">'
-      + '<strong>' + esc(p.name || '(no name)') + '</strong> <span style="font-size:10px;color:#aaa;">' + esc(p.source || '') + '</span>'
-      + (sub ? '<br><span style="color:#999;">' + esc(sub) + '</span>' : '') + '</div>';
+      + '<strong>' + esc(p.name || '(no name)') + '</strong> <span style="font-size:10px;color:#6b6b6b;">' + esc(p.source || '') + '</span>'
+      + (sub ? '<br><span style="color:#6b6b6b;">' + esc(sub) + '</span>' : '') + '</div>';
   }).join('');
   dd._matches = matches;
   dd.style.display = '';
@@ -2135,7 +2135,7 @@ function kmRenderActive() {
       ? '<span class="chip" style="background:#eee;color:#555;">Checked Out</span>'
       : '<span class="chip chip-green">Checked In</span>';
     var action = out
-      ? '<span style="color:#aaa;font-size:12px;">—</span>'
+      ? '<span style="color:#6b6b6b;font-size:12px;">—</span>'
       : '<button class="btn btn-secondary btn-xs" onclick="kmOpenManualCheckout(' + c.id + ',\'' + esc(name).replace(/'/g, "\\'") + '\')">Check Out</button>';
     return '<tr>' +
       '<td>' + esc(name) + '</td>' +
@@ -2216,10 +2216,10 @@ function kmRenderDashboard() {
       ? '<span style="color:#c62828;font-weight:700;">Overdue ' + kmFmtMins(c.overdueMinutes) + '</span>'
       : (c.minutesRemaining != null ? '<span style="color:#2e7d44;">' + kmFmtMins(c.minutesRemaining) + ' left</span>' : '—');
     var parent = (c.parentName ? esc(c.parentName) : '') +
-      (c.parentPhone ? '<br><span style="font-size:11px;color:#888;">' + esc(c.parentPhone) + '</span>' : '') +
-      (c.parentEmail ? '<br><span style="font-size:11px;color:#888;">' + esc(c.parentEmail) + '</span>' : '') || '—';
+      (c.parentPhone ? '<br><span style="font-size:11px;color:#6b6b6b;">' + esc(c.parentPhone) + '</span>' : '') +
+      (c.parentEmail ? '<br><span style="font-size:11px;color:#6b6b6b;">' + esc(c.parentEmail) + '</span>' : '') || '—';
     var emerg = (c.emergencyContactName ? esc(c.emergencyContactName) : '—') +
-      (c.emergencyContactPhone ? '<br><span style="font-size:11px;color:#888;">' + esc(c.emergencyContactPhone) + '</span>' : '');
+      (c.emergencyContactPhone ? '<br><span style="font-size:11px;color:#6b6b6b;">' + esc(c.emergencyContactPhone) + '</span>' : '');
     var alertChip = c.alertsEnabled === false
       ? '<span class="chip chip-grey" title="Overdue alerts are disabled for this child">🔕 Alerts off</span>'
       : (c.snoozed
@@ -2227,11 +2227,11 @@ function kmRenderDashboard() {
           : (c.overdue
               ? '<span class="chip" style="background:#fdecec;color:#c62828;">Overdue</span>'
               : '<span class="chip chip-green">On time</span>'));
-    if (c.alertsEnabled !== false && c.lastAlertSent) alertChip += '<br><span style="font-size:10px;color:#aaa;">last alert ' + new Date(c.lastAlertSent).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '</span>';
+    if (c.alertsEnabled !== false && c.lastAlertSent) alertChip += '<br><span style="font-size:10px;color:#6b6b6b;">last alert ' + new Date(c.lastAlertSent).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '</span>';
     var extBadge = c.extended ? ' <span class="chip" style="background:#eef;color:#3a5a9b;" title="' + esc(c.extensionNotes || 'Extended') + '">⏱ Extended</span>' : '';
     var nm = esc(c.childName).replace(/'/g, "\\'");
     return '<tr>' +
-      '<td><strong>' + esc(c.childName) + '</strong> <span style="font-size:10px;color:#bbb;">#' + c.childId + '</span></td>' +
+      '<td><strong>' + esc(c.childName) + '</strong> <span style="font-size:10px;color:#6b6b6b;">#' + c.childId + '</span></td>' +
       '<td>' + esc(c.classroom || '—') + '</td>' +
       '<td>' + inT + '</td>' +
       '<td>' + deadline + extBadge + '</td>' +
@@ -2307,7 +2307,7 @@ function coRenderResults(code, entries) {
   var active = entries.filter(function(e){ return !e.checkoutTime; });
   var box = document.getElementById('coResults');
   if (!active.length) {
-    box.innerHTML = '<div style="color:#888;font-size:13px;padding:6px 0;">Everyone under code <strong>' + esc(code) + '</strong> is already checked out.</div>';
+    box.innerHTML = '<div style="color:#6b6b6b;font-size:13px;padding:6px 0;">Everyone under code <strong>' + esc(code) + '</strong> is already checked out.</div>';
     return;
   }
   var rows = active.map(function(e){
@@ -2315,7 +2315,7 @@ function coRenderResults(code, entries) {
     var inT = e.checkinTime ? new Date(e.checkinTime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '';
     return '<div class="checkin-child-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid #ece6ee;border-radius:8px;margin-bottom:6px;">'
       + '<div><div style="font-weight:600;">' + esc(e.name) + '</div>'
-      + '<div style="font-size:11px;color:#999;">' + esc(sub) + (inT ? ' · in ' + inT : '') + '</div></div>'
+      + '<div style="font-size:11px;color:#6b6b6b;">' + esc(sub) + (inT ? ' · in ' + inT : '') + '</div></div>'
       + (e.kind === 'child'
           ? '<button class="btn btn-primary btn-sm" onclick="coStartVerify(\'' + esc(code) + '\',' + e.childId + ')">Check Out</button>'
           : '<button class="btn btn-secondary btn-sm" onclick="coCheckoutRow(' + e.id + ')">Check Out</button>')
@@ -2342,9 +2342,9 @@ function coStartVerify(code, childId) {
   CGP_api('/api/kids-ministry/children/' + childId).then(function(c){
     document.getElementById('coVerifyChild').textContent = 'Picking up: ' + (c.firstName || '') + ' ' + (c.lastName || '');
     var auth = [];
-    if (c.parentName) auth.push(esc(c.parentName) + ' <span style="color:#999;">(parent' + (c.parentPhone ? ' · ' + esc(c.parentPhone) : '') + ')</span>');
+    if (c.parentName) auth.push(esc(c.parentName) + ' <span style="color:#6b6b6b;">(parent' + (c.parentPhone ? ' · ' + esc(c.parentPhone) : '') + ')</span>');
     (c.authorizedPickups || []).forEach(function(p){
-      auth.push(esc(p.personName) + ' <span style="color:#999;">(' + esc(p.relationship || 'authorized') + (p.phone ? ' · ' + esc(p.phone) : '') + ')</span>');
+      auth.push(esc(p.personName) + ' <span style="color:#6b6b6b;">(' + esc(p.relationship || 'authorized') + (p.phone ? ' · ' + esc(p.phone) : '') + ')</span>');
     });
     document.getElementById('coAuthorizedList').innerHTML =
       '<div style="font-weight:600;margin-bottom:4px;">Authorized to pick up:</div>' +
@@ -2449,7 +2449,7 @@ function kmOpenRegisteredPanel(items) {
       + '<button class="btn btn-primary btn-sm" onclick="kmCheckInOneRegistered(' + c.id + ',\'' + esc(c.name).replace(/'/g, "\\'") + '\',this)">Check In &amp; Print</button>'
       + '</div>';
   }).join('');
-  document.getElementById('kmRegisteredList').innerHTML = html || '<div style="color:#888;font-size:13px;">No children to check in.</div>';
+  document.getElementById('kmRegisteredList').innerHTML = html || '<div style="color:#6b6b6b;font-size:13px;">No children to check in.</div>';
   openModal('kmRegisteredModal');
 }
 function kmCheckInOneRegistered(childId, name, btn) {
@@ -2526,7 +2526,7 @@ function loadSummary() {
         + '<td>' + esc(s.roomNumber || '—') + '</td>'
         + '<td>' + s.enrolled + '</td>'
         + '<td>' + s.presentToday + '</td>'
-        + '<td>' + (s.capacity || '—') + (pct !== null ? ' <small style="color:#888">(' + pct + '% full)</small>' : '') + '</td>'
+        + '<td>' + (s.capacity || '—') + (pct !== null ? ' <small style="color:#6b6b6b">(' + pct + '% full)</small>' : '') + '</td>'
         + '<td>' + statusChip + '</td></tr>';
     }).join('');
   }).catch(function(e){ CGP_showError(e, 'Could not load data'); });
@@ -2655,7 +2655,7 @@ function renderChildren() {
       +     ' title="Show check-in details">▸</button>'
       +     ' <strong>' + esc(c.firstName) + ' ' + esc(c.lastName) + '</strong>' + inactive + '</td>'
       + '<td>' + ageStr + '</td>'
-      + '<td>' + (c.classroomName ? '<span class="chip">' + esc(c.classroomName) + '</span>' : '<span style="color:#bbb">—</span>') + '</td>'
+      + '<td>' + (c.classroomName ? '<span class="chip">' + esc(c.classroomName) + '</span>' : '<span style="color:#6b6b6b">—</span>') + '</td>'
       + '<td>' + esc(c.parentName || '—') + '</td>'
       + '<td>' + esc(c.parentPhone || '—') + '</td>'
       + '<td>' + allergyBadge + '</td>'
@@ -2723,11 +2723,11 @@ function kmRenderChildDetail(data) {
   function section(title, rows, opts) {
     if (!rows.length) return '';
     var label = (opts && opts.dim)
-      ? '<div style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin:8px 0 4px;">' + title + '</div>'
+      ? '<div style="font-size:11px;font-weight:700;color:#6b6b6b;text-transform:uppercase;letter-spacing:.5px;margin:8px 0 4px;">' + title + '</div>'
       : '<div style="font-size:11px;font-weight:700;color:#673147;text-transform:uppercase;letter-spacing:.5px;margin:8px 0 4px;">' + title + '</div>';
     var items = rows.map(function(r){
       var who   = (r.kind === 'guardian' ? '👤 ' : '🧒 ') + esc(r.name || '—');
-      var role  = r.role ? ' <span style="color:#888;font-size:11px;">(' + esc(r.role) + ')</span>' : '';
+      var role  = r.role ? ' <span style="color:#6b6b6b;font-size:11px;">(' + esc(r.role) + ')</span>' : '';
       var phone = r.phone ? ' · ' + esc(r.phone) : '';
       var code  = r.familyCheckinCode || r.securityCode || '';
       var t     = r.checkinTime ? kmFormatDateTime(r.checkinTime) : '';
@@ -2753,7 +2753,7 @@ function kmRenderChildDetail(data) {
   html += section('Active check-in for this child', active);
   if (!sameIds) html += section('Family group (same check-in code)', group);
   html += section('Recent history (last 30 days)', hist, { dim:true });
-  if (!html) html = '<div style="color:#888;font-size:13px;">No check-in records yet.</div>';
+  if (!html) html = '<div style="color:#6b6b6b;font-size:13px;">No check-in records yet.</div>';
   return html;
 }
 
@@ -2798,7 +2798,7 @@ function kmLoadMemberList() {
 function kmRenderOptions(items) {
   var dd = document.getElementById('kmMemberDropdown');
   if (!items.length) {
-    dd.innerHTML = '<div class="km-member-option" style="color:#aaa;">No matches found</div>';
+    dd.innerHTML = '<div class="km-member-option" style="color:#6b6b6b;">No matches found</div>';
     dd.classList.add('open');
     return;
   }
@@ -3306,7 +3306,7 @@ function kmRenderParentOptions(items) {
   var dd = document.getElementById('kmParentDropdown');
   if (!dd) return;
   if (!items.length) {
-    dd.innerHTML = '<div class="km-member-option" style="color:#aaa;">' +
+    dd.innerHTML = '<div class="km-member-option" style="color:#6b6b6b;">' +
       (_kmParentList.length === 0 ? 'No adults in this family' : 'No matches found') +
       '</div>';
     dd.classList.add('open');
@@ -3937,7 +3937,7 @@ function buildCheckinRow(ci, roomName) {
     return '<div class="checkin-child-row">'
       + '<div style="flex:1">'
       +   '<div style="font-size:13px;font-weight:700;">👤 ' + esc(name) + '</div>'
-      +   '<div style="font-size:11px;color:#888;">'
+      +   '<div style="font-size:11px;color:#6b6b6b;">'
       +     (sub ? esc(sub) + ' · ' : '')
       +     'In: ' + esc(dateLabel) + ' ' + esc(time)
       +   '</div>'
@@ -3955,7 +3955,7 @@ function buildCheckinRow(ci, roomName) {
   return '<div class="checkin-child-row">'
     + '<div style="flex:1">'
     +   '<div style="font-size:13px;font-weight:700;">' + esc(kidName) + ' ' + allergyBadge + '</div>'
-    +   '<div style="font-size:11px;color:#888;">'
+    +   '<div style="font-size:11px;color:#6b6b6b;">'
     +     esc(ci.parentName || '') + (ci.parentName ? ' · ' : '')
     +     'In: ' + esc(dateLabel) + ' ' + esc(time)
     +   '</div>'
@@ -4090,14 +4090,14 @@ function printSecurityCode(childName, code, roomName, childId) {
     + '<title>Kids Ministry Label – ' + childName + '</title>'
     + '<style>'
     + 'body{font-family:"Segoe UI",Arial,sans-serif;margin:0;padding:28px 32px;text-align:center;background:#fff;}'
-    + '.org{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}'
+    + '.org{font-size:11px;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}'
     + '.child-name{font-size:22px;font-weight:800;color:#1a1a1a;margin-bottom:2px;}'
     + '.room{font-size:13px;color:#673147;font-weight:600;margin-bottom:18px;}'
-    + '.code-label{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}'
+    + '.code-label{font-size:11px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}'
     + '.code{font-size:64px;font-weight:900;color:#673147;font-family:"Courier New",monospace;'
     + '  letter-spacing:6px;background:#f5eaef;border-radius:14px;padding:16px 28px;'
     + '  display:inline-block;margin-bottom:14px;}'
-    + '.hint{font-size:12px;color:#aaa;margin-bottom:4px;}'
+    + '.hint{font-size:12px;color:#6b6b6b;margin-bottom:4px;}'
     + '.date{font-size:11px;color:#ccc;}'
     + '.cut{border-top:1px dashed #ddd;margin:20px 0 0;}'
     + '.allergy{border:3px solid #000;border-radius:8px;padding:8px 10px;margin:0 0 14px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
@@ -4127,7 +4127,7 @@ function lookupByPhone() {
   .then(function(children){
     var div = document.getElementById('phoneResults');
     if (children.length === 0) {
-      div.innerHTML = '<div style="color:#888;font-size:13px;padding:8px 0;">No children found for this phone number.</div>';
+      div.innerHTML = '<div style="color:#6b6b6b;font-size:13px;padding:8px 0;">No children found for this phone number.</div>';
       return;
     }
     div.innerHTML = children.map(function(c){
@@ -4178,7 +4178,7 @@ function renderScanResults(data) {
   var wrap = document.getElementById('scanResults');
   var entries = Array.isArray(data.entries) ? data.entries : [];
   if (!entries.length) {
-    wrap.innerHTML = '<div style="color:#888;font-size:13px;padding:8px 0;">No one found for that code.</div>';
+    wrap.innerHTML = '<div style="color:#6b6b6b;font-size:13px;padding:8px 0;">No one found for that code.</div>';
     return;
   }
   var html = '<div style="font-size:13px;color:#555;margin-bottom:8px;">Code: <strong>' + esc(data.code) + '</strong></div>';
@@ -4336,7 +4336,7 @@ function kmFilterMemberDd() {
       + '<div class="vol-dd-name">' + esc((m.firstName||'') + ' ' + (m.lastName||'')) + '</div>'
       + '<div class="vol-dd-meta">' + esc(m.email||'') + (m.phone ? ' \xb7 ' + esc(m.phone) : '') + '</div>'
       + '</div>';
-  }).join('') || '<div style="padding:10px 14px;color:#aaa;font-size:13px;">No members found</div>';
+  }).join('') || '<div style="padding:10px 14px;color:#6b6b6b;font-size:13px;">No members found</div>';
   dd.classList.add('open');
 }
 
@@ -4412,7 +4412,7 @@ function kmRenderEditRolePicker(selectedRoles) {
     return '<span class="vol-role-pick-chip' + sel + '" data-role="' + esc(name) + '" onclick="kmToggleRoleChip(this)">' + esc(name) + '</span>';
   }).join('');
   container.innerHTML =
-    (chipsHtml || '<span style="font-size:12px;color:#aaa;">No roles defined yet.</span>');
+    (chipsHtml || '<span style="font-size:12px;color:#6b6b6b;">No roles defined yet.</span>');
 }
 
 function kmToggleRoleChip(el) {
@@ -4480,7 +4480,7 @@ function kmRenderTable() {
   if (!tbody) return;
   var groupActions = document.getElementById('kmVolGroupActions');
   if (kmVols.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:18px;">No volunteers assigned yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6b6b6b;padding:18px;">No volunteers assigned yet.</td></tr>';
     if (groupActions) groupActions.style.display = 'none';
     return;
   }
@@ -4488,7 +4488,7 @@ function kmRenderTable() {
   var statusCls = { pending:'vol-status-pending', confirmed:'vol-status-confirmed', declined:'vol-status-declined', maybe:'vol-status-maybe' };
   tbody.innerHTML = kmVols.map(function(v){
     var name = ((v.firstName||'') + ' ' + (v.lastName||'')).trim();
-    var roles = (v.roles||[]).map(function(rn){ return '<span class="vol-role-tag">' + esc(rn) + '</span>'; }).join(' ') || '<span style="color:#bbb;font-size:12px;">—</span>';
+    var roles = (v.roles||[]).map(function(rn){ return '<span class="vol-role-tag">' + esc(rn) + '</span>'; }).join(' ') || '<span style="color:#6b6b6b;font-size:12px;">—</span>';
     var contact = '';
     if (v.email) contact += '<a href="mailto:' + esc(v.email) + '" title="' + esc(v.email) + '" style="color:#673147;text-decoration:none;">&#128231;</a> ';
     if (v.phone) contact += '<a href="tel:' + esc(v.phone) + '" title="' + esc(v.phone) + '" style="color:#673147;text-decoration:none;">&#128241;</a>';
@@ -4500,7 +4500,7 @@ function kmRenderTable() {
       ? '<button class="km-act-btn km-act-sms" data-action="sms" data-vid="' + v.id + '" title="Send SMS">&#128172;</button>'
       : '';
     return '<tr>'
-      + '<td><strong>' + esc(name) + '</strong>' + (v.isManual ? '<span style="font-size:10px;color:#aaa;margin-left:5px;">(manual)</span>' : '') + '</td>'
+      + '<td><strong>' + esc(name) + '</strong>' + (v.isManual ? '<span style="font-size:10px;color:#6b6b6b;margin-left:5px;">(manual)</span>' : '') + '</td>'
       + '<td>' + roles + '</td>'
       + '<td><select class="vol-status-sel ' + (statusCls[v.status]||'vol-status-pending') + '" data-action="status" data-vid="' + v.id + '">'
         + '<option value="pending"'   + (v.status==='pending'    ?' selected':'') + '>Pending</option>'
@@ -4745,7 +4745,7 @@ function loadHistory() {
       _kmHistory = Array.isArray(data) ? data : [];
       renderHistory();
     })
-    .catch(function(){ document.getElementById('historyBody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:#aaa;">Failed to load history.</td></tr>'; });
+    .catch(function(){ document.getElementById('historyBody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:#6b6b6b;">Failed to load history.</td></tr>'; });
 }
 
 function _kmFilteredHistory() {
@@ -4960,7 +4960,7 @@ async function loadClasses() {
 
 function renderClassList() {
   const el = document.getElementById('classList');
-  if (!allClasses.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No classes yet. Create one to get started.</p>'; return; }
+  if (!allClasses.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No classes yet. Create one to get started.</p>'; return; }
   el.innerHTML = allClasses.map(c => `
     <div class="item-row">
       <div class="item-name">${ssEsc(c.className)}</div>
@@ -5036,7 +5036,7 @@ async function loadTeachers() {
 
 function renderTeacherList() {
   const el = document.getElementById('teacherList');
-  if (!currentTeachers.length) { el.innerHTML = '<p style="color:#aaa;font-size:12px;">No teachers assigned yet.</p>'; return; }
+  if (!currentTeachers.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:12px;">No teachers assigned yet.</p>'; return; }
   el.innerHTML = currentTeachers.map(t => `
     <div class="item-row">
       <div>
@@ -5176,7 +5176,7 @@ async function loadNotes() {
   const res = await fetch(`/api/ss/classes/${selectedClassId}/notes`);
   const notes = res.ok ? await res.json() : [];
   const el = document.getElementById('noteList');
-  if (!notes.length) { el.innerHTML = '<p style="color:#aaa;font-size:12px;">No notes yet.</p>'; return; }
+  if (!notes.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:12px;">No notes yet.</p>'; return; }
   el.innerHTML = notes.map(n => `
     <div class="item-row" style="align-items:flex-start;">
       <div style="flex:1;font-size:13px;">${ssEsc(n.noteText)}</div>
@@ -5206,7 +5206,7 @@ async function loadFiles() {
   const res = await fetch(`/api/ss/classes/${selectedClassId}/files`);
   const files = res.ok ? await res.json() : [];
   const el = document.getElementById('fileList');
-  if (!files.length) { el.innerHTML = '<p style="color:#aaa;font-size:12px;">No files uploaded.</p>'; return; }
+  if (!files.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:12px;">No files uploaded.</p>'; return; }
   el.innerHTML = files.map(f => {
     const shared = !!f.sharedWithStudents;
     const badge = shared
@@ -5366,7 +5366,7 @@ async function loadStudents(classId) {
 
 function renderStudentList(students, classId) {
   const el = document.getElementById('studentList');
-  if (!students.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No students enrolled. Add a student to get started.</p>'; return; }
+  if (!students.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No students enrolled. Add a student to get started.</p>'; return; }
   el.innerHTML = students.map(s => `
     <div class="item-row">
       <div>
@@ -5507,7 +5507,7 @@ function filterRelinkMemberDD(val) {
   _relinkMemberFiltered = _relinkAllMembers.filter(m => relinkMemberFullName(m).toLowerCase().includes(q)).slice(0, 50);
   dd.innerHTML = _relinkMemberFiltered.length
     ? _relinkMemberFiltered.map((m, i) =>
-        `<div class="member-dd-item" onmousedown="pickRelinkMember(${i})" onmouseover="hiRelinkMemberDD(${i})">${ssEsc(relinkMemberFullName(m))} <span style="color:#999;font-size:11px;">${ssEsc(m.email||'')}</span></div>`
+        `<div class="member-dd-item" onmousedown="pickRelinkMember(${i})" onmouseover="hiRelinkMemberDD(${i})">${ssEsc(relinkMemberFullName(m))} <span style="color:#6b6b6b;font-size:11px;">${ssEsc(m.email||'')}</span></div>`
       ).join('')
     : '<div class="member-dd-empty">No members found</div>';
   dd.classList.add('open');
@@ -5579,7 +5579,7 @@ async function loadLessons() {
 
 function renderLessonList(lessons) {
   const el = document.getElementById('lessonList');
-  if (!lessons.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No lessons added yet.</p>'; return; }
+  if (!lessons.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No lessons added yet.</p>'; return; }
   el.innerHTML = lessons.map(l => {
     const st = l.status || 'Pending';
     const stClass = {'Pending':'chip-grey','In Progress':'chip-amber','Done':'chip-green','Skipped':'chip-blue'}[st] || 'chip-grey';
@@ -5666,7 +5666,7 @@ async function loadExams(classId) {
 
 function renderExamList(exams) {
   const el = document.getElementById('examList');
-  if (!exams.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No exams yet.</p>'; return; }
+  if (!exams.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No exams yet.</p>'; return; }
   el.innerHTML = exams.map(e => {
     const stClass = {'Draft':'chip-grey','Published':'chip-green','Closed':'chip-blue'}[e.status]||'chip-grey';
     // Publish / Republish / Close quick-action button
@@ -5805,7 +5805,7 @@ const _qMap = {};
 
 function renderQuestionList(questions) {
   const el = document.getElementById('questionList');
-  if (!questions.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No questions. Upload a paper or add manually.</p>'; return; }
+  if (!questions.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No questions. Upload a paper or add manually.</p>'; return; }
   const LABELS = ['A','B','C','D','E','F'];
   questions.forEach(q => { _qMap[q.id] = q; });
   const autoGradable = ['MCQ','TrueFalse','FillBlank'];
@@ -5853,7 +5853,7 @@ function renderQuestionList(questions) {
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <span style="font-weight:700;color:#673147;">Q${i+1}.</span>
         <span class="question-type-badge">${ssEsc(q.questionType)}</span>
-        <span style="font-size:11px;color:#888;">· ${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
+        <span style="font-size:11px;color:#6b6b6b;">· ${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
         <div style="flex:1;"></div>
         <button class="btn btn-secondary btn-xs" onclick="openEditQuestion(${q.id})">Edit</button>
         <button class="btn btn-danger btn-xs" onclick="deleteQuestion(${q.id})" title="Remove" aria-label="Remove">×</button>
@@ -6025,7 +6025,7 @@ async function loadSubmissions() {
 
 function renderSubmissions(subs) {
   const el = document.getElementById('submissionList');
-  if (!subs.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No submissions yet.</p>'; return; }
+  if (!subs.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No submissions yet.</p>'; return; }
   el.innerHTML = subs.map(function(s, idx) {
     window['_ss_' + idx] = s;
     const stCls = {InProgress:'chip-amber',Submitted:'chip-green',TimedOut:'chip-blue'}[s.status]||'chip-grey';
@@ -6041,7 +6041,7 @@ function renderSubmissions(subs) {
       + '<div><strong>' + ssEsc(s.studentName||'Student') + '</strong></div>'
       + '<span class="chip ' + stCls + '">' + ssEsc(s.status) + '</span>'
       + '<div style="font-size:12px;">' + marksCell + '</div>'
-      + '<div style="font-size:11px;color:#888;">' + duration + ' · ' + (fmtDate(s.submittedAt)||'Not submitted') + '</div>'
+      + '<div style="font-size:11px;color:#6b6b6b;">' + duration + ' · ' + (fmtDate(s.submittedAt)||'Not submitted') + '</div>'
       + '<div style="display:flex;gap:4px;">'
       + (s.status === 'InProgress' ? '<button class="btn btn-secondary btn-xs" style="background:#fff3e0;color:#e65100;border-color:#ffcc80;" onclick="openExtendTimeModal(' + s.id + ', \'' + ssEsc(s.studentName||'Student') + '\')">⏱ +Time</button>' : '')
       + '<button class="btn btn-secondary btn-xs" onclick="openAnswerReviewByIdx(' + idx + ')">👁 Answers</button>'
@@ -6111,18 +6111,18 @@ function renderAnswerModal(data) {
     try { opts = JSON.parse(q.optionsJson||'[]'); } catch(e) {}
     const answerDisplay = q.answerText
       ? `<span style="font-weight:600;">${ssEsc(q.answerText)}</span>${autoGradable ? (q.isCorrect ? ' <span style="color:#2e7d32">✅</span>' : ' <span style="color:#c62828">❌</span>') : ''}`
-      : `<em style="color:#aaa;">No answer provided</em>`;
+      : `<em style="color:#6b6b6b;">No answer provided</em>`;
     const correctHtml = autoGradable && q.correctAnswer
       ? `<div style="margin-top:4px;font-size:12px;color:#2e7d32;"><strong>Correct:</strong> ${ssEsc(q.correctAnswer)}</div>` : '';
     const marksHtml = !autoGradable ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
         <label style="font-size:12px;font-weight:600;">Marks:</label>
         <input type="number" id="manualMarks_${q.answerId||0}" value="${q.manualMarks != null ? q.manualMarks : ''}" min="0" max="${q.marks||10}" style="width:70px;padding:4px 8px;font-size:13px;border:1px solid #ddd;border-radius:5px;"/>
-        <span style="font-size:11px;color:#888;">/ ${q.marks||'?'}</span>
+        <span style="font-size:11px;color:#6b6b6b;">/ ${q.marks||'?'}</span>
       </div>` : '';
     return `<div class="question-card">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
         <strong>Q${i+1}.</strong><span class="question-type-badge">${ssEsc(q.questionType)}</span>
-        <span style="font-size:11px;color:#888;margin-left:auto;">${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
+        <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
       </div>
       <div style="font-size:13px;font-weight:500;margin-bottom:8px;">${ssEsc(q.questionText)}</div>
       <div style="font-size:13px;background:#f5f5f5;border-radius:6px;padding:8px;">
@@ -6174,11 +6174,11 @@ function buildPrintHtml(data, studentName) {
     const mawarded = isComp ? (q.manualMarks != null ? q.manualMarks : 0) : null;
     const marksLine = isComp
       ? `<div class="marks" style="margin-top:4px;font-size:12px;">Teacher marks: ${mawarded} / ${q.marks||5}</div>`
-      : (autoGradable ? `<div style="margin-top:4px;font-size:12px;color:#888;">Marks: ${q.isCorrect ? (q.marks||1) : 0} / ${q.marks||1}</div>` : '');
+      : (autoGradable ? `<div style="margin-top:4px;font-size:12px;color:#6b6b6b;">Marks: ${q.isCorrect ? (q.marks||1) : 0} / ${q.marks||1}</div>` : '');
     html += `<div class="qcard">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
         <strong>Q${i+1}.</strong><span class="badge">${q.questionType}</span>
-        <span style="margin-left:auto;font-size:11px;color:#888;">${q.marks||1} mark(s)</span>
+        <span style="margin-left:auto;font-size:11px;color:#6b6b6b;">${q.marks||1} mark(s)</span>
       </div>
       <div style="font-size:13px;font-weight:500;">${q.questionText||''}</div>
       <div class="ans"><strong>Answer:</strong> ${q.answerText||'<em>No answer</em>'}${verdict}</div>

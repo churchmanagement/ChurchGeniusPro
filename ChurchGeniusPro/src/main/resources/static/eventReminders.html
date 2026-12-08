@@ -55,8 +55,8 @@
       border-radius: 20px; padding: 7px 16px;
     }
     .search-wrap input { border: none; background: none; outline: none; font-size: 13px; color: #333; width: 185px; }
-    .search-wrap input::placeholder { color: #bbb; }
-    .search-icon { color: #bbb; font-size: 14px; }
+    .search-wrap input::placeholder { color: #6b6b6b; }
+    .search-icon { color: #6b6b6b; font-size: 14px; }
     .tb-link    { font-size: 13px; color: #555; }
     .tb-link:hover { color: #673147; }
     .btn-admin-settings { font-size: 13px; background: transparent; color: #673147; border: 1px solid #c5a0b5; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600; transition: background .15s, color .15s, border-color .15s; }
@@ -68,7 +68,7 @@
     
     .page-header { display: flex; align-items: center; justify-content: flex-start; gap: 16px; margin-bottom: 20px; }
     .page-title  { font-size: 22px; font-weight: 700; color: #673147; }
-    .page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
     .feedback {
       padding: 12px 20px; border-radius: 7px;
       font-size: 13px; font-weight: 500; margin-bottom: 18px; display: none;
@@ -83,7 +83,7 @@
     .btn-report { background:#eef3fb; color:#1558b0; border:1px solid #c3dafc; border-radius:6px;
                   padding:4px 10px; font-size:12px; font-weight:600; cursor:pointer; }
     .btn-report:hover { background:#dce7f8; }
-    .dl-close { background:none; border:0; font-size:16px; color:#888; cursor:pointer; padding:2px 6px; }
+    .dl-close { background:none; border:0; font-size:16px; color:#6b6b6b; cursor:pointer; padding:2px 6px; }
     .dl-summary { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
     .dl-pill { font-size:12px; font-weight:700; padding:4px 12px; border-radius:20px; }
     .dl-sent { background:#e8f5e9; color:#2e7d32; border:1px solid #c8e6c9; }
@@ -101,7 +101,7 @@
     .dl-ok   { background:#e8f5e9; color:#2e7d32; }
     .dl-bad  { background:#ffebee; color:#c62828; }
     .dl-warn { background:#fff8e1; color:#a06800; }
-    .dl-empty { font-size:13px; color:#888; padding:10px 2px; }
+    .dl-empty { font-size:13px; color:#6b6b6b; padding:10px 2px; }
     .card {
       background: #fff; border-radius: 10px;
       box-shadow: 0 2px 10px rgba(0,0,0,.07);
@@ -174,8 +174,8 @@
       background: #fff;
     }
     .occurrence-input-wrap input[type="number"]:focus { border-color: #673147; box-shadow: 0 0 0 3px rgba(103,49,71,.1); }
-    .occurrence-input-wrap input:disabled { background: #f5f5f5; color: #bbb; }
-    .occurrence-label { font-size: 13px; color: #888; }
+    .occurrence-input-wrap input:disabled { background: #f5f5f5; color: #6b6b6b; }
+    .occurrence-label { font-size: 13px; color: #6b6b6b; }
     /* Notification channels */
     .channels-box {
       border: 1.5px solid #e8eaf6; border-radius: 8px;
@@ -209,7 +209,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left; padding: 12px 16px;
-      font-size: 11px; font-weight: 700; color: #888;
+      font-size: 11px; font-weight: 700; color: #6b6b6b;
       text-transform: uppercase; letter-spacing: .5px;
       border-bottom: 2px solid #f0f0f0; white-space: nowrap;
     }
@@ -223,7 +223,7 @@
     .btn-edit:hover   { background: #3949ab; border-color: #3949ab; }
     .btn-delete { padding: 5px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #fff; background: #673147; border: 1.5px solid #673147; transition: background .18s; }
     .btn-delete:hover { background: #3949ab; border-color: #3949ab; }
-    .empty-state { text-align: center; padding: 52px 20px; color: #bbb; }
+    .empty-state { text-align: center; padding: 52px 20px; color: #6b6b6b; }
     .empty-icon  { font-size: 44px; margin-bottom: 14px; }
     .empty-text  { font-size: 14px; }
     ::-webkit-scrollbar { width: 5px; }
@@ -243,7 +243,7 @@
       padding: 10px 12px; font-size: 13px; color: #333; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
     .tpl-preview .tpl-preview-title { font-size: 11px; font-weight: 700; color: #9a7d8b;
       text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
-    .tpl-preview .tpl-preview-empty { color: #bbb; font-style: italic; }
+    .tpl-preview .tpl-preview-empty { color: #6b6b6b; font-style: italic; }
   </style>
 </head>
 <body>
@@ -347,9 +347,9 @@
             <!-- Email Templates -->
             <div class="span-2">
               <div class="occurrences-box">
-                <div class="occurrences-title">Email Templates <span style="font-weight:400;color:#999;font-size:12px;">(optional — leave blank to use the default email)</span></div>
+                <div class="occurrences-title">Email Templates <span style="font-weight:400;color:#6b6b6b;font-size:12px;">(optional — leave blank to use the default email)</span></div>
                 <div class="tpl-placeholders" style="font-size:12px;color:#666;background:#fafbfd;border:1px solid #eef0f6;border-radius:6px;padding:8px 12px;margin-bottom:12px;line-height:1.7;">
-                  Available placeholders <span style="color:#999;">(click to insert at the cursor)</span>:
+                  Available placeholders <span style="color:#6b6b6b;">(click to insert at the cursor)</span>:
                   <div id="tplPlaceholderChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
                 </div>
 

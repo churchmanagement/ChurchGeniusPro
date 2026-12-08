@@ -395,7 +395,7 @@
     var el=$('hvGuide'); if(!el) return;
     var cats=['Profile','Member','Admin','Finance','Reports','Payroll','Ministry','Communications','Administration','Public'];
     var html='<input id="hvGuideSearch" type="text" placeholder="Search commands… (e.g. income, payroll, family)">'
-      + '<div style="font-size:11.5px;color:#888;margin-bottom:6px;">Click a command to run it, or say it aloud. Greyed-out items aren’t available for your account.</div>';
+      + '<div style="font-size:11.5px;color:#6b6b6b;margin-bottom:6px;">Click a command to run it, or say it aloud. Greyed-out items aren’t available for your account.</div>';
     cats.forEach(function(cat){
       var items=DESTS.filter(function(d){ return d.cat===cat; });
       if(!items.length) return;

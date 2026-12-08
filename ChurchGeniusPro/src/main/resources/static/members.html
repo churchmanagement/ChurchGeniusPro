@@ -64,8 +64,8 @@
       border-radius: 20px; padding: 7px 16px;
     }
     .search-wrap input { border: none; background: none; outline: none; font-size: 13px; color: #333; width: 185px; }
-    .search-wrap input::placeholder { color: #bbb; }
-    .search-icon { color: #bbb; font-size: 14px; }
+    .search-wrap input::placeholder { color: #6b6b6b; }
+    .search-icon { color: #6b6b6b; font-size: 14px; }
     .tb-link    { font-size: 13px; color: #555; }
     .tb-link:hover { color: #673147; }
     .tb-dropdown { font-size: 13px; color: #673147; font-weight: 600; display: flex; align-items: center; gap: 3px; }
@@ -80,7 +80,7 @@
     /* ── Page header ─────────────────────────────────────── */
     .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
     .page-title  { font-size: 22px; font-weight: 700; color: #673147; }
-    .page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
 
     /* ── Feedback ───────────────────────────────────────── */
     .feedback {
@@ -108,8 +108,8 @@
       border: none; background: none; outline: none;
       font-size: 14px; color: #333; width: 100%;
     }
-    .toolbar-search input::placeholder { color: #bbb; }
-    .search-icon-sm { color: #bbb; font-size: 15px; flex-shrink: 0; }
+    .toolbar-search input::placeholder { color: #6b6b6b; }
+    .search-icon-sm { color: #6b6b6b; font-size: 15px; flex-shrink: 0; }
 
     /* dropdown filters */
     .filter-select {
@@ -120,7 +120,7 @@
       background-repeat: no-repeat; background-position: right 10px center;
     }
     .filter-select:focus { border-color: #673147; }
-    .filter-label { font-size: 13px; color: #888; white-space: nowrap; font-weight: 500; }
+    .filter-label { font-size: 13px; color: #6b6b6b; white-space: nowrap; font-weight: 500; }
 
     /* checkbox filters */
     .chk-item {
@@ -145,7 +145,7 @@
     .members-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .members-table th {
       text-align: left; padding: 12px 16px;
-      font-size: 11px; font-weight: 700; color: #888;
+      font-size: 11px; font-weight: 700; color: #6b6b6b;
       text-transform: uppercase; letter-spacing: .5px;
       border-bottom: 2px solid #f0f0f0; white-space: nowrap;
     }
@@ -187,7 +187,7 @@
     .badge-inactive { background: #ffebee; color: #c62828; display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; margin-left: 6px; }
 
     /* ── Empty state ─────────────────────────────────────── */
-    .empty-state { text-align: center; padding: 52px 20px; color: #bbb; }
+    .empty-state { text-align: center; padding: 52px 20px; color: #6b6b6b; }
     .empty-icon  { font-size: 44px; margin-bottom: 14px; }
     .empty-text  { font-size: 14px; }
 
@@ -249,7 +249,7 @@
           </div>
           <div class="toolbar-pagesize">
             Rows per page:
-            <select id="pageSize" onchange="onPageSizeChange()">
+            <select id="pageSize" aria-label="Rows per page" onchange="onPageSizeChange()">
               <option value="10" selected>10</option>
               <option value="20">20</option>
               <option value="50">50</option>
@@ -261,7 +261,7 @@
         <div class="toolbar-row">
 
           <span class="filter-label">Role:</span>
-          <select class="filter-select" id="filterRole" onchange="applyFilters()">
+          <select class="filter-select" id="filterRole" aria-label="Role" onchange="applyFilters()">
             <option value="">All Roles</option>
             <option value="Head">Head</option>
             <option value="Wife">Wife</option>
@@ -274,7 +274,7 @@
           </select>
 
           <span class="filter-label">Type:</span>
-          <select class="filter-select" id="filterType" onchange="applyFilters()">
+          <select class="filter-select" id="filterType" aria-label="Type" onchange="applyFilters()">
             <option value="">All Types</option>
             <option value="Member">Member</option>
             <option value="Guest">Guest</option>
@@ -282,7 +282,7 @@
           </select>
 
           <span class="filter-label">Birth Month:</span>
-          <select class="filter-select" id="filterBirthMonth" onchange="applyFilters()">
+          <select class="filter-select" id="filterBirthMonth" aria-label="Birth Month" onchange="applyFilters()">
             <option value="">Any Month</option>
             <option value="1">January</option>
             <option value="2">February</option>
@@ -299,7 +299,7 @@
           </select>
 
           <span class="filter-label">Anniversary Month:</span>
-          <select class="filter-select" id="filterAnnivMonth" onchange="applyFilters()">
+          <select class="filter-select" id="filterAnnivMonth" aria-label="Anniversary Month" onchange="applyFilters()">
             <option value="">Any Month</option>
             <option value="1">January</option>
             <option value="2">February</option>

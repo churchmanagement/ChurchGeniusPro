@@ -54,7 +54,7 @@
     
     .rpt-header{margin-bottom:20px;}
     .rpt-title{font-size:22px;font-weight:700;color:#673147;}
-    .rpt-sub{font-size:13px;color:#888;margin-top:4px;}
+    .rpt-sub{font-size:13px;color:#6b6b6b;margin-top:4px;}
     .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:20px 24px;margin-bottom:20px;}
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;align-items:end;}
     .form-grid .span2{grid-column:span 2;}
@@ -65,7 +65,7 @@
     .field input:focus,.field select:focus{border-color:#673147;box-shadow:0 0 0 3px rgba(103,49,71,.1);}
     .btn-primary{padding:10px 22px;background:transparent;color:#673147;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,color .18s;border:none;}
     .btn-primary:hover{background:#673147;color:#fff;}
-    .btn-pdf{padding:10px 18px;background:#43a047;color:#fff;border-radius:7px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+    .btn-pdf{padding:10px 18px;background:#2e7d32;color:#fff;border-radius:7px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
     .btn-pdf:hover{background:#2e7d32;}
     .rpt-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
     .rpt-actions-title{font-size:15px;font-weight:700;color:#673147;}
@@ -76,7 +76,7 @@
     table.rpt tr.cat-total td{font-weight:700;color:#c62828;background:#fff3e0;}
     table.rpt tr.grand-total td{font-weight:800;color:#fff;background:#ef5350;font-size:14px;}
     .amt{text-align:right;}
-    .empty-msg{text-align:center;padding:32px;color:#bbb;font-size:13px;}
+    .empty-msg{text-align:center;padding:32px;color:#6b6b6b;font-size:13px;}
     ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:#d0d0d0;border-radius:3px;}
     .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);}
     @media print{.sidebar,.topbar,.filter-card,.rpt-actions .btn-pdf{display:none!important;}.page-content{padding:0;}.filter-section-divider{width:100%;border:none;border-top:1px dashed #e0e0e0;margin:10px 0 4px;}
@@ -91,7 +91,7 @@
     .rpt-print-header{display:none;text-align:center;margin-bottom:16px;}
     .rpt-print-header h2{font-size:18px;font-weight:700;}
     .rpt-print-header p{font-size:13px;color:#555;}
-    .row-num{color:#aaa;font-size:12px;text-align:right;padding-right:8px;}
+    .row-num{color:#6b6b6b;font-size:12px;text-align:right;padding-right:8px;}
     .act-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:none;cursor:pointer;font-size:13px;transition:background .15s;}
     .act-btn.edit{background:#e8f0fe;color:#1a73e8;}.act-btn.edit:hover{background:#c5d8fb;}
     .act-btn.del{background:#fce8e6;color:#d93025;margin-left:4px;}.act-btn.del:hover{background:#f7c6c3;}
@@ -120,15 +120,15 @@
         <div class="form-grid">
           <div class="field">
             <label>Start Date</label>
-            <input type="date" id="startDate"/>
+            <input type="date" id="startDate" aria-label="Start Date"/>
           </div>
           <div class="field">
             <label>End Date</label>
-            <input type="date" id="endDate"/>
+            <input type="date" id="endDate" aria-label="End Date"/>
           </div>
           <div class="field">
             <label>Quick Period</label>
-            <select id="quickPeriod" onchange="applyQuickPeriod()">
+            <select id="quickPeriod" aria-label="Quick Period" onchange="applyQuickPeriod()">
               <option value="">Select period…</option>
               <option value="ytd">Year to Date</option>
               <option value="1">Last 1 month</option>
@@ -143,8 +143,8 @@
         <hr class="filter-section-divider"/>
         <div class="form-grid" style="margin-top:6px;">
           <div class="field">
-            <label>Expense <span style="font-weight:400;text-transform:none;color:#aaa;">(optional)</span></label>
-            <select id="purposeFilter">
+            <label>Expense <span style="font-weight:400;text-transform:none;color:#6b6b6b;">(optional)</span></label>
+            <select id="purposeFilter" aria-label="Expense (optional)">
               <option value="">All Expenses</option>
             </select>
           </div>

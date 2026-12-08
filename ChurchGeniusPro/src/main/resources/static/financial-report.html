@@ -54,7 +54,7 @@
     
     .rpt-header{margin-bottom:20px;}
     .rpt-title{font-size:22px;font-weight:700;color:#673147;}
-    .rpt-sub{font-size:13px;color:#888;margin-top:4px;}
+    .rpt-sub{font-size:13px;color:#6b6b6b;margin-top:4px;}
     .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:20px 24px;margin-bottom:20px;}
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;align-items:end;}
     .form-grid .span2{grid-column:span 2;}
@@ -65,7 +65,7 @@
     .field input:focus,.field select:focus{border-color:#673147;box-shadow:0 0 0 3px rgba(103,49,71,.1);}
     .btn-primary{padding:10px 22px;background:transparent;color:#673147;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,color .18s;border:none;}
     .btn-primary:hover{background:#673147;color:#fff;}
-    .btn-pdf{padding:10px 18px;background:#43a047;color:#fff;border-radius:7px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+    .btn-pdf{padding:10px 18px;background:#2e7d32;color:#fff;border-radius:7px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
     .btn-pdf:hover{background:#2e7d32;}
     .rpt-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
     .rpt-actions-title{font-size:15px;font-weight:700;color:#673147;}
@@ -85,7 +85,7 @@
     .net-value{font-size:24px;font-weight:800;}
     .net-pos{color:#69f0ae;}.net-neg{color:#ff5252;}
     .amt{text-align:right;}
-    .empty-msg{text-align:center;padding:24px;color:#bbb;font-size:13px;}
+    .empty-msg{text-align:center;padding:24px;color:#6b6b6b;font-size:13px;}
     ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:#d0d0d0;border-radius:3px;}
     .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);}
     @media print{.sidebar,.topbar,.filter-card,.rpt-actions .btn-pdf{display:none!important;}.page-content{padding:0;}.rpt-print-header{display:block!important;}}
@@ -117,7 +117,7 @@
         <div class="form-grid">
           <div class="field">
             <label>Financial Year</label>
-            <select id="yearSelect"></select>
+            <select id="yearSelect" aria-label="Financial Year"></select>
           </div>
           <div class="field span2">
             <button class="btn-primary" onclick="generateReport()">Generate Report</button>

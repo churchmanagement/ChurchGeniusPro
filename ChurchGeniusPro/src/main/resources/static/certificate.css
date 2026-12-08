@@ -28,7 +28,7 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 }
 .page-back:hover { background: #f0e8ec; border-color: #c5a8b8; color: #673147; }
 .page-title    { font-size: 22px; font-weight: 700; color: #673147; }
-.page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+.page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
 
 /* ── Action bar ── */
 .action-bar {
@@ -213,7 +213,7 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 .edit-panel-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-height: 82vh; overflow-y: auto; }
 
 .ep-field { display: flex; flex-direction: column; gap: 4px; }
-.ep-label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .4px; }
+.ep-label { font-size: 11px; font-weight: 700; color: #6b6b6b; text-transform: uppercase; letter-spacing: .4px; }
 .ep-input {
   width: 100%; padding: 7px 10px;
   border: 1.5px solid #e0e0e0; border-radius: 7px;
@@ -267,7 +267,7 @@ textarea.ep-input { resize: vertical; min-height: 58px; }
 }
 .dd-item:last-child { border-bottom: none; }
 .dd-item:hover, .dd-item.hi { background: #f0e8ec; }
-.dd-empty { padding: 12px; font-size: 13px; color: #bbb; text-align: center; }
+.dd-empty { padding: 12px; font-size: 13px; color: #6b6b6b; text-align: center; }
 
 .selected-badge {
   display: none; align-items: center; gap: 8px;
@@ -287,7 +287,7 @@ textarea.ep-input { resize: vertical; min-height: 58px; }
   text-transform: uppercase; letter-spacing: .5px;
   border-bottom: 1px solid #f0e8ec; padding-bottom: 5px;
 }
-.ep-hint { font-size: 11px; color: #aaa; margin-top: 1px; }
+.ep-hint { font-size: 11px; color: #6b6b6b; margin-top: 1px; }
 
 /* Toast for save confirmation */
 .cert-toast {

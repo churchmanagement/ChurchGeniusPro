@@ -14,6 +14,87 @@
  *   window.postNavigate    — POST-based page navigation (keeps IDs out of URL)
  */
 
+/* ── Phase 11 (2026-12-07): "Larger text" ─────────────────────────────────────
+ * Every size in the app is in px, so text cannot be enlarged on its own. The
+ * setting scales the whole page instead (CSS zoom on <html>): Standard, Large
+ * (115%) or Larger (130%). It is remembered per browser (localStorage key
+ * cgpTextSize) because the right size depends on the screen, not the account.
+ * Set on Account & Privacy; applied here because shell.js is on every signed-in
+ * page, the member portal included.
+ *
+ * CSS zoom also enlarges vh / vw lengths (a 90vh pop-up would become taller than
+ * the screen), so when a size is on, every vh / vw value in the page's style
+ * rules is divided by the same factor. Nothing here runs at the Standard size.
+ */
+(function () {
+  var SIZES = { standard: 1, large: 1.15, larger: 1.3 };
+  var size = 'standard';
+  try { size = localStorage.getItem('cgpTextSize') || 'standard'; } catch (e) { /* private mode */ }
+  if (!SIZES[size]) size = 'standard';
+  var z = SIZES[size];
+
+  window.CGP_textSize = function () { return size; };
+  window.CGP_setTextSize = function (next) {
+    if (!SIZES[next]) return;
+    try {
+      if (next === 'standard') localStorage.removeItem('cgpTextSize'); else localStorage.setItem('cgpTextSize', next);
+    } catch (e) { /* private mode: applies to nothing, so say nothing */ }
+    window.location.reload();
+  };
+
+  document.documentElement.setAttribute('data-text-size', size);
+  if (z === 1) return;
+  document.documentElement.style.zoom = String(z);
+
+  var UNIT = /(\d*\.?\d+)(dvh|svh|lvh|vh|vw)\b/g;
+  // Each rule is rewritten once: the browser simplifies calc(90vh / 1.3) to a plain
+  // vh number, so a second pass could not tell it had already been divided.
+  var done = new WeakSet();
+  function fixStyle(style) {
+    if (done.has(style)) return;
+    done.add(style);
+    for (var i = 0; i < style.length; i++) {
+      var prop = style[i], val = style.getPropertyValue(prop);
+      if (!val || val.indexOf('v') < 0 || !UNIT.test(val)) { UNIT.lastIndex = 0; continue; }
+      UNIT.lastIndex = 0;
+      style.setProperty(prop, val.replace(UNIT, 'calc($1$2 / ' + z + ')'), style.getPropertyPriority(prop));
+    }
+  }
+  function fixRules(rules) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.style) fixStyle(r.style);
+      if (r.cssRules) fixRules(r.cssRules);
+    }
+  }
+  function fixAll() {
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var rules;
+      try { rules = document.styleSheets[i].cssRules; } catch (e) { continue; }   // another site's style sheet
+      if (rules) fixRules(rules);
+    }
+    var inline = document.querySelectorAll('[style*="vh"], [style*="vw"]');
+    for (var j = 0; j < inline.length; j++) fixStyle(inline[j].style);
+  }
+  fixAll();
+  document.addEventListener('DOMContentLoaded', fixAll);
+  window.addEventListener('load', function () { fixAll(); setTimeout(fixAll, 1500); });
+})();
+
+/* ── Phase 11: "Skip to main content" for keyboard and screen-reader users ──── */
+document.addEventListener('DOMContentLoaded', function () {
+  var main = document.querySelector('main.page-content, .page-content, main');
+  if (!main || document.querySelector('.cgp-skip')) return;
+  if (!main.id) main.id = 'pageContent';
+  if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+  var a = document.createElement('a');
+  a.className = 'cgp-skip';
+  a.href = '#' + main.id;
+  a.textContent = 'Skip to main content';
+  a.addEventListener('click', function (e) { e.preventDefault(); main.focus(); main.scrollIntoView(); });
+  document.body.insertBefore(a, document.body.firstChild);
+});
+
 /**
  * Navigates to `path` via a POST form submission so that record IDs are sent
  * in the request body rather than exposed in the browser URL / history.

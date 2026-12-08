@@ -25,7 +25,7 @@
     + '.aiw-actions{display:flex;gap:6px;flex-wrap:wrap}.aiw-actions button{border:1px solid #e5d5c5;background:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;color:#444}'
     + '.aiw-actions button.aiw-primary{background:#673147;color:#fff;border-color:#673147}.aiw-actions button[disabled]{opacity:.55;cursor:wait}'
     + '.aiw-preview{white-space:pre-wrap;background:#fff;border:1px dashed #e5d5c5;border-radius:8px;padding:10px;margin:8px 0;max-height:260px;overflow:auto;line-height:1.5}'
-    + '.aiw-meta{font-size:11.5px;color:#8a8a8a;margin-bottom:6px}.aiw-err{background:#ffebee;color:#c62828;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:6px 0}'
+    + '.aiw-meta{font-size:11.5px;color:#6b6b6b;margin-bottom:6px}.aiw-err{background:#ffebee;color:#c62828;border-radius:8px;padding:8px 10px;font-size:12.5px;margin:6px 0}'
     + '.aiw-note{font-size:11.5px;color:#9a3412;margin-top:6px}.aiw-subj{font-weight:700;margin-bottom:4px}'
     + '@media (max-width:640px){.aiw-row label{flex:1 1 45%}.aiw-actions button{flex:1 1 30%}}';
   function css() { if (document.getElementById('aiwCss')) return; var s = document.createElement('style'); s.id = 'aiwCss'; s.textContent = CSS; document.head.appendChild(s); }
@@ -92,8 +92,8 @@
     var panel = document.createElement('div');
     panel.className = 'aiw-panel'; panel.id = cfg.id + 'Panel'; panel.hidden = true; panel.setAttribute('data-feature', 'aiWrite');
     panel.innerHTML =
-      '<div class="aiw-row"><strong style="flex:1">✨ Draft with AI <span style="font-weight:400;color:#8a8a8a">— a draft for you to review; nothing is sent from here</span></strong>'
-      + '<button type="button" class="aiw-close" aria-label="Close" style="border:none;background:none;cursor:pointer;font-size:16px;color:#888">✕</button></div>'
+      '<div class="aiw-row"><strong style="flex:1">✨ Draft with AI <span style="font-weight:400;color:#6b6b6b">— a draft for you to review; nothing is sent from here</span></strong>'
+      + '<button type="button" class="aiw-close" aria-label="Close" style="border:none;background:none;cursor:pointer;font-size:16px;color:#6b6b6b">✕</button></div>'
       + '<textarea class="aiw-prompt" placeholder="' + (channel === 'sms' ? 'e.g. remind the ushers about Saturday 9 am training, friendly' : 'e.g. a warm reminder for Sunday\'s volunteer training at 9 am, with thanks') + '"></textarea>'
       + '<div class="aiw-row" style="margin-top:8px"><label>Tone<select class="aiw-tone">' + opts(TONES, 'warm') + '</select></label>'
       + (channel === 'sms' ? '<label>Length<select class="aiw-length" disabled><option value="short">One text (≤160)</option></select></label>' : '<label>Length<select class="aiw-length">' + opts(LENGTHS, 'medium') + '</select></label>')

@@ -59,7 +59,7 @@
     
     
     .search-wrap { display: flex; align-items: center; gap: 8px; background: #f5f6fa; border-radius: 8px; padding: 6px 12px; }
-    .search-icon { color: #999; font-size: 14px; }
+    .search-icon { color: #6b6b6b; font-size: 14px; }
     .search-wrap input { border: none; background: none; outline: none; font-size: 13px; width: 180px; }
     
     .tb-link, .tb-dropdown, .btn-admin-settings { font-size: 13px; background: #673147; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
@@ -73,7 +73,7 @@
     
     .page-header { margin-bottom: 20px; }
     .page-title { font-size: 22px; font-weight: 700; color: #1e2139; }
-    .page-subtitle { font-size: 13px; color: #888; margin-top: 2px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 2px; }
 
     /* ── Feedback ── */
     .feedback { padding: 10px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
@@ -125,9 +125,9 @@
     }
     .field input.invalid, .field select.invalid { border-color: #e53935; }
     .field textarea { resize: vertical; min-height: 90px; font-family: inherit; }
-    .field input:disabled, .field select:disabled { background: #f9f9f9; color: #aaa; cursor: not-allowed; }
+    .field input:disabled, .field select:disabled { background: #f9f9f9; color: #6b6b6b; cursor: not-allowed; }
     .field-hint { font-size: 11px; color: #e53935; min-height: 14px; }
-    .field-note { font-size: 11px; color: #888; font-style: italic; }
+    .field-note { font-size: 11px; color: #6b6b6b; font-style: italic; }
 
     /* ── Location picker ── */
     .picker-wrap { position: relative; }
@@ -143,8 +143,8 @@
       border-bottom: 1px solid #f5f5f5;
     }
     .picker-item:hover { background: #eef0f8; }
-    .picker-item .family { font-size: 11px; color: #999; }
-    .picker-item.no-results { color: #aaa; cursor: default; }
+    .picker-item .family { font-size: 11px; color: #6b6b6b; }
+    .picker-item.no-results { color: #6b6b6b; cursor: default; }
     .picker-group-hdr {
       padding: 5px 12px 3px; font-size: 10px; font-weight: 700;
       text-transform: uppercase; letter-spacing: .5px; color: #673147;
@@ -152,7 +152,7 @@
     }
     .picker-clear {
       position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: #aaa; cursor: pointer;
+      background: none; border: none; color: #6b6b6b; cursor: pointer;
       font-size: 16px; padding: 2px 4px; display: none;
     }
     .picker-clear.visible { display: block; }
@@ -189,13 +189,13 @@
     .meetings-table tr.row-flash td { background: #fff4c2; transition: background .6s; }
     .meetings-table th {
       background: #f5f6fa; font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .5px; color: #888; padding: 10px 14px; text-align: left;
+      letter-spacing: .5px; color: #6b6b6b; padding: 10px 14px; text-align: left;
       border-bottom: 2px solid #e8eaf0; white-space: nowrap;
     }
     .meetings-table td { padding: 11px 14px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
     .meetings-table tr:last-child td { border-bottom: none; }
     .meetings-table tr:hover td { background: #fafbfd; }
-    .empty-row { text-align: center; color: #bbb; padding: 32px !important; }
+    .empty-row { text-align: center; color: #6b6b6b; padding: 32px !important; }
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
     }
@@ -228,7 +228,7 @@
       margin: 16px;
     }
     .modal-title { font-size: 16px; font-weight: 700; color: #1e2139; margin-bottom: 4px; }
-    .modal-subtitle { font-size: 13px; color: #888; margin-bottom: 20px; }
+    .modal-subtitle { font-size: 13px; color: #6b6b6b; margin-bottom: 20px; }
     .modal-section-label { font-size: 12px; font-weight: 600; text-transform: uppercase;
       letter-spacing: .5px; color: #673147; margin-bottom: 10px; margin-top: 16px; }
     .modal-check-group { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -273,7 +273,7 @@
     .btn-cat-add:disabled { opacity: .6; cursor: not-allowed; }
     .field-hint-sm { font-size: 11px; color: #e53935; min-height: 14px; }
     .cat-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .cat-table th { background: #f5f6fa; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #888; padding: 8px 12px; border-bottom: 2px solid #e8eaf0; }
+    .cat-table th { background: #f5f6fa; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #6b6b6b; padding: 8px 12px; border-bottom: 2px solid #e8eaf0; }
     .cat-table td { padding: 9px 12px; border-bottom: 1px solid #f0f0f0; }
     .cat-table tr:last-child td { border-bottom: none; }
     .cat-table tr:hover td { background: #fafbfd; }
@@ -305,7 +305,7 @@
     .month-btn.selected { background: #673147; color: #fff; border-color: #673147; }
 
     .recur-sub-label { font-size: 12px; font-weight: 600; color: #777; margin-top: 12px; margin-bottom: 4px; }
-    .recur-or-divider { font-size: 11px; color: #aaa; margin: 10px 0 4px; font-style: italic; }
+    .recur-or-divider { font-size: 11px; color: #6b6b6b; margin: 10px 0 4px; font-style: italic; }
 
     /* ── Image upload ── */
     .img-upload-area {
@@ -319,7 +319,7 @@
     .img-upload-area input[type=file] {
       position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
     }
-    .img-upload-placeholder { font-size: 13px; color: #888; pointer-events: none; }
+    .img-upload-placeholder { font-size: 13px; color: #6b6b6b; pointer-events: none; }
     .img-upload-placeholder span { color: #673147; font-weight: 600; }
     .img-preview-wrap {
       position: relative; display: inline-block; margin-top: 10px;
@@ -335,7 +335,7 @@
       text-align: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2);
       padding: 0;
     }
-    .img-upload-hint { font-size: 11px; color: #aaa; margin-top: 6px; }
+    .img-upload-hint { font-size: 11px; color: #6b6b6b; margin-top: 6px; }
     .img-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 5px; vertical-align: middle; cursor: pointer; }
 
     /* ── Toggle Checkbox (matches event-register style) ─ */
@@ -456,7 +456,7 @@
 
               <!-- Series start date — required for Daily, optional for Weekly/Monthly -->
               <div class="field hidden" id="startDateField">
-                <label for="seriesStartDate">Start Date <span style="font-weight:400;color:#888;">(optional)</span></label>
+                <label for="seriesStartDate">Start Date <span style="font-weight:400;color:#6b6b6b;">(optional)</span></label>
                 <input type="date" id="seriesStartDate" />
                 <span class="field-hint" id="seriesStartDateHint"></span>
                 <span class="field-note" id="seriesStartDateNote">Leave blank to start from the next valid occurrence</span>
@@ -697,12 +697,12 @@
 
           <!-- Image Upload -->
           <div class="sub-section">
-            <div class="sub-section-title">Meeting Image <span style="font-weight:400;color:#aaa;font-size:11px;text-transform:none;">(optional — flyer, banner, etc.)</span></div>
+            <div class="sub-section-title">Meeting Image <span style="font-weight:400;color:#6b6b6b;font-size:11px;text-transform:none;">(optional — flyer, banner, etc.)</span></div>
             <div class="img-upload-area" id="imgUploadArea"
                  ondragover="event.preventDefault();this.classList.add('drag-over')"
                  ondragleave="this.classList.remove('drag-over')"
                  ondrop="onImgDrop(event)">
-              <input type="file" id="imgFileInput" accept="image/*" onchange="onImgFileChange(this)" />
+              <input type="file" id="imgFileInput" aria-label="Meeting image" accept="image/*" onchange="onImgFileChange(this)" />
               <div class="img-upload-placeholder" id="imgPlaceholder">
                 📷 Drop an image here or <span>click to browse</span>
               </div>
@@ -895,10 +895,10 @@
             <h3>Meeting Categories</h3>
           </div>
           <button onclick="toggleCategoryPanel()"
-                  style="padding:3px 10px;font-size: 13px;border:1px solid #ddd;border-radius:5px;color:#888;cursor:pointer;">✕ Close</button>
+                  style="padding:3px 10px;font-size: 13px;border:1px solid #ddd;border-radius:5px;color:#6b6b6b;cursor:pointer;">✕ Close</button>
         </div>
         <div class="form-card-body">
-          <div style="font-size: 13px;color:#888;margin-bottom:12px;">
+          <div style="font-size: 13px;color:#6b6b6b;margin-bottom:12px;">
             Categories defined here appear in the <strong>Category</strong> dropdown above.
           </div>
           <div class="feedback" id="catFeedback"></div>
@@ -914,7 +914,7 @@
             <table class="cat-table">
               <thead><tr><th style="width:48px;">#</th><th>Category Name</th><th style="width:140px;">Actions</th></tr></thead>
               <tbody id="catTableBody">
-                <tr><td colspan="3" style="text-align:center;color:#bbb;padding:24px;">Loading…</td></tr>
+                <tr><td colspan="3" style="text-align:center;color:#6b6b6b;padding:24px;">Loading…</td></tr>
               </tbody>
             </table>
           </div>
@@ -1236,7 +1236,7 @@
           startDateLabel.innerHTML = 'Start Date <span class="required-star">*</span>';
           if (startDateNote) startDateNote.style.display = 'none';
         } else {
-          startDateLabel.innerHTML = 'Start Date <span style="font-weight:400;color:#888;">(optional)</span>';
+          startDateLabel.innerHTML = 'Start Date <span style="font-weight:400;color:#6b6b6b;">(optional)</span>';
           if (startDateNote) startDateNote.style.display = '';
         }
       }
@@ -1775,14 +1775,14 @@
 
   async function loadOccurrences() {
     const list = document.getElementById('occList');
-    list.innerHTML = '<div style="padding:14px;color:#888;">Loading…</div>';
+    list.innerHTML = '<div style="padding:14px;color:#6b6b6b;">Loading…</div>';
     try {
       const res = await fetch(`/api/meetings/${occMeetingId}/occurrences?limit=26`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load');
       const occ = data.occurrences || [];
       if (!occ.length) {
-        list.innerHTML = '<div style="padding:14px;color:#888;">No upcoming occurrences.</div>';
+        list.innerHTML = '<div style="padding:14px;color:#6b6b6b;">No upcoming occurrences.</div>';
       } else {
         list.innerHTML = occ.map(o => {
           const d = new Date(o.date + 'T00:00:00');
@@ -1974,7 +1974,7 @@
     ['meetingTypeHint','meetingDateHint','occurrenceHint','seriesStartDateHint'].forEach(id => clearHint(id));
     // Reset Start Date label back to "optional" for Weekly/Monthly default display
     const startDateLabel = document.querySelector('#startDateField label');
-    if (startDateLabel) startDateLabel.innerHTML = 'Start Date <span style="font-weight:400;color:#888;">(optional)</span>';
+    if (startDateLabel) startDateLabel.innerHTML = 'Start Date <span style="font-weight:400;color:#6b6b6b;">(optional)</span>';
     const startDateNote = document.getElementById('seriesStartDateNote');
     if (startDateNote) startDateNote.style.display = '';
     document.getElementById('occurrence').value = 'One-time';
@@ -2181,7 +2181,7 @@
       sel.value = curVal;
 
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#bbb;padding:24px;">No categories yet. Add one above.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#6b6b6b;padding:24px;">No categories yet. Add one above.</td></tr>';
         return;
       }
       tbody.innerHTML = list.map((t, i) => `
@@ -2540,7 +2540,7 @@ window.CGP_PAGE = { activePage: 'general/meetings', pageTitle: 'Meetings', openS
           +'<button class="btn-clear" style="padding:2px 7px;font-size:11px;" onclick="MMT.setDefault('+t.id+')">Default</button>'
           +'<button class="btn-clear" style="padding:2px 7px;font-size:11px;color:#b42424;" onclick="MMT.del('+t.id+')">Delete</button>';
       return '<div style="padding:9px 10px;border-bottom:1px solid #f0eaee;">'
-        +'<div style="font-weight:600;font-size:13px;color:#5b3a4b;">'+star+esc(t.name)+(t.builtIn?' <span style="color:#aaa;font-weight:400;font-size:11px;">(built-in)</span>':'')+'</div>'
+        +'<div style="font-weight:600;font-size:13px;color:#5b3a4b;">'+star+esc(t.name)+(t.builtIn?' <span style="color:#6b6b6b;font-weight:400;font-size:11px;">(built-in)</span>':'')+'</div>'
         +'<div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;">'+actions+'</div></div>';
     }).join('');
   }

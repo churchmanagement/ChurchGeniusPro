@@ -272,7 +272,7 @@ class PastorsCornerPhasesCGTest {
         ai.enabled = true;
         ai.chatReply = "not json";
         assertThat(status(() -> s.run(A, "outline", null, "grace", "", ""))).isEqualTo(502);
-        assertThat(SermonAiService.ACTIONS).hasSize(24);
+        assertThat(SermonAiService.ACTIONS).hasSize(26);
     }
 
     @Test @DisplayName("Prepare My Sunday Sermon: sections normalised, main passage verified, nothing created")

@@ -21,18 +21,18 @@
     '.cgp-dev-ico{width:30px;height:30px;border-radius:8px;background:#f6edf0;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}' +
     '.cgp-dev-main{flex:1;min-width:0;}' +
     '.cgp-dev-label{font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-    '.cgp-dev-meta{font-size:11.5px;color:#888;margin-top:2px;}' +
+    '.cgp-dev-meta{font-size:11.5px;color:#6b6b6b;margin-top:2px;}' +
     '.cgp-dev-this{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#e8f5e9;color:#2e7d32;font-size:10.5px;font-weight:700;vertical-align:1px;}' +
     '.cgp-dev-btn{background:none;border:1px solid #e3cbd4;color:#673147;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}' +
     '.cgp-dev-btn:hover{background:#fdf5f7;}.cgp-dev-btn:disabled{opacity:.5;cursor:default;}' +
     '.cgp-dev-others{margin-top:10px;width:100%;border-color:#f3c0c0;color:#b71c1c;}' +
-    '.cgp-dev-empty{padding:14px 0;font-size:13px;color:#888;}' +
+    '.cgp-dev-empty{padding:14px 0;font-size:13px;color:#6b6b6b;}' +
     '.cgp-dev-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;}' +
     '.cgp-dev-modal{background:#fff;border-radius:14px;width:100%;max-width:440px;max-height:85vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.3);font-family:inherit;}' +
     '.cgp-dev-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px;font-weight:700;color:#673147;font-size:15px;}' +
-    '.cgp-dev-x{background:none;border:0;font-size:18px;cursor:pointer;color:#888;}' +
+    '.cgp-dev-x{background:none;border:0;font-size:18px;cursor:pointer;color:#6b6b6b;}' +
     '.cgp-dev-body{padding:0 20px 18px;}' +
-    '.cgp-dev-intro{font-size:12px;color:#888;line-height:1.5;margin-bottom:6px;}';
+    '.cgp-dev-intro{font-size:12px;color:#6b6b6b;line-height:1.5;margin-bottom:6px;}';
 
   function injectCss() {
     if (document.getElementById('cgp-devices-css')) return;

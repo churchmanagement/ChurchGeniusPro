@@ -100,8 +100,8 @@
     }
     .vol-option:hover { background:#f5f0f3; }
     .vol-option .vol-name { font-weight:600; color:#222; }
-    .vol-option .vol-meta { font-size:11px; color:#888; }
-    .vol-no-results { padding:12px 14px; color:#aaa; font-style:italic; font-size:13px; }
+    .vol-option .vol-meta { font-size:11px; color:#6b6b6b; }
+    .vol-no-results { padding:12px 14px; color:#6b6b6b; font-style:italic; font-size:13px; }
     .btn-add-manual {
       background:transparent; color:#673147; border:1px solid #c5a0b5;
       border-radius:8px; padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer;
@@ -127,7 +127,7 @@
     .btn { padding: 9px 18px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn-primary   { background: transparent; color: #673147; border: 1px solid #c5a0b5; transition: background .18s, color .18s, border-color .18s; }
     .btn-primary:hover { background: #673147; color: #fff; border-color: #673147; }
-    .btn-secondary { background: #7986cb; color: #fff; }
+    .btn-secondary { background: #5c6bc0; color: #fff; }
     .btn-success   { background: #43a047; color: #fff; }
     .btn-danger    { background: #e53935; color: #fff; }
     .btn-sm        { padding: 5px 12px; font-size: 13px; }
@@ -140,7 +140,7 @@
     .section-title  { flex: 1; font-weight: 700; font-size: 15px; color: #673147; }
     .section-count  { background: #e8eaf6; color: #673147; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 12px; }
     .section-actions { display: flex; gap: 6px; }
-    .section-arrow  { font-size: 11px; color: #9fa8c4; transition: transform .2s; user-select: none; }
+    .section-arrow  { font-size: 11px; color: #696f81; transition: transform .2s; user-select: none; }
     /* ── Icon action buttons (Edit / Delete) ── */
     .btn-icon { padding: 5px 9px; border-radius: 6px; font-size: 15px; line-height: 1; cursor: pointer; background: transparent; color: #673147; border: 1px solid #c5a0b5; transition: background .18s, color .18s, border-color .18s; }
     .btn-icon:hover { background: #673147; color: #fff; border-color: #673147; }
@@ -154,7 +154,7 @@
     .request-card-body { flex: 1; min-width: 0; }
     .request-title { font-weight: 700; font-size: 14px; color: #673147; margin-bottom: 4px; }
     .request-desc  { font-size: 13px; color: #555; white-space: pre-wrap; margin-bottom: 6px; }
-    .request-meta  { font-size: 13px; color: #9fa8c4; }
+    .request-meta  { font-size: 13px; color: #696f81; }
     .request-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
     .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 12px; }
     .badge-active    { background: #e8eaf6; color: #673147; }
@@ -180,7 +180,7 @@
     .feedback.success { display: block; background: #e8f5e9; color: #2e7d32; }
 
     /* ── Empty state ── */
-    .empty { text-align: center; padding: 50px 20px; color: #aaa; }
+    .empty { text-align: center; padding: 50px 20px; color: #6b6b6b; }
     .empty-icon { font-size: 48px; margin-bottom: 12px; }
 
     /* ── Schedule card (page-level) ── */
@@ -194,7 +194,7 @@
     }
     .schedule-card-icon { font-size: 20px; }
     .schedule-card-title { font-size: 15px; font-weight: 700; color: #673147; flex: 1; }
-    .schedule-card-desc { font-size: 12px; color: #9fa8c4; margin-top: 2px; }
+    .schedule-card-desc { font-size: 12px; color: #696f81; margin-top: 2px; }
 
     .sched-field { margin-bottom: 14px; }
     .sched-field label { display: block; font-size: 13px; font-weight: 600; color: #6070a0; margin-bottom: 6px; }
@@ -207,8 +207,8 @@
 
     .sched-extra { margin-top: 14px; }
     .sched-extra.hidden { display: none; }
-    .sched-sub-label { font-size: 12px; font-weight: 600; color: #777; margin-bottom: 6px; margin-top: 12px; }
-    .sched-or-divider { font-size: 11px; color: #aaa; margin: 12px 0 6px; font-style: italic; }
+    .sched-sub-label { font-size: 12px; font-weight: 600; color: #6b6b6b; margin-bottom: 6px; margin-top: 12px; }
+    .sched-or-divider { font-size: 11px; color: #6b6b6b; margin: 12px 0 6px; font-style: italic; }
 
     /* Pill toggle buttons (days / months) */
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -273,7 +273,7 @@
         <!-- Filter bar — status + assignee + show closed -->
         <div class="toolbar" style="background:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:14px;">
           <span style="font-size:12px;font-weight:600;color:#555;">Filter:</span>
-          <select id="filterStatus" onchange="render()" style="font-size:13px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;">
+          <select id="filterStatus" aria-label="Filter by status" onchange="render()" style="font-size:13px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;">
             <option value="">All statuses</option>
             <option value="New">New</option>
             <option value="Assigned">Assigned</option>
@@ -282,7 +282,7 @@
             <option value="Answered">Answered</option>
             <option value="Closed">Closed</option>
           </select>
-          <select id="filterAssignee" onchange="render()" style="font-size:13px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;">
+          <select id="filterAssignee" aria-label="Filter by volunteer" onchange="render()" style="font-size:13px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;">
             <option value="">Any volunteer</option>
             <option value="unassigned">Unassigned</option>
           </select>
@@ -316,7 +316,7 @@
           <!-- Occurrence -->
           <div class="sched-field">
             <label>Occurrence</label>
-            <select id="reqOccurrence" onchange="onReqOccurrenceChange(this.value); saveSchedule()">
+            <select id="reqOccurrence" aria-label="Occurrence" onchange="onReqOccurrenceChange(this.value); saveSchedule()">
               <option value="">— None (no reminder) —</option>
               <option value="One-time">One-time</option>
               <option value="Daily">Daily</option>
@@ -328,7 +328,7 @@
           <!-- Send Time -->
           <div class="sched-field">
             <label>Send Time</label>
-            <select id="reqSendHour" onchange="saveSchedule()">
+            <select id="reqSendHour" aria-label="Send Time" onchange="saveSchedule()">
               <option value="6">6:00 AM</option>
               <option value="18">6:00 PM</option>
             </select>
@@ -474,7 +474,7 @@
       <label>Assigned Volunteers</label>
       <!-- Chips list of currently-assigned volunteers (rendered by JS). -->
       <div id="reqAssignedChips" class="assigned-chips" style="margin-top:0;margin-bottom:8px;">
-        <span style="font-size:12px;color:#aaa;">No volunteers assigned yet.</span>
+        <span style="font-size:12px;color:#6b6b6b;">No volunteers assigned yet.</span>
       </div>
       <!-- Searchable picker + Add Manually -->
       <div class="vol-toolbar" style="margin-bottom:0;">
@@ -529,7 +529,7 @@
         </tr>
       </thead>
       <tbody id="volunteersTbody">
-        <tr><td colspan="4" style="padding:16px;text-align:center;color:#888;">Loading…</td></tr>
+        <tr><td colspan="4" style="padding:16px;text-align:center;color:#676767;">Loading…</td></tr>
       </tbody>
     </table>
 
@@ -546,7 +546,7 @@
     <div class="feedback" id="notesFeedback"></div>
 
     <div id="notesList" style="max-height:340px;overflow-y:auto;border:1px solid #eee;border-radius:6px;padding:10px;background:#fafafa;margin-bottom:12px;">
-      <div style="font-size:13px;color:#888;padding:14px;text-align:center;">Loading…</div>
+      <div style="font-size:13px;color:#676767;padding:14px;text-align:center;">Loading…</div>
     </div>
 
     <div class="field" style="margin-bottom:8px;">
@@ -894,7 +894,7 @@ function renderRequestModalChips() {
   const host = document.getElementById('reqAssignedChips');
   if (!host) return;
   if (!modalAssignees.length) {
-    host.innerHTML = '<span style="font-size:12px;color:#aaa;">No volunteers assigned yet.</span>';
+    host.innerHTML = '<span style="font-size:12px;color:#6b6b6b;">No volunteers assigned yet.</span>';
     return;
   }
   host.innerHTML = modalAssignees.map(a =>
@@ -1093,7 +1093,7 @@ function assigneeChip(r) {
         ? [{ id: r.assignedVolunteerId, name: r.assignedVolunteerName, manual: false }]
         : []);
   if (!list.length) {
-    return '<span style="font-size:11px;color:#888;margin-right:6px;">Unassigned</span>';
+    return '<span style="font-size:11px;color:#6b6b6b;margin-right:6px;">Unassigned</span>';
   }
   return list.map(v =>
     '<span class="vol-chip' + (v.manual ? ' manual' : '') + '" style="margin-right:4px;">'
@@ -1179,7 +1179,7 @@ function closeVolunteersModal() {
 function renderVolunteersTable() {
   const body = document.getElementById('volunteersTbody');
   if (!volunteers.length) {
-    body.innerHTML = '<tr><td colspan="4" style="padding:16px;text-align:center;color:#888;">No volunteers yet.</td></tr>';
+    body.innerHTML = '<tr><td colspan="4" style="padding:16px;text-align:center;color:#6b6b6b;">No volunteers yet.</td></tr>';
     return;
   }
   body.innerHTML = volunteers.map(v => {
@@ -1191,7 +1191,7 @@ function renderVolunteersTable() {
     <tr>
       <td style="padding:8px 10px;border:1px solid #eee;font-weight:600;">
         ${esc(v.name || '(unknown)')}${manualPill}
-        ${contact ? '<div style="font-size:11px;color:#888;font-weight:400;margin-top:2px;">' + esc(contact) + '</div>' : ''}
+        ${contact ? '<div style="font-size:11px;color:#6b6b6b;font-weight:400;margin-top:2px;">' + esc(contact) + '</div>' : ''}
         ${v.availability ? '<div style="font-size:11px;color:#7986cb;font-weight:400;margin-top:2px;">⏰ ' + esc(v.availability) + '</div>' : ''}
       </td>
       <td style="padding:8px 10px;border:1px solid #eee;">${esc(v.role || '')}</td>
@@ -1234,7 +1234,7 @@ async function openNotesModal(requestId) {
   document.getElementById('notesModalTitle').textContent = '📝 Notes — ' + (r ? r.title : '');
   document.getElementById('newNoteBody').value = '';
   document.getElementById('notesList').innerHTML =
-    '<div style="font-size:13px;color:#888;padding:14px;text-align:center;">Loading…</div>';
+    '<div style="font-size:13px;color:#6b6b6b;padding:14px;text-align:center;">Loading…</div>';
   document.getElementById('notesModal').classList.add('open');
   try {
     const res  = await fetch('/api/prayer/requests/' + requestId + '/notes');
@@ -1252,12 +1252,12 @@ function closeNotesModal() {
 function renderNotesList(list) {
   const el = document.getElementById('notesList');
   if (!list || !list.length) {
-    el.innerHTML = '<div style="font-size:13px;color:#888;padding:14px;text-align:center;">No notes yet — add the first.</div>';
+    el.innerHTML = '<div style="font-size:13px;color:#6b6b6b;padding:14px;text-align:center;">No notes yet — add the first.</div>';
     return;
   }
   el.innerHTML = list.map(n => `
     <div style="background:#fff;border:1px solid #eee;border-radius:6px;padding:10px 12px;margin-bottom:8px;">
-      <div style="font-size:11px;color:#888;display:flex;justify-content:space-between;margin-bottom:6px;">
+      <div style="font-size:11px;color:#6b6b6b;display:flex;justify-content:space-between;margin-bottom:6px;">
         <span><strong>${esc(n.createdBy || 'Staff')}</strong> · ${esc(n.createdAt || '')}</span>
         <button class="btn-icon" style="font-size:14px;" onclick="deleteNote(${n.id})" title="Delete">🗑</button>
       </div>

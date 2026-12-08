@@ -92,14 +92,14 @@
     .msg-field { display:flex; flex-direction:column; }
     .msg-field.span-2 { grid-column:1 / -1; }
     .msg-field label { font-size:12px; font-weight:600; color:#555; margin-bottom:5px; }
-    .msg-field .hint { font-size:11px; color:#999; margin-top:4px; }
+    .msg-field .hint { font-size:11px; color:#6b6b6b; margin-top:4px; }
     .msg-field input, .msg-field textarea {
       padding:9px 11px; border:1px solid #ddd; border-radius:7px; font-size:13px;
       font-family:inherit; outline:none; }
     .msg-field input:focus, .msg-field textarea:focus { border-color:#673147; }
     .msg-field input.bad, .msg-field textarea.bad { border-color:#c62828; background:#fff7f7; }
     .msg-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
-    .msg-count { font-size:11px; color:#888; margin-top:4px; }
+    .msg-count { font-size:11px; color:#6b6b6b; margin-top:4px; }
     .msg-note { font-size:11.5px; color:#8a6d3b; background:#fcf8e3; border:1px solid #faebcc;
                 border-radius:6px; padding:8px 10px; margin-top:10px; }
     .msg-result { margin-top:14px; font-size:13px; border-radius:7px; padding:10px 12px; display:none; }
@@ -115,7 +115,7 @@
     #emailEditor { border:1px solid #ddd; border-radius:0 0 7px 7px; padding:10px 12px;
                    min-height:180px; max-height:340px; overflow:auto; outline:none;
                    font-size:13px; background:#fff; }
-    #emailEditor:empty:before { content:attr(data-placeholder); color:#bbb; }
+    #emailEditor:empty:before { content:attr(data-placeholder); color:#6b6b6b; }
     /* preview */
     .prev-box { max-width:680px; width:92%; background:#fff; border-radius:12px; overflow:hidden; }
     .prev-head { padding:14px 20px; border-bottom:1px solid #eee; display:flex;
@@ -237,7 +237,7 @@
       font-family: inherit;
     }
     .field input::placeholder,
-    .field textarea::placeholder { color: #bbb; }
+    .field textarea::placeholder { color: #6b6b6b; }
     .field input:focus,
     .field select:focus,
     .field textarea:focus {
@@ -412,13 +412,13 @@
     .empty-state {
       text-align: center;
       padding: 48px 24px;
-      color: #aaa;
+      color: #6b6b6b;
       font-size: 14px;
     }
     .empty-icon { font-size: 40px; margin-bottom: 10px; }
 
     /* ── Loading ──────────────────────────────────────── */
-    .loading { text-align: center; padding: 32px; color: #aaa; font-size: 13px; }
+    .loading { text-align: center; padding: 32px; color: #6b6b6b; font-size: 13px; }
 
     /* ── Toast notification ───────────────────────────── */
     #toast {
@@ -644,7 +644,7 @@
 
           <!-- Website & Social Media -->
           <div class="form-section">
-            <div class="form-section-title">Website &amp; Social Media <span style="font-weight:400;color:#999;font-size:12px;">(optional)</span></div>
+            <div class="form-section-title">Website &amp; Social Media <span style="font-weight:400;color:#6b6b6b;font-size:12px;">(optional)</span></div>
             <div class="form-grid cols-2">
               <div class="field">
                 <label for="websiteUrl">Website URL</label>
@@ -698,7 +698,7 @@
                   <option value="LIMITED">Limited (Standard Plan)</option>
                   <option value="FULL">Full (Pro Plan)</option>
                 </select>
-                <span class="field-hint" id="trialAutoExpireHint" style="color:#999;">Trial auto-expires 30 days after the start date when no Active Period is entered.</span>
+                <span class="field-hint" id="trialAutoExpireHint" style="color:#6b6b6b;">Trial auto-expires 30 days after the start date when no Active Period is entered.</span>
                 <div id="trialPeriodWrap" style="display:none;margin-top:6px;">
                   <label for="trialPeriodPreset" style="font-size:12px;">Trial period</label>
                   <select id="trialPeriodPreset" onchange="applyTrialPeriodPreset()">
@@ -738,7 +738,7 @@
                 <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:400;font-size:12px;">
                   <input type="checkbox" id="priceOverridden" style="width:auto;" /> Custom (negotiated) price
                 </label>
-                <span class="field-hint" id="subscriptionPriceHint" style="color:#999;">Copied from the plan when the plan or frequency is chosen. Later plan price changes do not affect this client.</span>
+                <span class="field-hint" id="subscriptionPriceHint" style="color:#6b6b6b;">Copied from the plan when the plan or frequency is chosen. Later plan price changes do not affect this client.</span>
                 <a href="#" id="resetPriceToPlanLink" style="display:none;font-size:12px;">Reset to current plan price</a>
               </div>
               <div class="field">
@@ -760,7 +760,7 @@
               <div class="field">
                 <label for="extraSmsCount">Extra SMS Count</label>
                 <input type="number" id="extraSmsCount" min="0" value="0" />
-                <span class="field-hint" style="color:#999;">Additional SMS credits for this client on top of its plan's monthly limit.</span>
+                <span class="field-hint" style="color:#6b6b6b;">Additional SMS credits for this client on top of its plan's monthly limit.</span>
               </div>
             </div>
           </div>
@@ -854,7 +854,7 @@
       <div style="font-size:12px;color:#888;padding:12px 0 10px;">
         Imports from other church-management products (Breeze, CHMeetings, Gracely, Planning Center, CCB, spreadsheets). Every import is staged, reviewed and reversible.
       </div>
-      <div id="etlOverviewBody"><div style="color:#aaa;font-size:13px;">Loading…</div></div>
+      <div id="etlOverviewBody"><div style="color:#6b6b6b;font-size:13px;">Loading…</div></div>
     </div>
   </div>
 
@@ -872,7 +872,7 @@
         Nothing is deleted automatically: review the dry run, then <b>Delete now</b> within 30 days of confirmation.
         ChurchGenius LLC's own billing records (invoices, payments, charges, plan changes, the account row) are kept.
       </div>
-      <div id="churchDeletionBody"><div style="color:#aaa;font-size:13px;">Loading…</div></div>
+      <div id="churchDeletionBody"><div style="color:#6b6b6b;font-size:13px;">Loading…</div></div>
       <div id="churchDeletionMsg" style="font-size:13px;margin-top:10px;" role="status" aria-live="polite"></div>
     </div>
   </div>
@@ -892,7 +892,7 @@
         This is a dry run — nothing changes here. The nightly job only acts when its switches are on
         (<code>EVENTS_RETENTION_ENABLED</code>, <code>EVENTS_RETENTION_HARD_DELETE_ENABLED</code>).
       </div>
-      <div id="eventRetentionBody"><div style="color:#aaa;font-size:13px;">Loading…</div></div>
+      <div id="eventRetentionBody"><div style="color:#6b6b6b;font-size:13px;">Loading…</div></div>
       <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;">
         <label for="erRestoreId">Restore an archived event — Event ID</label>
         <input id="erRestoreId" type="number" min="1" style="width:110px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;" />
@@ -919,21 +919,21 @@
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
           <thead>
             <tr>
-              <th style="text-align:left;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Plan</th>
-              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Price</th>
-              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">People</th>
-              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Emails/mo</th>
-              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">SMS/mo (+extra)</th>
-              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Giving/mo</th>
-              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Portals (M/K)</th>
-              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Bank Sync</th>
-              <th style="text-align:center;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Features Off</th>
-              <th style="text-align:center;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #e8eaf0;">Active</th>
+              <th style="text-align:left;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Plan</th>
+              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Price</th>
+              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">People</th>
+              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Emails/mo</th>
+              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">SMS/mo (+extra)</th>
+              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Giving/mo</th>
+              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Portals (M/K)</th>
+              <th style="text-align:right;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Bank Sync</th>
+              <th style="text-align:center;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Features Off</th>
+              <th style="text-align:center;padding:8px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">Active</th>
               <th style="padding:8px 10px;background:#f5f6fa;border-bottom:2px solid #e8eaf0;"></th>
             </tr>
           </thead>
           <tbody id="plansBody">
-            <tr><td colspan="9" style="padding:16px;color:#aaa;text-align:center;">Loading…</td></tr>
+            <tr><td colspan="9" style="padding:16px;color:#6b6b6b;text-align:center;">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -963,7 +963,7 @@
             <input type="number" id="plStaffUsers" min="0" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="unlimited" /></label>
           <label style="font-size:12px;font-weight:600;color:#555;">Monthly Price ($)<br/>
             <input type="number" id="plPrice" min="0" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="0.00" />
-            <span style="font-weight:400;color:#999;font-size:11px;">Blank = $0/month</span></label>
+            <span style="font-weight:400;color:#6b6b6b;font-size:11px;">Blank = $0/month</span></label>
           <!-- Annual billing (2026-12-07). The server (AnnualPricing) owns the calculation and
                re-validates on save; the preview below only mirrors it for convenience. -->
           <fieldset id="plAnnualBox" style="grid-column:1 / -1;border:1px solid #e0e0e6;border-radius:8px;padding:12px 14px;margin:0;">
@@ -972,7 +972,7 @@
               <input type="checkbox" id="plAnnualEnabled" style="width:18px;height:18px;" />
               Offer annual billing on this plan
             </label>
-            <div style="font-weight:400;color:#888;font-size:11.5px;margin:4px 0 0 26px;line-height:1.5;">
+            <div style="font-weight:400;color:#6b6b6b;font-size:11.5px;margin:4px 0 0 26px;line-height:1.5;">
               The regular annual price is 12 &times; the monthly price. Monthly billing always stays available.
               A client's price is copied when the plan is assigned, so changes here never alter existing clients, negotiated prices or invoices.
             </div>
@@ -989,27 +989,27 @@
                   <input type="number" id="plAnnualValue" min="0" step="0.01" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" /></label>
                 <label id="plAnnualStartWrap" style="font-size:12px;font-weight:600;color:#555;" title="Optional. Before this date the regular annual price applies.">Discount starts<br/>
                   <input type="date" id="plAnnualStart" style="width:100%;padding:7px;border:1px solid #ddd;border-radius:6px;" />
-                  <span style="font-weight:400;color:#999;font-size:11px;">Blank = no start date</span></label>
+                  <span style="font-weight:400;color:#6b6b6b;font-size:11px;">Blank = no start date</span></label>
                 <label id="plAnnualEndWrap" style="font-size:12px;font-weight:600;color:#555;" title="Optional. After this date the regular annual price applies to new subscriptions.">Discount ends<br/>
                   <input type="date" id="plAnnualEnd" style="width:100%;padding:7px;border:1px solid #ddd;border-radius:6px;" />
-                  <span style="font-weight:400;color:#999;font-size:11px;">Blank = no end date</span></label>
+                  <span style="font-weight:400;color:#6b6b6b;font-size:11px;">Blank = no end date</span></label>
               </div>
               <div id="plAnnualPreview" aria-live="polite" style="margin-top:12px;background:#fafafc;border:1px solid #e6e6ee;border-radius:8px;padding:10px 12px;font-size:13px;color:#333;line-height:1.7;"></div>
             </div>
           </fieldset>
           <label style="font-size:12px;font-weight:600;color:#555;" title="Individual bank accounts connected through Bank Sync; each account selected in Plaid Link counts">Bank Sync accounts<br/>
             <input type="number" id="plBankAccounts" min="0" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="unlimited" />
-            <span id="plBankAccountsHint" style="font-weight:400;color:#999;font-size:11px;">Blank = unlimited · 0 = no Bank Sync</span></label>
+            <span id="plBankAccountsHint" style="font-weight:400;color:#6b6b6b;font-size:11px;">Blank = unlimited · 0 = no Bank Sync</span></label>
           <label id="plTrialDaysWrap" style="font-size:12px;font-weight:600;color:#555;display:none;" title="One source of truth: used by every new trial, registration link, demo account and admin-created trial">Trial duration (days)<br/>
             <input type="number" id="plTrialDays" min="1" max="365" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="30" />
-            <span id="plTrialDaysHint" style="font-weight:400;color:#999;font-size:11px;"></span></label>
+            <span id="plTrialDaysHint" style="font-weight:400;color:#6b6b6b;font-size:11px;"></span></label>
           <label style="font-size:12px;font-weight:600;color:#555;">Active<br/>
             <select id="plActive" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
               <option value="true">Yes</option><option value="false">No</option>
             </select></label>
         </div>
         <label style="font-size:12px;font-weight:600;color:#555;">Description
-          <span id="plDescTrialNote" style="display:none;font-weight:400;color:#999;font-size:11px;"> — "N-day free trial · " is added automatically from the Trial duration; do not type it here</span><br/>
+          <span id="plDescTrialNote" style="display:none;font-weight:400;color:#6b6b6b;font-size:11px;"> — "N-day free trial · " is added automatically from the Trial duration; do not type it here</span><br/>
           <textarea id="plDesc" rows="2" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea></label>
 
         <div style="font-size:12px;font-weight:700;color:#673147;margin:14px 0 6px;">Features (unchecked = disabled for this plan)</div>
@@ -1044,7 +1044,7 @@
             <tr id="promoHeadRow"></tr>
           </thead>
           <tbody id="promoBody">
-            <tr><td colspan="9" style="padding:16px;color:#aaa;text-align:center;">Loading…</td></tr>
+            <tr><td colspan="9" style="padding:16px;color:#6b6b6b;text-align:center;">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -1055,7 +1055,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;">
           <label style="font-size:12px;font-weight:600;color:#555;">Code<br/>
             <input type="text" id="prCode" maxlength="30" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;text-transform:uppercase;" placeholder="e.g. THANKS2026" />
-            <span style="font-weight:400;color:#999;font-size:11px;">Letters, digits, dashes. Cannot be changed later.</span></label>
+            <span style="font-weight:400;color:#6b6b6b;font-size:11px;">Letters, digits, dashes. Cannot be changed later.</span></label>
           <label style="font-size:12px;font-weight:600;color:#555;">Name<br/>
             <input type="text" id="prName" maxlength="100" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" placeholder="e.g. Thanksgiving 2026" /></label>
           <label style="font-size:12px;font-weight:600;color:#555;">Billing frequency<br/>
@@ -1074,14 +1074,14 @@
             <select id="prDuration" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;"></select></label>
           <label style="font-size:12px;font-weight:600;color:#555;" title="Optional. The deal can be given to a customer only from this date.">Assignable from<br/>
             <input type="date" id="prFrom" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" />
-            <span style="font-weight:400;color:#999;font-size:11px;">Optional</span></label>
+            <span style="font-weight:400;color:#6b6b6b;font-size:11px;">Optional</span></label>
           <label style="font-size:12px;font-weight:600;color:#555;" title="Optional. The deal can be given to a customer only until this date.">Assignable until<br/>
             <input type="date" id="prUntil" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;" />
-            <span style="font-weight:400;color:#999;font-size:11px;">Optional</span></label>
+            <span style="font-weight:400;color:#6b6b6b;font-size:11px;">Optional</span></label>
         </div>
-        <div style="font-size:12px;font-weight:700;color:#673147;margin:0 0 6px;">Plans covered <span style="font-weight:400;color:#999;">(active paid plans; Free and Trial are never eligible)</span></div>
+        <div style="font-size:12px;font-weight:700;color:#673147;margin:0 0 6px;">Plans covered <span style="font-weight:400;color:#6b6b6b;">(active paid plans; Free and Trial are never eligible)</span></div>
         <div id="prPlans" style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-bottom:12px;"></div>
-        <label style="font-size:12px;font-weight:600;color:#555;">Notes <span style="font-weight:400;color:#999;">(optional — kept in the deal's history)</span><br/>
+        <label style="font-size:12px;font-weight:600;color:#555;">Notes <span style="font-weight:400;color:#6b6b6b;">(optional — kept in the deal's history)</span><br/>
           <textarea id="prNotes" rows="2" maxlength="2000" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;"></textarea></label>
         <div id="prPreview" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#f5f0f3;font-size:13px;color:#4a2233;"></div>
         <div class="form-feedback" id="promoFeedback" style="margin-top:12px;"></div>
@@ -1112,7 +1112,7 @@
       </span>
     </div>
     <div style="padding:0 24px 20px;">
-      <div style="font-size:12px;color:#888;padding:12px 0 10px;">
+      <div style="font-size:12px;color:#6b6b6b;padding:12px 0 10px;">
         Every discount ever given to a client — scheduled, active, expired and cancelled. <strong>Discount provided</strong> is the
         promotion amount on <strong>paid</strong> invoices; the amount on invoices that were sent but are not paid yet is shown separately.
       </div>
@@ -1197,11 +1197,11 @@
           </div>
           <div class="field">
             <label>Next Scheduled Backup</label>
-            <input type="text" id="bkpNextRun" readonly placeholder="—" style="background:#f5f6fa;color:#888;" />
+            <input type="text" id="bkpNextRun" readonly placeholder="—" style="background:#f5f6fa;color:#6b6b6b;" />
           </div>
           <div class="field">
             <label>Last Backup Run</label>
-            <input type="text" id="bkpLastRun" readonly placeholder="Never" style="background:#f5f6fa;color:#888;" />
+            <input type="text" id="bkpLastRun" readonly placeholder="Never" style="background:#f5f6fa;color:#6b6b6b;" />
           </div>
         </div>
 
@@ -1218,7 +1218,7 @@
               <option value="36">3 years</option>
               <option value="60">5 years</option>
             </select>
-            <span style="font-size:11px;color:#888;margin-top:3px;display:block;line-height:1.6;">
+            <span style="font-size:11px;color:#6b6b6b;margin-top:3px;display:block;line-height:1.6;">
               Backups older than this are deleted automatically &mdash; after each backup run,
               and again during a daily check.
               <strong style="color:#673147;">Exception:</strong> the most recent backup of every
@@ -1248,16 +1248,16 @@
             💰 Income &amp; Expense Tables
           </label>
         </div>
-        <p style="font-size:11px;color:#aaa;margin-top:8px;">Backup tables are created as <code style="background:#f0e8ec;padding:1px 5px;border-radius:4px;color:#673147;">&lt;table&gt;_bkp_YYYYMMDD</code> in the same database.</p>
+        <p style="font-size:11px;color:#6b6b6b;margin-top:8px;">Backup tables are created as <code style="background:#f0e8ec;padding:1px 5px;border-radius:4px;color:#673147;">&lt;table&gt;_bkp_YYYYMMDD</code> in the same database.</p>
       </div>
 
       <!-- Notification emails -->
       <div class="form-section">
         <div class="form-section-title">Notification Emails</div>
         <div class="field" style="max-width:600px;">
-          <label for="bkpEmails">Recipient Email Addresses <span style="font-weight:400;color:#aaa;">(comma-separated)</span></label>
+          <label for="bkpEmails">Recipient Email Addresses <span style="font-weight:400;color:#6b6b6b;">(comma-separated)</span></label>
           <input type="text" id="bkpEmails" placeholder="admin@example.com, backup@church.org" />
-          <span style="font-size:11px;color:#888;margin-top:3px;">These addresses will receive a success or failure email after each backup run.</span>
+          <span style="font-size:11px;color:#6b6b6b;margin-top:3px;">These addresses will receive a success or failure email after each backup run.</span>
         </div>
       </div>
 
@@ -1281,7 +1281,7 @@
             </tr>
           </thead>
           <tbody id="bkpLogBody">
-            <tr><td colspan="5" style="text-align:center;color:#bbb;padding:24px;">No backup history yet.</td></tr>
+            <tr><td colspan="5" style="text-align:center;color:#6b6b6b;padding:24px;">No backup history yet.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1292,7 +1292,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
           <div style="font-size:13px;font-weight:700;color:#c62828;margin-bottom:3px;">⚠️ Restore Data from Backup</div>
-          <div style="font-size:12px;color:#888;">Overwrites current live data with a previous snapshot. This action cannot be undone.</div>
+          <div style="font-size:12px;color:#6b6b6b;">Overwrites current live data with a previous snapshot. This action cannot be undone.</div>
         </div>
         <button class="btn-confirm-delete" id="btnOpenRestore" style="background:#c62828;color:#fff;border:none;padding:8px 20px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;">
           🔄 Restore from Backup
@@ -1330,7 +1330,7 @@
               <th style="padding:8px 6px;">Actions</th>
             </tr>
           </thead>
-          <tbody id="srBody"><tr><td colspan="7" style="padding:12px 6px;color:#888;">Loading…</td></tr></tbody>
+          <tbody id="srBody"><tr><td colspan="7" style="padding:12px 6px;color:#6b6b6b;">Loading…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -1369,7 +1369,7 @@
           <thead><tr style="text-align:left;color:#777;border-bottom:1px solid #eee;">
             <th style="padding:8px 6px;">Church</th><th style="padding:8px 6px;">Plan</th><th style="padding:8px 6px;">Price</th>
             <th style="padding:8px 6px;">Billing date</th><th style="padding:8px 6px;">Invoice</th><th style="padding:8px 6px;">Actions</th></tr></thead>
-          <tbody id="blUpBody"><tr><td colspan="6" style="padding:12px 6px;color:#888;">Loading…</td></tr></tbody>
+          <tbody id="blUpBody"><tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">Loading…</td></tr></tbody>
         </table></div>
       </div>
 
@@ -1384,7 +1384,7 @@
           <thead><tr style="text-align:left;color:#777;border-bottom:1px solid #eee;">
             <th style="padding:8px 6px;">Invoice</th><th style="padding:8px 6px;">Church</th><th style="padding:8px 6px;">Due</th>
             <th style="padding:8px 6px;text-align:right;">Amount Due</th><th style="padding:8px 6px;">Status</th><th style="padding:8px 6px;">Actions</th></tr></thead>
-          <tbody id="blInvBody"><tr><td colspan="6" style="padding:12px 6px;color:#888;">Loading…</td></tr></tbody>
+          <tbody id="blInvBody"><tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">Loading…</td></tr></tbody>
         </table></div>
       </div>
 
@@ -1405,7 +1405,7 @@
           <thead><tr style="text-align:left;color:#777;border-bottom:1px solid #eee;">
             <th style="padding:8px 6px;">Church</th><th style="padding:8px 6px;">Description</th><th style="padding:8px 6px;">Period</th>
             <th style="padding:8px 6px;text-align:right;">Amount</th><th style="padding:8px 6px;">Status</th><th style="padding:8px 6px;">Actions</th></tr></thead>
-          <tbody id="blChBody"><tr><td colspan="6" style="padding:12px 6px;color:#888;">Loading…</td></tr></tbody>
+          <tbody id="blChBody"><tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">Loading…</td></tr></tbody>
         </table></div>
       </div>
 
@@ -1456,7 +1456,7 @@
           <label style="font-weight:600;">Bill to<br/><input id="blInvBillName" maxlength="200" style="width:100%;padding:6px;"/></label>
           <label style="font-weight:600;">Billing email<br/><input id="blInvBillEmail" type="email" maxlength="320" style="width:100%;padding:6px;"/></label>
           <label style="font-weight:600;">Due date<br/><input id="blInvDue" type="date" style="width:100%;padding:5px;"/>
-            <span style="font-weight:400;font-size:11px;color:#888;">The link works until 60 days after the due date. Changing it never changes the billing period.</span></label>
+            <span style="font-weight:400;font-size:11px;color:#6b6b6b;">The link works until 60 days after the due date. Changing it never changes the billing period.</span></label>
           <label style="font-weight:600;">Note on invoice<br/><input id="blInvNote" maxlength="2000" style="width:100%;padding:6px;"/></label>
         </div>
         <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
@@ -1636,7 +1636,7 @@
             </tr>
           </thead>
           <tbody id="trBody">
-            <tr><td colspan="6" style="padding:12px 6px;color:#888;">Loading…</td></tr>
+            <tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -1709,7 +1709,7 @@
           <input type="checkbox" id="tlShowDeleted" /> Show deleted
         </label>
         <span style="flex:1;"></span>
-        <span id="tlSelCount" style="font-size:11.5px;color:#888;">0 selected</span>
+        <span id="tlSelCount" style="font-size:11.5px;color:#6b6b6b;">0 selected</span>
         <button class="btn-secondary" id="tlSoftSel"  style="font-size:11px;padding:5px 11px;">Soft-delete selected</button>
         <button class="btn-secondary" id="tlSoftAll"  style="font-size:11px;padding:5px 11px;">Soft-delete all</button>
         <span style="width:1px;height:18px;background:#e2d6dd;"></span>
@@ -1732,7 +1732,7 @@
             </tr>
           </thead>
           <tbody id="tlBody">
-            <tr><td colspan="7" style="padding:12px 6px;color:#888;">Loading…</td></tr>
+            <tr><td colspan="7" style="padding:12px 6px;color:#6b6b6b;">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -1761,13 +1761,13 @@
       <div class="form-feedback" id="tkFeedback" style="margin-bottom:12px;"></div>
       <div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-          <thead><tr style="text-align:left;color:#888;font-size:11px;text-transform:uppercase;">
+          <thead><tr style="text-align:left;color:#6b6b6b;font-size:11px;text-transform:uppercase;">
             <th style="padding:8px 6px;">Client ID</th><th style="padding:8px 6px;">Client Name</th>
             <th style="padding:8px 6px;">Reference</th><th style="padding:8px 6px;">Subject</th>
             <th style="padding:8px 6px;">Description</th><th style="padding:8px 6px;">Urgency</th>
             <th style="padding:8px 6px;">Status</th><th style="padding:8px 6px;">Submitted</th><th style="padding:8px 6px;"></th>
           </tr></thead>
-          <tbody id="tkBody"><tr><td colspan="9" style="padding:12px 6px;color:#888;">Loading…</td></tr></tbody>
+          <tbody id="tkBody"><tr><td colspan="9" style="padding:12px 6px;color:#6b6b6b;">Loading…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -1823,11 +1823,11 @@
     }
     function render() {
       var body = document.getElementById('tkBody');
-      if (!ROWS.length) { body.innerHTML = '<tr><td colspan="9" style="padding:12px 6px;color:#888;">No tickets.</td></tr>'; return; }
+      if (!ROWS.length) { body.innerHTML = '<tr><td colspan="9" style="padding:12px 6px;color:#6b6b6b;">No tickets.</td></tr>'; return; }
       body.innerHTML = ROWS.map(function (t) {
         return '<tr style="border-top:1px solid #f0eaee;">'
           + '<td style="padding:8px 6px;font-size:11px;color:#777;white-space:nowrap;">' + E(t.clientId) + '</td>'
-          + '<td style="padding:8px 6px;"><b>' + E(t.churchName || '—') + '</b><br><span style="font-size:11px;color:#999;">' + E(t.clientPackage || '') + '</span></td>'
+          + '<td style="padding:8px 6px;"><b>' + E(t.churchName || '—') + '</b><br><span style="font-size:11px;color:#6b6b6b;">' + E(t.clientPackage || '') + '</span></td>'
           + '<td style="padding:8px 6px;font-family:ui-monospace,Menlo,monospace;font-weight:700;color:#673147;white-space:nowrap;">' + E(t.reference) + '</td>'
           + '<td style="padding:8px 6px;">' + E(t.subject) + '</td>'
           + '<td style="padding:8px 6px;color:#666;max-width:260px;">' + E(t.shortDescription) + '</td>'
@@ -1851,7 +1851,7 @@
                    ['Submitter Name', t.name], ['Submitter Email', t.email], ['Urgency', t.urgency],
                    ['Submitted by', (t.submittedBy || '—') + (t.submittedRole ? ' (' + t.submittedRole + ')' : '')],
                    ['Submitted', fmt(t.createdAt)], ['Status changed', t.statusChangedAt ? fmt(t.statusChangedAt) : '—']];
-          document.getElementById('tkGrid').innerHTML = g.map(function (p) { return '<div style="color:#9fa8c4;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding-top:2px;">' + E(p[0]) + '</div><div>' + E(p[1] || '—') + '</div>'; }).join('');
+          document.getElementById('tkGrid').innerHTML = g.map(function (p) { return '<div style="color:#696f81;font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding-top:2px;">' + E(p[0]) + '</div><div>' + E(p[1] || '—') + '</div>'; }).join('');
           document.getElementById('tkDesc').textContent = t.description || '';
           var target = t.status === 'Open' ? 'Closed' : 'Open';
           document.getElementById('tkTarget').textContent = target;
@@ -1914,7 +1914,7 @@
       <div class="form-feedback" id="tbFeedback" style="margin-bottom:12px;"></div>
       <div id="tbWrap" style="overflow-x:auto;display:none;">
         <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-          <thead><tr style="text-align:left;color:#888;font-size:11px;text-transform:uppercase;">
+          <thead><tr style="text-align:left;color:#6b6b6b;font-size:11px;text-transform:uppercase;">
             <th style="padding:8px 6px;"><input type="checkbox" id="tbAll" aria-label="Select all" checked /></th>
             <th style="padding:8px 6px;">Trial account</th>
             <th style="padding:8px 6px;" id="tbAreaHead">Will add</th>
@@ -1941,16 +1941,16 @@
     var rows = [];
     function render() {
       var body = document.getElementById('tbBody');
-      if (!rows.length) { body.innerHTML = '<tr><td colspan="5" style="padding:12px 6px;color:#888;">No trial accounts found.</td></tr>'; return; }
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="5" style="padding:12px 6px;color:#6b6b6b;">No trial accounts found.</td></tr>'; return; }
       body.innerHTML = rows.map(function (t, i) {
         var add = [], keep = [];
         Object.keys(t.wouldFill || {}).forEach(function (k) { (t.wouldFill[k] ? add : keep).push(LABEL[k] || k); });
         var nothing = !add.length;
         return '<tr style="border-top:1px solid #f0eaee;">'
           + '<td style="padding:8px 6px;"><input type="checkbox" class="tb-chk" data-i="' + i + '"' + (nothing ? ' disabled' : ' checked') + ' aria-label="Select ' + E(t.churchName || t.clientId) + '" /></td>'
-          + '<td style="padding:8px 6px;"><b>' + E(t.churchName || '—') + '</b><br><span style="color:#999;font-size:11px;">' + E(t.clientId)
+          + '<td style="padding:8px 6px;"><b>' + E(t.churchName || '—') + '</b><br><span style="color:#6b6b6b;font-size:11px;">' + E(t.clientId)
           + (t.endDate ? ' · ends ' + E(t.endDate) : '') + ' · ' + E(t.demoMembers) + ' demo members</span></td>'
-          + '<td style="padding:8px 6px;color:#2e7d32;">' + (add.length ? E(add.join(', ')) : '<span style="color:#999;">Nothing to add</span>') + '</td>'
+          + '<td style="padding:8px 6px;color:#2e7d32;">' + (add.length ? E(add.join(', ')) : '<span style="color:#6b6b6b;">Nothing to add</span>') + '</td>'
           + '<td style="padding:8px 6px;color:#777;">' + E(keep.join(', ') || '—') + '</td>'
           + '<td style="padding:8px 6px;" id="tbRes' + i + '"></td></tr>';
       }).join('');
@@ -2065,12 +2065,12 @@
       <div id="tdHistoryPanel">
         <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:10px;">
           📋 Demo Tenant Credentials
-          <span style="font-size:11px;color:#888;font-weight:400;margin-left:6px;">
+          <span style="font-size:11px;color:#6b6b6b;font-weight:400;margin-left:6px;">
             (re-fetched from the signup table on every load)
           </span>
         </div>
         <div id="tdHistoryBody">
-          <div style="font-size:13px;color:#888;padding:20px;text-align:center;background:#faf6f8;border-radius:8px;">
+          <div style="font-size:13px;color:#6b6b6b;padding:20px;text-align:center;background:#faf6f8;border-radius:8px;">
             Loading existing demo tenants…
           </div>
         </div>
@@ -2080,7 +2080,7 @@
       <div id="tdRolesPanel" style="margin-top:26px;">
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#673147;margin-bottom:10px;">
           <span>🔐 Demo Role Access
-            <span style="font-weight:400;color:#999;font-size:11px;">(expiry, status and delivery, per role)</span>
+            <span style="font-weight:400;color:#6b6b6b;font-size:11px;">(expiry, status and delivery, per role)</span>
           </span>
           <span>
             <button type="button" class="btn-primary" style="font-size:11px;padding:5px 12px;" onclick="drOpenAdd()">＋ Add Role</button>
@@ -2092,7 +2092,7 @@
           SMS and email are <b>blocked</b> for demo tenants by default, so generated demo data cannot
           message real people. Enable per client only when you mean to.
         </div>
-        <div id="tdRolesBody"><div style="font-size:13px;color:#888;padding:16px;">Loading demo roles…</div></div>
+        <div id="tdRolesBody"><div style="font-size:13px;color:#6b6b6b;padding:16px;">Loading demo roles…</div></div>
       </div>
 
       <!-- Deletion audit trail — persistent, queryable record of every demo-tenant
@@ -2100,13 +2100,13 @@
       <div id="tdAuditPanel" style="margin-top:20px;">
         <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
           <span>🧾 Demo Tenant Deletion Audit Log
-            <span style="font-size:11px;color:#888;font-weight:400;margin-left:6px;">(who deleted what, and when)</span>
+            <span style="font-size:11px;color:#6b6b6b;font-weight:400;margin-left:6px;">(who deleted what, and when)</span>
           </span>
           <button type="button" id="btnRefreshAudit"
                   style="border:1px solid #ccc;background:#fff;color:#555;border-radius:5px;padding:3px 10px;font-size:11px;cursor:pointer;">↻ Refresh</button>
         </div>
         <div id="tdAuditBody">
-          <div style="font-size:13px;color:#888;padding:16px;text-align:center;background:#faf6f8;border-radius:8px;">
+          <div style="font-size:13px;color:#6b6b6b;padding:16px;text-align:center;background:#faf6f8;border-radius:8px;">
             Loading deletion history…
           </div>
         </div>
@@ -2133,7 +2133,7 @@
                 style="width:100%;padding:9px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;">
           <option value="">Loading plans…</option>
         </select>
-        <div style="font-size:11px;color:#888;margin-top:4px;">
+        <div style="font-size:11px;color:#6b6b6b;margin-top:4px;">
           Taken from <strong>Subscription Plans</strong> — the demo tenant gets exactly the limits and
           features of the plan you pick, through the same subscription the real tenants use.
         </div>
@@ -2156,21 +2156,21 @@
         </div>
           <div style="margin-top:14px;">
             <label style="font-size:12px;font-weight:600;color:#555;display:block;margin-bottom:5px;">
-              Expiry reminders <span style="font-weight:400;color:#888;">(days before expiry, comma separated)</span>
+              Expiry reminders <span style="font-weight:400;color:#6b6b6b;">(days before expiry, comma separated)</span>
             </label>
             <input type="text" id="tdReminderDays" value="10,5,1" placeholder="10,5,1"
                    style="padding:8px 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;width:180px;" />
-            <div style="font-size:11px;color:#999;margin-top:4px;">
+            <div style="font-size:11px;color:#6b6b6b;margin-top:4px;">
               Counted from each role's own end date, so changing an expiry moves its reminders.
               Reminders go to the Service Admin.
             </div>
           </div>
-        <div style="font-size:11px;color:#888;margin-top:4px;">
+        <div style="font-size:11px;color:#6b6b6b;margin-top:4px;">
           After this date the demo logins stop working — the check runs on the server, at sign-in.
         </div>
       </div>
 
-      <p style="font-size:12px;color:#888;margin-top:14px;">
+      <p style="font-size:12px;color:#6b6b6b;margin-top:14px;">
         Continue?
       </p>
       <div class="confirm-actions" style="gap:10px;">
@@ -2210,7 +2210,7 @@
           <button type="button" class="ed-sub-extend" data-days="60"
                   style="border:1px solid #c5a0b5;background:#fff;color:#673147;border-radius:5px;padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;">+60 days</button>
         </div>
-        <div style="font-size:11px;color:#888;margin-top:5px;">
+        <div style="font-size:11px;color:#6b6b6b;margin-top:5px;">
           The extend buttons add to today, so an already-expired demo becomes usable again immediately.
           This updates the tenant's existing subscription — it does not create a second one.
         </div>
@@ -2246,7 +2246,7 @@
       <p style="font-size:12px;color:#2e7d32;line-height:1.5;margin-top:6px;">
         ✓ No data belonging to any other tenant will be affected.
       </p>
-      <p style="font-size:12px;color:#888;margin-top:8px;">Are you sure you want to continue?</p>
+      <p style="font-size:12px;color:#6b6b6b;margin-top:8px;">Are you sure you want to continue?</p>
       <div class="confirm-actions" style="gap:10px;">
         <button class="btn-confirm-cancel" id="btnCancelClearTest">Cancel</button>
         <button id="btnConfirmClearTest"
@@ -2274,7 +2274,7 @@
       <select id="restoreDateSelect" style="margin-top:6px;width:100%;padding:9px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:13px;">
         <option value="">— Loading available snapshots… —</option>
       </select>
-      <span style="font-size:11px;color:#888;margin-top:4px;display:block;">Only dates with existing backup tables in the database are listed.</span>
+      <span style="font-size:11px;color:#6b6b6b;margin-top:4px;display:block;">Only dates with existing backup tables in the database are listed.</span>
     </div>
     <div id="restoreFeedback" style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:6px;font-size:13px;"></div>
     <div class="confirm-actions" style="gap:10px;">
@@ -2290,7 +2290,7 @@
   <div class="list-card" id="messagingCard">
     <div class="list-card-header">
       <span class="list-card-title">📣 Messaging</span>
-      <span style="font-size:12px;color:#888;">Uses the existing Twilio account and mail configuration</span>
+      <span style="font-size:12px;color:#6b6b6b;">Uses the existing Twilio account and mail configuration</span>
     </div>
 
     <div class="msg-tabs">
@@ -2414,9 +2414,9 @@
       <option>Accountant</option><option selected>User</option>
       <option>Member Portal</option><option>Child Portal</option>
     </select>
-    <div id="drAddRoleHint" style="font-size:11.5px;color:#888;margin-top:5px;line-height:1.45;"></div>
+    <div id="drAddRoleHint" style="font-size:11.5px;color:#6b6b6b;margin-top:5px;line-height:1.45;"></div>
     <label style="font-size:12px;font-weight:600;color:#555;display:block;margin:12px 0 4px;">
-      End Date <span style="font-weight:400;color:#888;">(defaults to this tenant's configured expiry)</span>
+      End Date <span style="font-weight:400;color:#6b6b6b;">(defaults to this tenant's configured expiry)</span>
     </label>
     <input type="date" id="drAddEnd" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:7px;font-size:13px;" />
     <div id="drAddMsg" style="font-size:12px;margin-top:10px;"></div>
@@ -2789,7 +2789,7 @@
     } catch (e) { /* the hard-coded list stays */ }
   }
   function billingCell(c) {
-    if (c.subscriptionPrice == null) return '<span style="color:#aaa;">—</span>';
+    if (c.subscriptionPrice == null) return '<span style="color:#6b6b6b;">—</span>';
     var per = c.billingFrequency === 'YEARLY' ? '/yr' : '/mo';
     return money(c.subscriptionPrice) + per
          + (c.priceOverridden ? ' <span style="color:#8e44ad;font-size:11px;" title="Negotiated price">custom</span>' : '');
@@ -3214,11 +3214,11 @@
         (completed ? '<th style="' + th + '">Loaded</th>' : '<th style="' + th + '">Files</th>') + '<th style="' + th + '">Updated</th><th style="' + th + '"></th></tr></thead><tbody>' +
         rows.map(r => '<tr><td style="' + td + '">#' + r.id + '</td><td style="' + td + '">' + esc(r.church) + '</td><td style="' + td + '">' + esc(r.sourcePresetLabel) + '</td>' +
           '<td style="' + td + '">' + esc(r.status) + '</td>' +
-          (completed ? '<td style="' + td + '">' + (r.inserted || 0) + ' added' + (r.updated ? ', ' + r.updated + ' updated' : '') + '<div style="font-size:11px;color:#999;">' + esc((r.dataTypes || []).join(', ')) + '</div></td>'
+          (completed ? '<td style="' + td + '">' + (r.inserted || 0) + ' added' + (r.updated ? ', ' + r.updated + ' updated' : '') + '<div style="font-size:11px;color:#6b6b6b;">' + esc((r.dataTypes || []).join(', ')) + '</div></td>'
                      : '<td style="' + td + '">' + (r.files || 0) + '</td>') +
           '<td style="' + td + '">' + when(r.updatedDate) + '</td>' +
           '<td style="' + td + 'text-align:right;"><a href="/etlImport?clientId=' + encodeURIComponent(r.clientId) + '&run=' + r.id + '">Open</a></td></tr>').join('') +
-        '</tbody></table></div>' : '<div style="color:#aaa;font-size:13px;">None.</div>');
+        '</tbody></table></div>' : '<div style="color:#6b6b6b;font-size:13px;">None.</div>');
     try {
       const r = await fetch('/api/serviceadmin/etl/overview', { headers: { 'Accept': 'application/json' } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -3243,14 +3243,14 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
       const rows = d.requests || [];
-      if (!rows.length) { el.innerHTML = '<div style="color:#aaa;font-size:13px;">No church deletion requests.</div>'; return; }
+      if (!rows.length) { el.innerHTML = '<div style="color:#6b6b6b;font-size:13px;">No church deletion requests.</div>'; return; }
       el.innerHTML = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>'
         + '<th style="' + th + '">Church</th><th style="' + th + '">Status</th><th style="' + th + '">Requested</th><th style="' + th + '">Confirmed</th><th style="' + th + '">Done / cancelled</th><th style="' + th + '">Actions</th></tr></thead><tbody>'
-        + rows.map(x => '<tr><td style="' + td + '"><b>' + esc(x.churchName) + '</b><br><span style="color:#888;font-size:12px;">' + esc(x.churchClientId) + '</span></td>'
-          + '<td style="' + td + '">' + esc(x.status) + (x.deletedRows != null ? '<br><span style="color:#888;font-size:12px;">' + x.deletedRows + ' rows</span>' : '') + '</td>'
-          + '<td style="' + td + '">' + when(x.requestedAt) + '<br><span style="color:#888;font-size:12px;">' + esc(x.requestedBy) + ' (' + esc(x.requestedRole) + ')</span></td>'
+        + rows.map(x => '<tr><td style="' + td + '"><b>' + esc(x.churchName) + '</b><br><span style="color:#6b6b6b;font-size:12px;">' + esc(x.churchClientId) + '</span></td>'
+          + '<td style="' + td + '">' + esc(x.status) + (x.deletedRows != null ? '<br><span style="color:#6b6b6b;font-size:12px;">' + x.deletedRows + ' rows</span>' : '') + '</td>'
+          + '<td style="' + td + '">' + when(x.requestedAt) + '<br><span style="color:#6b6b6b;font-size:12px;">' + esc(x.requestedBy) + ' (' + esc(x.requestedRole) + ')</span></td>'
           + '<td style="' + td + '">' + when(x.verifiedAt) + '</td>'
-          + '<td style="' + td + '">' + when(x.completedAt || x.cancelledAt) + '<br><span style="color:#888;font-size:12px;">' + esc(x.completedBy || x.cancelledBy) + '</span></td>'
+          + '<td style="' + td + '">' + when(x.completedAt || x.cancelledAt) + '<br><span style="color:#6b6b6b;font-size:12px;">' + esc(x.completedBy || x.cancelledBy) + '</span></td>'
           + '<td style="' + td + '">'
           + ((x.status === 'REQUESTED' || x.status === 'VERIFIED') ? '<button class="btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="churchDeletionDryRun(' + x.id + ')">Dry run</button> ' : '')
           + (x.status === 'VERIFIED' ? '<button class="btn-primary" style="font-size:12px;padding:4px 10px;background:#b71c1c;border-color:#b71c1c;" onclick="churchDeletionExecute(' + x.id + ',\'' + esc(x.churchClientId) + '\')">Delete now</button> ' : '')
@@ -3309,7 +3309,7 @@
     const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const th = 'text-align:left;padding:7px 10px;background:#f5f6fa;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#888;border-bottom:2px solid #e8eaf0;';
     const td = 'padding:7px 10px;border-bottom:1px solid #f0f1f5;';
-    const on = b => b ? '<span style="color:#2e7d32;font-weight:700;">ON</span>' : '<span style="color:#888;font-weight:700;">OFF</span>';
+    const on = b => b ? '<span style="color:#2e7d32;font-weight:700;">ON</span>' : '<span style="color:#6b6b6b;font-weight:700;">OFF</span>';
     try {
       const r = await fetch('/api/serviceadmin/events/retention?limit=50', { headers: { 'Accept': 'application/json' } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -3323,7 +3323,7 @@
         ? '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="' + th + '">Church</th><th style="' + th + '">To archive</th><th style="' + th + '">To delete permanently</th></tr></thead><tbody>'
           + churches.map(c => '<tr><td style="' + td + '">' + esc(c.church) + '</td><td style="' + td + '">' + (c.to_archive || 0) + '</td><td style="' + td + '">' + (c.to_delete || 0) + '</td></tr>').join('')
           + '</tbody></table></div>'
-        : '<div style="color:#aaa;font-size:13px;">No events are old enough for either rule.</div>');
+        : '<div style="color:#6b6b6b;font-size:13px;">No events are old enough for either rule.</div>');
       const rowKeys = Object.keys(rows).filter(k => rows[k] > 0);
       if (rowKeys.length) html += '<div style="font-weight:700;font-size:13px;margin:12px 0 6px;">Rows a permanent delete would remove</div><div style="font-size:12.5px;color:#555;">'
         + rowKeys.map(k => esc(k) + ': <b>' + rows[k] + '</b>').join(' · ') + '</div>';
@@ -3408,7 +3408,7 @@
       TRIAL_DAYS = data.trialDays || TRIAL_DAYS;
       applyTrialDaysToPage();
       if (!PLANS.length) {
-        tbody.innerHTML = '<tr><td colspan="11" style="padding:16px;color:#aaa;text-align:center;">No plans yet — restart the app to seed defaults, or create one.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="padding:16px;color:#6b6b6b;text-align:center;">No plans yet — restart the app to seed defaults, or create one.</td></tr>';
         return;
       }
       tbody.innerHTML = PLANS.map(p => {
@@ -3416,10 +3416,10 @@
             .filter(k => p.features[k] === false && FEATURE_CATALOG.some(f => f.key === k)).length;
         return '<tr>'
           + '<td style="padding:9px 10px;border-bottom:1px solid #f0f0f0;"><strong>' + p.planName + '</strong>'
-          + ' <span style="color:#999;font-size:11px;">(' + p.planCode + ')</span>'
-          + (p.displayDescription ? '<div style="color:#888;font-size:11px;margin-top:3px;max-width:420px;">' + tdEsc(p.displayDescription) + '</div>' : '') + '</td>'
+          + ' <span style="color:#6b6b6b;font-size:11px;">(' + p.planCode + ')</span>'
+          + (p.displayDescription ? '<div style="color:#6b6b6b;font-size:11px;margin-top:3px;max-width:420px;">' + tdEsc(p.displayDescription) + '</div>' : '') + '</td>'
           + '<td style="padding:9px 10px;border-bottom:1px solid #f0f0f0;text-align:right;white-space:nowrap;">' + price(p.monthlyPrice) + '/mo'
-          + (p.yearlyPrice != null ? '<div style="color:#888;font-size:11px;">' + price(p.yearlyPrice) + '/yr</div>' : '') + '</td>'
+          + (p.yearlyPrice != null ? '<div style="color:#6b6b6b;font-size:11px;">' + price(p.yearlyPrice) + '/yr</div>' : '') + '</td>'
           + '<td style="padding:9px 10px;border-bottom:1px solid #f0f0f0;text-align:right;">' + lim(p.maxPeople) + '</td>'
           + '<td style="padding:9px 10px;border-bottom:1px solid #f0f0f0;text-align:right;">' + lim(p.maxEmailsPerMonth) + '</td>'
           + '<td style="padding:9px 10px;border-bottom:1px solid #f0f0f0;text-align:right;">' + lim(p.maxSmsPerMonth) + '</td>'
@@ -3477,7 +3477,7 @@
     // AI features are Pro / Trial only by default (2026-11-05): a NEW plan starts with the whole AI group
     // unticked; the Service Admin ticks what the plan should carry. Existing plans show what they have.
     box.innerHTML = Object.keys(groups).map(g =>
-      '<div style="grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;color:#999;margin-top:6px;">' + g
+      '<div style="grid-column:1/-1;font-size:11px;font-weight:700;text-transform:uppercase;color:#6b6b6b;margin-top:6px;">' + g
       + (g === 'AI' ? ' <span style="font-weight:400;text-transform:none;color:#b08;">— off by default on every plan except Pro and Trial</span>' : '') + '</div>'
       + groups[g].map(f => {
           const enabled = p ? !(p.features && p.features[f.key] === false) : f.group !== 'AI';
@@ -3555,7 +3555,7 @@
       r.appendChild(a); r.appendChild(b); out.appendChild(r);
     });
     if (hasDiscount && (st || en)) {
-      const n = document.createElement('div'); n.style.cssText = 'color:#888;font-size:11.5px;margin-top:4px;';
+      const n = document.createElement('div'); n.style.cssText = 'color:#6b6b6b;font-size:11.5px;margin-top:4px;';
       n.textContent = 'The discount applies ' + (st ? 'from ' + st + ' ' : '') + (en ? 'through ' + en : 'with no end date')
           + '. Outside those dates new annual subscriptions pay the regular annual price.';
       out.appendChild(n);
@@ -3753,12 +3753,12 @@
   async function loadBackupLogs() {
     const tbody = document.getElementById('bkpLogBody');
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;padding:12px;">Loading…</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6b6b6b;padding:12px;">Loading…</td></tr>';
     try {
       const data = await CGP_api('/api/serviceadmin/backup/logs');
       const logs = data.data || [];
       if (logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#999;padding:12px;">No backup runs recorded yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6b6b6b;padding:12px;">No backup runs recorded yet.</td></tr>';
         return;
       }
       tbody.innerHTML = logs.map(l => {
@@ -3772,7 +3772,7 @@
           <td><span class="${cls}">${icon} ${st}</span></td>
           <td>${l.tableScope || 'ALL'}</td>
           <td style="font-size:12px;color:#555;">${msg}</td>
-          <td style="font-size:12px;color:#888;">${l.notifiedEmails || '—'}</td>
+          <td style="font-size:12px;color:#6b6b6b;">${l.notifiedEmails || '—'}</td>
         </tr>`;
       }).join('');
     } catch (err) {
@@ -3934,7 +3934,7 @@
     };
     grid.innerHTML = Object.keys(counts).map(function(k){
       return '<div style="background:#faf6f8;border:1px solid #ecdee6;border-radius:6px;padding:8px 10px;">'
-        + '<div style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.4px;">'
+        + '<div style="font-size:10px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.4px;">'
           + (labels[k] || k) + '</div>'
         + '<div style="font-size:16px;font-weight:700;color:#673147;margin-top:2px;">' + counts[k] + '</div>'
         + '</div>';
@@ -4029,7 +4029,7 @@
       + badge
       + ' <strong>' + tdEsc(sub.planName || sub.planCode || '—') + '</strong>'
       + '</div>'
-      + '<div style="font-size:11px;color:#888;margin-top:3px;">'
+      + '<div style="font-size:11px;color:#6b6b6b;margin-top:3px;">'
       +   'Started ' + tdEsc(sub.startDate || '—')
       +   ' · Expires ' + tdEsc(sub.expiresOn || '—') + days
       + '</div>'
@@ -4063,7 +4063,7 @@
     if (!body) return;
     TD_DEMOS = demos || [];
     if (!demos || !demos.length) {
-      body.innerHTML = '<div style="font-size:13px;color:#888;padding:20px;text-align:center;background:#faf6f8;border-radius:8px;">'
+      body.innerHTML = '<div style="font-size:13px;color:#6b6b6b;padding:20px;text-align:center;background:#faf6f8;border-radius:8px;">'
         + 'No demo tenants exist yet. Click <strong>Load Test Data</strong> above to create one.</div>';
       return;
     }
@@ -4076,7 +4076,7 @@
         return '<td style="padding:8px 10px;border:1px solid #e0e0e0;font-family:Menlo,Consolas,monospace;font-size:12px;cursor:pointer;white-space:nowrap;" '
              + 'title="Click to copy" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + safeVal + '\');this.style.background=\'#fdf5f7\';var me=this;setTimeout(function(){me.style.background=\'\';},700);">'
              + escaped
-             + '<span style="margin-left:5px;color:#bbb;font-size:10px;">⎘</span></td>';
+             + '<span style="margin-left:5px;color:#6b6b6b;font-size:10px;">⎘</span></td>';
       };
       // Password cell — normally click-to-copy. For legacy demo logins whose
       // plaintext was never stored, show a "Reset & reveal" button instead.
@@ -4101,11 +4101,11 @@
           + pwdCell(r)
           + '<td style="padding:8px 10px;border:1px solid #e0e0e0;color:#555;">'
             + (memberName ? tdEsc(memberName) : '<span style="color:#ccc;">—</span>') + '</td>'
-          + '<td style="padding:8px 10px;border:1px solid #e0e0e0;font-family:Menlo,Consolas,monospace;font-size:11px;color:#888;">'
+          + '<td style="padding:8px 10px;border:1px solid #e0e0e0;font-family:Menlo,Consolas,monospace;font-size:11px;color:#6b6b6b;">'
             + tdEsc(clientId) + '</td>'
           + '</tr>';
       }).join('');
-      var emptyRow = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#aaa;border:1px solid #e0e0e0;">No signup rows found for this tenant.</td></tr>';
+      var emptyRow = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b6b6b;border:1px solid #e0e0e0;">No signup rows found for this tenant.</td></tr>';
       return '<div style="border:1px solid #e6dde2;border-radius:8px;overflow:hidden;margin-bottom:14px;">'
         + '<div style="padding:10px 14px;background:#fdf5f7;border-bottom:1px solid #f0e0e7;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;">'
           + '<div>'
@@ -4114,7 +4114,7 @@
           + '</div>'
           + '<div style="text-align:right;">'
             + tdSubscriptionCell(t)
-            + '<div style="font-size:11px;color:#888;margin-top:4px;">' + creds.length + ' login' + (creds.length === 1 ? '' : 's') + '</div>'
+            + '<div style="font-size:11px;color:#6b6b6b;margin-top:4px;">' + creds.length + ' login' + (creds.length === 1 ? '' : 's') + '</div>'
           + '</div>'
         + '</div>'
         + '<div style="overflow-x:auto;">'
@@ -4316,7 +4316,7 @@
       var json = await CGP_api('/api/serviceadmin/test-data/deletion-audit');
       var rows = (json && json.audits) || [];
       if (!rows.length) {
-        body.innerHTML = '<div style="font-size:13px;color:#888;padding:16px;text-align:center;background:#faf6f8;border-radius:8px;">'
+        body.innerHTML = '<div style="font-size:13px;color:#6b6b6b;padding:16px;text-align:center;background:#faf6f8;border-radius:8px;">'
           + 'No demo-tenant deletions have been recorded yet.</div>';
         return;
       }
@@ -4753,11 +4753,11 @@
         + '<th>End Date</th><th>Last Sign-in</th><th>State</th><th>Actions</th></tr></thead><tbody>'
         + rows.map(function (a) {
             var since = a.daysSinceExpiry != null ? '<div style="font-size:11px;color:#c62828;">' + a.daysSinceExpiry + ' day(s) ago</div>' : '';
-            return '<tr><td>' + ahEsc(a.churchName || '—') + '<div style="font-size:11px;color:#888;">' + ahEsc(a.email || '') + '</div></td>'
+            return '<tr><td>' + ahEsc(a.churchName || '—') + '<div style="font-size:11px;color:#6b6b6b;">' + ahEsc(a.email || '') + '</div></td>'
               + '<td><code style="font-size:11px;">' + ahEsc(a.clientId) + '</code></td>'
               + '<td>' + ahEsc(a.kind) + '</td><td>' + ahEsc(a.plan || '—') + '</td><td>' + ahEsc(a.status || '—') + '</td>'
               + '<td>' + ahEsc(a.endDate || '—') + since + '</td>'
-              + '<td>' + (a.lastSignIn ? ahEsc(String(a.lastSignIn).substring(0, 10)) : '<span style="color:#999;">none in ' + d.unusedDays + ' days</span>') + '</td>'
+              + '<td>' + (a.lastSignIn ? ahEsc(String(a.lastSignIn).substring(0, 10)) : '<span style="color:#6b6b6b;">none in ' + d.unusedDays + ' days</span>') + '</td>'
               + '<td>' + ahPill(AH_STATE[a.state] || ['#eee', '#555', a.state]) + '</td>'
               + '<td><div class="actions"><button class="btn-action btn-edit" onclick="doEdit(' + Number(a.id) + ')" title="Renew / edit">📝</button></div></td></tr>';
           }).join('') + '</tbody></table>';
@@ -4854,13 +4854,13 @@
     applyPlaidDeps();
     const items = d.items || [];
     const el = document.getElementById('plaidAccounts');
-    if (!items.length) { el.innerHTML = '<div style="font-size:13px;color:#999;padding:8px 0;">No banks connected.</div>'; return; }
+    if (!items.length) { el.innerHTML = '<div style="font-size:13px;color:#6b6b6b;padding:8px 0;">No banks connected.</div>'; return; }
     el.innerHTML = items.map(it => {
       const accts = (it.accounts || []).map(a => esc(a.name || '') + ' ••' + esc(a.mask || '')).join(', ');
       return '<div style="border:1px solid #e0d4db;border-radius:8px;padding:10px 12px;margin-bottom:8px;">'
         + '<div style="font-weight:600;color:#673147;">' + esc(it.institutionName || it.institutionId || 'Bank') + '</div>'
-        + '<div style="font-size:12px;color:#888;">' + esc(accts || '—') + '</div>'
-        + '<div style="font-size:11px;color:#888;margin:4px 0;">Status: ' + esc(it.status || '') + '</div>'
+        + '<div style="font-size:12px;color:#6b6b6b;">' + esc(accts || '—') + '</div>'
+        + '<div style="font-size:11px;color:#6b6b6b;margin:4px 0;">Status: ' + esc(it.status || '') + '</div>'
         + '<button onclick="forceDisconnect(' + it.id + ')" style="border:1px solid #f5c6c0;background:#fdecea;color:#c62828;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;">Force disconnect</button>'
         + '</div>';
     }).join('');
@@ -5134,7 +5134,7 @@
   function drRender() {
     var body = document.getElementById('tdRolesBody');
     if (!DR_ROLES.length) {
-      body.innerHTML = '<div style="font-size:13px;color:#888;padding:20px;text-align:center;background:#faf6f8;border-radius:8px;">'
+      body.innerHTML = '<div style="font-size:13px;color:#6b6b6b;padding:20px;text-align:center;background:#faf6f8;border-radius:8px;">'
         + 'No demo roles yet. Load test data, or add a role to an existing tenant.</div>';
       return;
     }
@@ -5146,7 +5146,7 @@
       var head = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px;">'
         + '<span style="font-size:13px;font-weight:700;color:#333;">' + drEsc(cid) + '</span>'
         + drToggle(first.allowSms, 'SMS') + drToggle(first.allowEmail, 'Email')
-        + '<span style="font-size:11px;color:#888;">Reminders: ' + drEsc(first.reminderDays || '10,5,1') + ' days before</span>'
+        + '<span style="font-size:11px;color:#6b6b6b;">Reminders: ' + drEsc(first.reminderDays || '10,5,1') + ' days before</span>'
         + '<button class="btn-primary" style="font-size:10px;padding:3px 9px;background:#f0f0f0;color:#444;" '
         + 'onclick="drSetSending(\'' + drEsc(cid) + '\',\'sms\',' + (!first.allowSms) + ')">'
         + (first.allowSms ? 'Block SMS' : 'Enable SMS') + '</button>'
@@ -5174,7 +5174,7 @@
         + '</div>';
 
       var th = function(t){ return '<th style="text-align:left;padding:7px 10px;background:#f5f6fa;font-size:10px;'
-        + 'text-transform:uppercase;letter-spacing:.4px;color:#888;border-bottom:2px solid #e8eaf0;">' + t + '</th>'; };
+        + 'text-transform:uppercase;letter-spacing:.4px;color:#6b6b6b;border-bottom:2px solid #e8eaf0;">' + t + '</th>'; };
       var td = function(v){ return '<td style="padding:7px 10px;border-bottom:1px solid #f0f0f4;font-size:12px;">' + v + '</td>'; };
 
       return head + '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;">'
@@ -5199,7 +5199,7 @@
                   + 'onclick="trDeleteRole(' + r.accessId + ',false,\'' + drEsc(cid) + '\',\'' + drEsc(r.role) + '\')">Soft delete</button>'
                   + ' <button class="btn-primary" style="font-size:10px;padding:3px 9px;background:#fdecea;color:#a5322a;" '
                   + 'onclick="trDeleteRole(' + r.accessId + ',true,\'' + drEsc(cid) + '\',\'' + drEsc(r.role) + '\')">Delete permanently</button>'
-                : ' <span style="font-size:10px;color:#999;" title="The Church login is the trial account itself. '
+                : ' <span style="font-size:10px;color:#6b6b6b;" title="The Church login is the trial account itself. '
                   + 'Delete the whole account to remove it.">deleted with the account</span>';
             }
 
@@ -5692,17 +5692,17 @@
       if (!x.ok) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#b91c1c;">' + esc(x.d.message || 'Could not load.') + '</td></tr>'; return; }
       $('blUpDays').textContent = x.d.days;
       var rows = x.d.clients || [];
-      if (!rows.length) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#888;">No paid-plan clients are due in the next ' + esc(x.d.days) + ' days.</td></tr>'; return; }
+      if (!rows.length) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">No paid-plan clients are due in the next ' + esc(x.d.days) + ' days.</td></tr>'; return; }
       body.innerHTML = rows.map(function (c) {
-        var inv = c.invoiceId ? esc(c.invoiceNumber) + ' ' + pill(c.invoiceStatus) : '<span style="color:#aaa;">none</span>';
+        var inv = c.invoiceId ? esc(c.invoiceNumber) + ' ' + pill(c.invoiceStatus) : '<span style="color:#6b6b6b;">none</span>';
         var act = c.invoiceId ? btn('data-bl-open', c.invoiceId, 'Open', 'primary') : btn('data-bl-renew', c.clientId, 'Create invoice', 'primary');
         return '<tr style="border-bottom:1px solid #f0e9ed;vertical-align:top;">'
-          + '<td style="padding:8px 6px;">' + esc(c.churchName) + '<div style="color:#aaa;font-size:11px;">' + esc(c.clientId) + '</div></td>'
-          + '<td style="padding:8px 6px;">' + esc(c.plan) + '<div style="color:#888;font-size:11px;">' + (c.billingFrequency === 'YEARLY' ? 'Yearly' : 'Monthly') + '</div></td>'
-          + '<td style="padding:8px 6px;white-space:nowrap;">' + amt(c.price) + (c.priceOverridden ? ' <span style="color:#888;font-size:11px;">custom</span>' : '')
+          + '<td style="padding:8px 6px;">' + esc(c.churchName) + '<div style="color:#6b6b6b;font-size:11px;">' + esc(c.clientId) + '</div></td>'
+          + '<td style="padding:8px 6px;">' + esc(c.plan) + '<div style="color:#6b6b6b;font-size:11px;">' + (c.billingFrequency === 'YEARLY' ? 'Yearly' : 'Monthly') + '</div></td>'
+          + '<td style="padding:8px 6px;white-space:nowrap;">' + amt(c.price) + (c.priceOverridden ? ' <span style="color:#6b6b6b;font-size:11px;">custom</span>' : '')
           + (c.promotionLabel ? '<div style="color:#256b38;font-size:11px;">' + esc(c.promotionLabel) + ' · regular ' + amt(c.regularPrice)
               + (c.promotionEndDate ? ' · ends ' + day(c.promotionEndDate) : '') + '</div>' : '') + '</td>'
-          + '<td style="padding:8px 6px;white-space:nowrap;">' + day(c.dueDate) + '<div style="color:#888;font-size:11px;">'
+          + '<td style="padding:8px 6px;white-space:nowrap;">' + day(c.dueDate) + '<div style="color:#6b6b6b;font-size:11px;">'
           + (c.daysLeft === 0 ? 'today' : 'in ' + esc(c.daysLeft) + ' day' + (c.daysLeft === 1 ? '' : 's')) + '</div></td>'
           + '<td style="padding:8px 6px;">' + inv + '</td><td style="padding:8px 6px;white-space:nowrap;">' + act + '</td></tr>';
       }).join('');
@@ -5715,7 +5715,7 @@
       var body = $('blInvBody');
       if (!x.ok) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#b91c1c;">' + esc(x.d.message || 'Could not load.') + '</td></tr>'; return; }
       INVOICES = x.d.invoices || [];
-      if (!INVOICES.length) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#888;">No invoices yet.</td></tr>'; return; }
+      if (!INVOICES.length) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">No invoices yet.</td></tr>'; return; }
       body.innerHTML = INVOICES.map(function (i) {
         var a = btn('data-bl-open', i.id, i.status === 'DRAFT' ? 'Review' : 'View', 'primary');
         if (i.status === 'DRAFT') a += btn('data-bl-send', i.id, 'Send');
@@ -5725,12 +5725,12 @@
         if (i.status === 'SENT' && i.sentAt) extra = 'sent ' + esc(String(i.sentAt).substring(0, 10)) + (i.sendCount > 1 ? ' · ' + esc(i.sendCount) + '×' : '');
         if (i.status === 'PAID') extra = 'paid ' + day(i.paidDate) + (i.paymentMethod ? ' · ' + esc(i.paymentMethod.replace('_', ' ').toLowerCase()) : '');
         return '<tr style="border-bottom:1px solid #f0e9ed;vertical-align:top;">'
-          + '<td style="padding:8px 6px;white-space:nowrap;">' + esc(i.invoiceNumber) + '<div style="color:#888;font-size:11px;">'
+          + '<td style="padding:8px 6px;white-space:nowrap;">' + esc(i.invoiceNumber) + '<div style="color:#6b6b6b;font-size:11px;">'
           + esc(i.kind === 'RENEWAL' ? 'Renewal · billing date ' + (i.billingDate || '') : i.kind === 'REQUEST' ? 'Subscription request' : 'Manual') + '</div></td>'
-          + '<td style="padding:8px 6px;">' + esc(i.churchName) + '<div style="color:#aaa;font-size:11px;">' + esc(i.billToEmail || '') + '</div></td>'
+          + '<td style="padding:8px 6px;">' + esc(i.churchName) + '<div style="color:#6b6b6b;font-size:11px;">' + esc(i.billToEmail || '') + '</div></td>'
           + '<td style="padding:8px 6px;white-space:nowrap;">' + day(i.dueDate) + '</td>'
           + '<td style="padding:8px 6px;text-align:right;white-space:nowrap;">' + amt(i.total) + '</td>'
-          + '<td style="padding:8px 6px;">' + pill(i.overdue ? 'OVERDUE' : i.status) + (extra ? '<div style="color:#888;font-size:11px;margin-top:3px;">' + extra + '</div>' : '') + '</td>'
+          + '<td style="padding:8px 6px;">' + pill(i.overdue ? 'OVERDUE' : i.status) + (extra ? '<div style="color:#6b6b6b;font-size:11px;margin-top:3px;">' + extra + '</div>' : '') + '</td>'
           + '<td style="padding:8px 6px;white-space:nowrap;">' + a + '</td></tr>';
       }).join('');
     }
@@ -5793,7 +5793,7 @@
       var isCharge = !!l.chargeId;
       return '<tr data-line data-kind="' + esc(l.kind || 'CUSTOM') + '" data-charge="' + esc(l.chargeId || '') + '" style="border-bottom:1px solid #f3f3f6;">'
         + '<td style="padding:4px;"><input data-desc maxlength="200" value="' + esc(l.description) + '" style="width:100%;padding:5px;"/>'
-        + (isCharge ? '<div style="font-size:11px;color:#888;">Additional charge — edit the charge to change its amount</div>' : '') + '</td>'
+        + (isCharge ? '<div style="font-size:11px;color:#6b6b6b;">Additional charge — edit the charge to change its amount</div>' : '') + '</td>'
         + '<td style="padding:4px;"><input data-amt type="number" min="0" step="0.01" value="' + esc(Number(l.amount || 0).toFixed(2)) + '"'
         + (isCharge ? ' readonly style="width:100%;padding:5px;text-align:right;background:#f7f7fa;"' : ' style="width:100%;padding:5px;text-align:right;"') + '/></td>'
         + '<td style="padding:4px;text-align:center;"><button type="button" data-rm title="Remove line" style="border:0;background:none;color:#a5322a;font-size:16px;cursor:pointer;">×</button></td></tr>';
@@ -5959,7 +5959,7 @@
       if (!x.ok) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#b91c1c;">' + esc(x.d.message || 'Could not load.') + '</td></tr>'; return; }
       CHARGES = x.d.charges || [];
       if (!$('blChPeriod').value) $('blChPeriod').value = (typeof todayIso === 'function' ? todayIso() : new Date().toISOString()).substring(0, 7);
-      if (!CHARGES.length) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#888;">No additional charges yet.</td></tr>'; return; }
+      if (!CHARGES.length) { body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">No additional charges yet.</td></tr>'; return; }
       body.innerHTML = CHARGES.map(function (c) {
         var a = '';
         if (c.status === 'UNBILLED') a += btn('data-bl-ch-edit', c.id, 'Edit');
@@ -5967,12 +5967,12 @@
         var where = c.invoiceNumber ? (c.status === 'UNBILLED' ? 'on draft ' : '') + esc(c.invoiceNumber) : '';
         if (c.status === 'PAID' && c.paidDate) where += (where ? ' · ' : '') + 'paid ' + esc(c.paidDate);
         return '<tr style="border-bottom:1px solid #f0e9ed;vertical-align:top;">'
-          + '<td style="padding:8px 6px;">' + esc(c.churchName || c.clientId) + '<div style="color:#aaa;font-size:11px;">' + esc(c.clientId) + '</div></td>'
-          + '<td style="padding:8px 6px;">' + esc(c.description) + (c.note ? '<div style="color:#888;font-size:11px;">' + esc(c.note) + '</div>' : '') + '</td>'
+          + '<td style="padding:8px 6px;">' + esc(c.churchName || c.clientId) + '<div style="color:#6b6b6b;font-size:11px;">' + esc(c.clientId) + '</div></td>'
+          + '<td style="padding:8px 6px;">' + esc(c.description) + (c.note ? '<div style="color:#6b6b6b;font-size:11px;">' + esc(c.note) + '</div>' : '') + '</td>'
           + '<td style="padding:8px 6px;white-space:nowrap;">' + esc(c.billingPeriod) + '</td>'
           + '<td style="padding:8px 6px;text-align:right;white-space:nowrap;">' + amt(c.amount) + '</td>'
-          + '<td style="padding:8px 6px;">' + pill(c.status) + (where ? '<div style="color:#888;font-size:11px;margin-top:3px;">' + where + '</div>' : '') + '</td>'
-          + '<td style="padding:8px 6px;white-space:nowrap;">' + (a || '<span style="color:#aaa;">—</span>') + '</td></tr>';
+          + '<td style="padding:8px 6px;">' + pill(c.status) + (where ? '<div style="color:#6b6b6b;font-size:11px;margin-top:3px;">' + where + '</div>' : '') + '</td>'
+          + '<td style="padding:8px 6px;white-space:nowrap;">' + (a || '<span style="color:#6b6b6b;">—</span>') + '</td></tr>';
       }).join('');
     }
     function resetCharge() {
@@ -6072,7 +6072,7 @@
       var x = await call('/api/serviceadmin/subscription-requests');
       if (!x.ok) { say((x.d && x.d.message) || 'Could not load subscription requests.', true); return; }
       REQS = x.d.requests || [];
-      if (!REQS.length) { body.innerHTML = '<tr><td colspan="7" style="padding:12px 6px;color:#888;">No subscription requests yet.</td></tr>'; return; }
+      if (!REQS.length) { body.innerHTML = '<tr><td colspan="7" style="padding:12px 6px;color:#6b6b6b;">No subscription requests yet.</td></tr>'; return; }
       body.innerHTML = REQS.map(function (r) {
         var lab = LABEL[r.status] || [r.status, ''];
         var open = r.status === 'NEW' || r.status === 'IN_PROGRESS';
@@ -6085,19 +6085,19 @@
         return '<tr style="border-bottom:1px solid #f0e9ed;vertical-align:top;">'
           + '<td style="padding:9px 6px;white-space:nowrap;">' + when(r.createdAt) + '</td>'
           + '<td style="padding:9px 6px;">' + esc((r.firstName || '') + ' ' + (r.lastName || ''))
-          + '<div style="color:#888;">' + esc(r.registeredEmail) + '</div>'
-          + (r.phone ? '<div style="color:#888;">📞 ' + esc(r.phone) + '</div>' : '') + '</td>'
-          + '<td style="padding:9px 6px;">' + esc(r.churchName) + '<div style="color:#aaa;font-size:11px;">' + esc(r.clientId) + '</div></td>'
+          + '<div style="color:#6b6b6b;">' + esc(r.registeredEmail) + '</div>'
+          + (r.phone ? '<div style="color:#6b6b6b;">📞 ' + esc(r.phone) + '</div>' : '') + '</td>'
+          + '<td style="padding:9px 6px;">' + esc(r.churchName) + '<div style="color:#6b6b6b;font-size:11px;">' + esc(r.clientId) + '</div></td>'
           + '<td style="padding:9px 6px;">' + esc(r.planName || r.planCode)
-          + '<div style="color:#888;font-size:11px;">' + (r.billingFrequency === 'YEARLY' ? 'Yearly' : 'Monthly') + '</div></td>'
-          + '<td style="padding:9px 6px;max-width:220px;">' + (r.note ? esc(r.note) : '<span style="color:#aaa;">—</span>') + '</td>'
+          + '<div style="color:#6b6b6b;font-size:11px;">' + (r.billingFrequency === 'YEARLY' ? 'Yearly' : 'Monthly') + '</div></td>'
+          + '<td style="padding:9px 6px;max-width:220px;">' + (r.note ? esc(r.note) : '<span style="color:#6b6b6b;">—</span>') + '</td>'
           + '<td style="padding:9px 6px;"><span style="padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;'
           + lab[1] + '">' + esc(lab[0]) + '</span>'
           + (r.registerAsNewClient ? '<div style="margin-top:4px;color:#a5322a;font-size:11px;font-weight:600;">Register as New Client</div>' : '')
           + (r.supportEmailSent === false ? '<div style="color:#a5322a;font-size:11px;">support email failed</div>' : '')
-          + (r.declineReason ? '<div style="color:#888;font-size:11px;">reason: ' + esc(r.declineReason) + '</div>' : '')
-          + (r.decidedAt ? '<div style="color:#888;font-size:11px;">' + when(r.decidedAt) + (r.decidedBy ? ' by ' + esc(r.decidedBy) : '') + '</div>' : '')
-          + '</td><td style="padding:9px 6px;white-space:nowrap;">' + (actions || '<span style="color:#aaa;">—</span>') + '</td></tr>';
+          + (r.declineReason ? '<div style="color:#6b6b6b;font-size:11px;">reason: ' + esc(r.declineReason) + '</div>' : '')
+          + (r.decidedAt ? '<div style="color:#6b6b6b;font-size:11px;">' + when(r.decidedAt) + (r.decidedBy ? ' by ' + esc(r.decidedBy) : '') + '</div>' : '')
+          + '</td><td style="padding:9px 6px;white-space:nowrap;">' + (actions || '<span style="color:#6b6b6b;">—</span>') + '</td></tr>';
       }).join('');
     }
     window.loadSubscriptionRequests = load;
@@ -6201,7 +6201,7 @@
         var showDeleted = document.getElementById('trShowDeleted').checked;
         var rows = (d.requests || []).filter(function (r) { return showDeleted || r.status !== 'DELETED'; });
         if (!rows.length) {
-          body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#888;">No trial requests' + (showDeleted ? '' : ' (deleted ones are hidden)') + '.</td></tr>';
+          body.innerHTML = '<tr><td colspan="6" style="padding:12px 6px;color:#6b6b6b;">No trial requests' + (showDeleted ? '' : ' (deleted ones are hidden)') + '.</td></tr>';
           return;
         }
         body.innerHTML = rows.map(function (r) {
@@ -6210,17 +6210,17 @@
                    + lab[1] + '">' + esc(lab[0]) + '</span>';
           var extra = '';
           if (r.status === 'VERIFIED' || r.status === 'APPROVED' || r.status === 'REJECTED') {
-            extra += '<div style="font-size:11px;color:#888;margin-top:4px;">verified ' + when(r.verifiedAt)
+            extra += '<div style="font-size:11px;color:#6b6b6b;margin-top:4px;">verified ' + when(r.verifiedAt)
                    + (r.supportEmailSent === false ? ' · <span style="color:#a5322a;">support email failed</span>' : '') + '</div>';
           }
           if (r.decidedAt) {
-            extra += '<div style="font-size:11px;color:#888;">' + (r.status === 'APPROVED' ? 'approved ' : r.status === 'DISABLED' ? 'disabled ' : r.status === 'DELETED' ? 'deleted ' : r.status === 'VERIFIED' ? 'changed ' : 'rejected ')
+            extra += '<div style="font-size:11px;color:#6b6b6b;">' + (r.status === 'APPROVED' ? 'approved ' : r.status === 'DISABLED' ? 'disabled ' : r.status === 'DELETED' ? 'deleted ' : r.status === 'VERIFIED' ? 'changed ' : 'rejected ')
                    + when(r.decidedAt) + (r.decidedBy ? ' by ' + esc(r.decidedBy) : '') + '</div>';
           }
           if (r.status === 'APPROVED' && r.approvalEmailSent === false) {
             extra += '<div style="font-size:11px;color:#a5322a;">approval email not delivered — see Trial Registration Links</div>';
           }
-          if (r.rejectReason) extra += '<div style="font-size:11px;color:#888;">reason: ' + esc(r.rejectReason) + '</div>';
+          if (r.rejectReason) extra += '<div style="font-size:11px;color:#6b6b6b;">reason: ' + esc(r.rejectReason) + '</div>';
           if (r.tenantClientId) {
             var ts = r.tenantStatus || '—';
             extra += '<div style="font-size:11px;margin-top:4px;color:' + (ts === 'Active' ? '#256b38' : '#a5322a') + ';">account '
@@ -6240,16 +6240,16 @@
             acct += btn('data-pending', r.id, r.status === 'DELETED' ? 'Restore to Pending' : 'Back to Pending', true);
           if (r.status !== 'DELETED') acct += btn('data-delete', r.id, 'Delete', true);
           if (acct) actions += '<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #e8dfe4;">'
-                              + '<div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Account</div>' + acct + '</div>';
+                              + '<div style="font-size:10px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Account</div>' + acct + '</div>';
           return '<tr style="border-bottom:1px solid #f0e9ed;vertical-align:top;">'
                + '<td style="padding:9px 6px;white-space:nowrap;">' + when(r.createdAt)
-               + '<div style="font-size:11px;color:#888;">' + esc(r.reference) + '</div></td>'
+               + '<div style="font-size:11px;color:#6b6b6b;">' + esc(r.reference) + '</div></td>'
                + '<td style="padding:9px 6px;">' + esc((r.firstName || '') + ' ' + (r.lastName || ''))
-               + '<div style="color:#888;">' + esc(r.email) + '</div></td>'
+               + '<div style="color:#6b6b6b;">' + esc(r.email) + '</div></td>'
                + '<td style="padding:9px 6px;">' + esc(r.churchName) + '</td>'
-               + '<td style="padding:9px 6px;max-width:260px;">' + (details.join('<br>') || '<span style="color:#aaa;">—</span>') + '</td>'
+               + '<td style="padding:9px 6px;max-width:260px;">' + (details.join('<br>') || '<span style="color:#6b6b6b;">—</span>') + '</td>'
                + '<td style="padding:9px 6px;">' + chip + extra + '</td>'
-               + '<td style="padding:9px 6px;white-space:nowrap;">' + (actions || '<span style="color:#aaa;">—</span>') + '</td>'
+               + '<td style="padding:9px 6px;white-space:nowrap;">' + (actions || '<span style="color:#6b6b6b;">—</span>') + '</td>'
                + '</tr>';
         }).join('');
       } catch (e) {
@@ -6373,21 +6373,21 @@
         var rows = (d && d.data) || [];
         tlSyncToolbar();
         if (!rows.length) {
-          body.innerHTML = '<tr><td colspan="7" style="padding:12px 6px;color:#888;">'
+          body.innerHTML = '<tr><td colspan="7" style="padding:12px 6px;color:#6b6b6b;">'
                          + (TL_DELETED_VIEW ? 'No deleted registration links.'
                                             : 'No registration links issued yet.') + '</td></tr>';
           return;
         }
         body.innerHTML = rows.map(function (x) {
           var who = esc(x.prospectName || '') + (x.prospectEmail
-                    ? '<div style="color:#888;">' + esc(x.prospectEmail) + '</div>' : '');
+                    ? '<div style="color:#6b6b6b;">' + esc(x.prospectEmail) + '</div>' : '');
           var badge = '<span style="padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;'
                     + (STATUS_STYLE[x.status] || '') + '">' + esc(x.status) + '</span>';
           var expires = x.expiresAt ? esc(String(x.expiresAt).substring(0, 10)) : '—';
           var link = x.url
               ? '<button class="btn-secondary" style="font-size:11px;padding:5px 11px;"'
                 + ' data-copy="' + esc(x.url) + '">Copy link</button>'
-              : '<span style="color:#aaa;">—</span>';
+              : '<span style="color:#6b6b6b;">—</span>';
           var revoke = x.status === 'ACTIVE'
               ? '<button class="btn-secondary" style="font-size:11px;padding:5px 11px;color:#a5322a;"'
                 + ' data-revoke="' + esc(x.id) + '">Revoke</button> '
@@ -6418,9 +6418,9 @@
               : '';
           return '<tr style="border-bottom:1px solid #f0e9ed;">'
                + '<td style="padding:9px 6px;"><input type="checkbox" class="tl-pick" value="' + esc(x.id) + '" /></td>'
-               + '<td style="padding:9px 6px;">' + (who || '<span style="color:#aaa;">—</span>') + deletedNote + '</td>'
+               + '<td style="padding:9px 6px;">' + (who || '<span style="color:#6b6b6b;">—</span>') + deletedNote + '</td>'
                + '<td style="padding:9px 6px;">' + badge
-               + (x.trialDays ? '<div style="font-size:11px;color:#888;margin-top:4px;">' + esc(x.trialDays) + '-day trial</div>' : '')
+               + (x.trialDays ? '<div style="font-size:11px;color:#6b6b6b;margin-top:4px;">' + esc(x.trialDays) + '-day trial</div>' : '')
                + account + '</td>'
                + '<td style="padding:9px 6px;">' + expires + '</td>'
                + '<td style="padding:9px 6px;color:#666;">' + esc(x.createdBy || '') + '</td>'
@@ -6599,12 +6599,12 @@
     <div style="padding:16px 22px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;">
       <div>
         <div style="font-size:17px;font-weight:700;color:#3f4568;">🤖 OpenAI Usage — <span id="aiModalChurch">Church</span></div>
-        <div style="font-size:12px;color:#999;">Voice command minutes &amp; Vision upload limits</div>
+        <div style="font-size:12px;color:#6b6b6b;">Voice command minutes &amp; Vision upload limits</div>
       </div>
-      <button onclick="closeAiSettings()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#999;" title="Close" aria-label="Close">&times;</button>
+      <button onclick="closeAiSettings()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#6b6b6b;" title="Close" aria-label="Close">&times;</button>
     </div>
     <div id="aiModalBody" style="padding:18px 22px;">
-      <div id="aiModalMsg" style="font-size:13px;color:#888;margin-bottom:8px;"></div>
+      <div id="aiModalMsg" style="font-size:13px;color:#6b6b6b;margin-bottom:8px;"></div>
 
       <div style="border:1px solid #e8eaf6;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
         <div style="font-weight:700;color:#5c6bc0;margin-bottom:10px;">🎤 Voice Commands</div>
@@ -6655,12 +6655,12 @@
     <div style="padding:16px 22px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;">
       <div>
         <div style="font-size:17px;font-weight:700;color:#00695c;">🎙 Voice Features — <span id="vfModalChurch">Church</span></div>
-        <div style="font-size:12px;color:#999;">Enable or disable voice features for this church</div>
+        <div style="font-size:12px;color:#6b6b6b;">Enable or disable voice features for this church</div>
       </div>
-      <button onclick="closeVoiceSettings()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#999;" title="Close" aria-label="Close">&times;</button>
+      <button onclick="closeVoiceSettings()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#6b6b6b;" title="Close" aria-label="Close">&times;</button>
     </div>
     <div id="vfModalBody" style="padding:18px 22px;">
-      <div id="vfModalMsg" style="font-size:13px;color:#888;margin-bottom:8px;"></div>
+      <div id="vfModalMsg" style="font-size:13px;color:#6b6b6b;margin-bottom:8px;"></div>
 
       <!-- Parent toggle -->
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#00695c;padding:12px 14px;border:1px solid #b2dfdb;border-radius:10px;background:#e0f2f1;margin-bottom:14px;cursor:pointer;">
@@ -6670,30 +6670,30 @@
 
       <!-- Sub-features -->
       <div style="border:1px solid #e8eaf6;border-radius:10px;padding:8px 16px 14px;margin-bottom:16px;">
-        <div style="font-size:12px;color:#999;margin:8px 0 6px;">Voice subsections</div>
+        <div style="font-size:12px;color:#6b6b6b;margin:8px 0 6px;">Voice subsections</div>
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 0;border-bottom:1px solid #f3f3f6;cursor:pointer;">
           <input type="checkbox" id="vfType" onchange="applyVoiceDeps()" /> 🔎 Voice Type
-          <span style="font-size:11px;color:#aaa;margin-left:auto;">Type / AI-search buttons</span>
+          <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">Type / AI-search buttons</span>
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 0;border-bottom:1px solid #f3f3f6;cursor:pointer;">
           <input type="checkbox" id="vfCommand" onchange="applyVoiceDeps()" /> 🎤 Voice Command
-          <span style="font-size:11px;color:#aaa;margin-left:auto;">Microphone buttons</span>
+          <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">Microphone buttons</span>
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 0;border-bottom:1px solid #f3f3f6;cursor:pointer;">
           <input type="checkbox" id="vfConverse" onchange="applyVoiceDeps()" /> 🗣 Converse
-          <span style="font-size:11px;color:#aaa;margin-left:auto;">Conversational AI</span>
+          <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">Conversational AI</span>
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 0;border-bottom:1px solid #f3f3f6;cursor:pointer;">
           <input type="checkbox" id="vfHelp" onchange="applyVoiceDeps()" /> ❔ Voice Help
-          <span style="font-size:11px;color:#aaa;margin-left:auto;">Needs Type + Command + Converse</span>
+          <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">Needs Type + Command + Converse</span>
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:14px;padding:7px 0;cursor:pointer;">
           <input type="checkbox" id="vfDebug" onchange="applyVoiceDeps()" /> 🐞 Voice Debug
-          <span style="font-size:11px;color:#aaa;margin-left:auto;">Needs Type + Command + Converse</span>
+          <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">Needs Type + Command + Converse</span>
         </label>
       </div>
 
-      <div style="font-size:11px;color:#999;line-height:1.5;margin-bottom:14px;">
+      <div style="font-size:11px;color:#6b6b6b;line-height:1.5;margin-bottom:14px;">
         Disabling <strong>Voice Type</strong>, <strong>Voice Command</strong>, or <strong>Converse</strong> automatically
         turns off <strong>Voice Help</strong> and <strong>Voice Debug</strong>. Turning off the master <strong>Voice</strong>
         switch hides everything. Changes apply to all users of this church across the app.
@@ -6712,12 +6712,12 @@
     <div style="padding:16px 22px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;">
       <div>
         <div style="font-size:17px;font-weight:700;color:#673147;">🏦 Bank Sync (Plaid)</div>
-        <div style="font-size:12px;color:#999;">Enable Plaid and manage bank connections for this church</div>
+        <div style="font-size:12px;color:#6b6b6b;">Enable Plaid and manage bank connections for this church</div>
       </div>
-      <button onclick="closePlaidSettings()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#999;" title="Close" aria-label="Close">&times;</button>
+      <button onclick="closePlaidSettings()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#6b6b6b;" title="Close" aria-label="Close">&times;</button>
     </div>
     <div style="padding:18px 22px;">
-      <div id="plaidModalMsg" style="font-size:13px;color:#888;margin-bottom:8px;"></div>
+      <div id="plaidModalMsg" style="font-size:13px;color:#6b6b6b;margin-bottom:8px;"></div>
 
       <label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#673147;padding:12px 14px;border:1px solid #e0d4db;border-radius:10px;background:#faf5f7;margin-bottom:10px;cursor:pointer;">
         <input type="checkbox" id="plaidEnabled" onchange="applyPlaidDeps()" style="width:18px;height:18px;" /> Plaid enabled
@@ -6725,10 +6725,10 @@
       </label>
       <label style="display:flex;align-items:center;gap:10px;font-size:14px;padding:10px 14px;border:1px solid #eee;border-radius:10px;margin-bottom:16px;cursor:pointer;">
         <input type="checkbox" id="plaidSyncEnabled" /> Automatic transaction sync
-        <span style="font-size:11px;color:#aaa;margin-left:auto;">Off = webhooks acknowledged but no new imports</span>
+        <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">Off = webhooks acknowledged but no new imports</span>
       </label>
 
-      <div style="font-size:12px;color:#999;margin:6px 0 6px;">Connected banks</div>
+      <div style="font-size:12px;color:#6b6b6b;margin:6px 0 6px;">Connected banks</div>
       <div id="plaidAccounts"></div>
 
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
@@ -6820,7 +6820,7 @@
   function render() {
     var body = $('promoBody');
     if (!DEALS.length) {
-      body.innerHTML = '<tr><td colspan="9" style="padding:16px;color:#aaa;text-align:center;">No deals yet. Choose New Deal to create one.</td></tr>';
+      body.innerHTML = '<tr><td colspan="9" style="padding:16px;color:#6b6b6b;text-align:center;">No deals yet. Choose New Deal to create one.</td></tr>';
       return;
     }
     body.innerHTML = DEALS.map(function (d) {
@@ -6892,9 +6892,9 @@
       var regular = regularOf(p, freq);
       var usable = regular != null && regular > 0;
       var on = usable && checked.indexOf(p.planCode) >= 0;
-      return '<label style="' + (usable ? '' : 'color:#aaa;') + '"><input type="checkbox" class="pr-plan" value="' + esc(p.planCode) + '"'
+      return '<label style="' + (usable ? '' : 'color:#6b6b6b;') + '"><input type="checkbox" class="pr-plan" value="' + esc(p.planCode) + '"'
           + (on ? ' checked' : '') + (usable ? '' : ' disabled') + ' /> ' + esc(p.planName)
-          + ' <span style="color:#999;font-size:12px;">(' + (usable ? money(regular) + per(freq) : 'no ' + freqWord(freq).toLowerCase() + ' price') + ')</span></label>';
+          + ' <span style="color:#6b6b6b;font-size:12px;">(' + (usable ? money(regular) + per(freq) : 'no ' + freqWord(freq).toLowerCase() + ' price') + ')</span></label>';
     }).join('');
   }
   function checkedPlans() {
@@ -7023,7 +7023,7 @@
         }
         return '<div style="padding:8px 0;border-bottom:1px solid #f0f0f4;">'
             + '<strong>' + esc(EVENT_LABEL[h.event] || h.event) + '</strong>'
-            + ' <span style="color:#888;">by ' + esc(h.actor) + ' on ' + esc(whenText(h.occurredAt)) + '</span>'
+            + ' <span style="color:#6b6b6b;">by ' + esc(h.actor) + ' on ' + esc(whenText(h.occurredAt)) + '</span>'
             + changes + '</div>';
       }).join('');
     }).catch(function (e) { box.textContent = errText(e); });
@@ -7212,7 +7212,7 @@
           + (a.dealDuration ? ' for ' + esc(a.dealDuration) : ''));
     }
     if (a.notes) lines.push('Notes: ' + esc(a.notes));
-    lines.push('<span style="color:#888;">Assigned by ' + esc(a.assignedBy) + ' on ' + esc(when(a.assignedAt))
+    lines.push('<span style="color:#6b6b6b;">Assigned by ' + esc(a.assignedBy) + ' on ' + esc(when(a.assignedAt))
         + (a.appliedBy ? ' · started by ' + esc(a.appliedBy) + ' on ' + esc(when(a.appliedAt)) : '')
         + (a.cancelledBy ? ' · cancelled by ' + esc(a.cancelledBy) + ' on ' + esc(when(a.cancelledAt)) + (a.cancelReason ? ' (' + esc(a.cancelReason) + ')' : '') : '')
         + '</span>');
@@ -7238,7 +7238,7 @@
       html += '</div>';
       if (MODE === 'change') {
         html += '<div style="' + BOX + '"><strong>Change terms</strong>'
-          + '<div style="font-size:12px;color:#888;margin-top:4px;">The end date can be shortened, never extended. Past invoices are never changed.</div>'
+          + '<div style="font-size:12px;color:#6b6b6b;margin-top:4px;">The end date can be shortened, never extended. Past invoices are never changed.</div>'
           + termsHtml('cdM', { noEndDate: !cur.startDate })
           + '<label style="' + LABEL + '">Note (required)<textarea id="cdMNotes" rows="2" maxlength="2000" style="' + INPUT + '"></textarea></label>'
           + '<div style="display:flex;gap:8px;margin-top:12px;"><button class="btn-primary" style="font-size:13px;padding:7px 18px;" id="cdMSave">Save terms</button>'
@@ -7264,11 +7264,11 @@
             ? '<label style="' + LABEL + '">Deal<select id="cdDeal" style="' + INPUT + '">' + codes.map(function (code) {
                 return '<option value="' + esc(code) + '">' + esc(dealOption(code)) + '</option>'; }).join('') + '</select></label>'
               + (c.trial ? '' : '<label style="display:block;margin-top:10px;"><input type="checkbox" id="cdAdjust"/> Adjust the terms for this customer '
-                  + '<span style="color:#888;font-size:12px;">(never longer than the deal)</span></label><div id="cdAdjustPane" style="display:none;">' + termsHtml('cdA') + '</div>')
+                  + '<span style="color:#6b6b6b;font-size:12px;">(never longer than the deal)</span></label><div id="cdAdjustPane" style="display:none;">' + termsHtml('cdA') + '</div>')
             : '<div style="color:#b45309;">No promotional deal can be given to this client today'
               + (c.trial ? '.' : ' (none is active for ' + esc(c.planName) + ', ' + freqWord(c.billingFrequency).toLowerCase() + ' billing).')
               + ' Create one under Promotional Deals, or use a manual discount.</div>')
-        + '<label style="' + LABEL + 'margin-top:10px;">Notes <span style="font-weight:400;color:#999;" id="cdDealNotesHint">(optional)</span>'
+        + '<label style="' + LABEL + 'margin-top:10px;">Notes <span style="font-weight:400;color:#6b6b6b;" id="cdDealNotesHint">(optional)</span>'
         + '<textarea id="cdDealNotes" rows="2" maxlength="2000" style="' + INPUT + '"></textarea></label></div>'
         + '<div id="cdManualPane" style="display:none;">' + termsHtml('cdN', { noEndDate: c.trial })
         + '<label style="' + LABEL + '">Reason / Notes (required)<textarea id="cdManualNotes" rows="2" maxlength="2000" style="' + INPUT + '" '
@@ -7294,7 +7294,7 @@
             }
             return '<div style="padding:7px 0;border-bottom:1px solid #f0f0f4;"><strong>' + esc(EVENTS[h.event] || h.event) + '</strong>'
                 + (h.promotionCode ? ' · ' + esc(h.promotionCode) : (h.after && h.after.kind === 'MANUAL' ? ' · Manual discount' : ''))
-                + ' <span style="color:#888;">by ' + esc(h.actor) + ' on ' + esc(when(h.occurredAt)) + '</span>'
+                + ' <span style="color:#6b6b6b;">by ' + esc(h.actor) + ' on ' + esc(when(h.occurredAt)) + '</span>'
                 + (h.notes ? '<div style="color:#555;margin-left:14px;">Note: ' + esc(h.notes) + '</div>' : '') + changes + '</div>';
           }).join('') + '</div>';
     }
@@ -7573,7 +7573,7 @@
       + '<label id="cvPReasonWrap" style="' + LABEL + 'display:none;margin-top:8px;">Reason for not applying (required)'
       + '<textarea id="cvPReason" rows="2" maxlength="500" style="' + INPUT + '"></textarea></label>'
       + '<div id="cvPAdjustWrap" style="display:none;margin-top:8px;"><label style="font-weight:400;"><input type="checkbox" id="cvPAdjust" style="width:auto;"/> '
-      + 'Adjust the terms for this customer' + (cur.kind === 'DEAL' ? ' <span style="color:#888;font-size:12px;">(never longer than the deal)</span>' : '') + '</label>'
+      + 'Adjust the terms for this customer' + (cur.kind === 'DEAL' ? ' <span style="color:#6b6b6b;font-size:12px;">(never longer than the deal)</span>' : '') + '</label>'
       + '<div id="cvPAdjustPane" style="display:none;">' + termsHtml('cvP')
       + '<label style="' + LABEL + '">Note (required when the terms are adjusted)<textarea id="cvPNotes" rows="2" maxlength="2000" style="' + INPUT + '"></textarea></label></div></div>';
     box.style.display = 'block';
@@ -7639,26 +7639,26 @@
     $('prTotals').innerHTML = '<strong>' + esc(t.count || 0) + '</strong> promotion(s) — Scheduled ' + esc(bs.SCHEDULED || 0) + ' · Active ' + esc(bs.ACTIVE || 0)
       + ' · Expired ' + esc(bs.EXPIRED || 0) + ' · Cancelled ' + esc(bs.CANCELLED || 0)
       + '<br/>Discount provided (paid invoices): <strong>' + amt(t.discountProvided) + '</strong> · on unpaid invoices: ' + amt(t.discountOnUnpaidInvoices)
-      + '<div style="color:#888;font-size:12px;">' + esc(d.filters || '') + '</div>';
+      + '<div style="color:#6b6b6b;font-size:12px;">' + esc(d.filters || '') + '</div>';
     $('prTable').style.display = rows.length ? 'table' : 'none';
     $('prBody').innerHTML = rows.map(function (r) {
       var st = STATUS[r.status] || [r.status, ''];
       var per = r.billingFrequency === 'YEARLY' ? '/year' : r.billingFrequency === 'MONTHLY' ? '/month' : '';
       return '<tr style="border-bottom:1px solid #f0e9ed;vertical-align:top;">'
         + '<td style="padding:8px 6px;">' + esc(r.churchName || '—') + (r.clientDeleted ? ' <span style="color:#b91c1c;font-size:11px;">deleted</span>' : '')
-        + '<div style="color:#aaa;font-size:11px;">' + esc(r.clientId) + '</div></td>'
-        + '<td style="padding:8px 6px;">' + esc(r.label) + (r.dealName ? '<div style="color:#888;font-size:11px;">' + esc(r.dealName) + '</div>' : '')
+        + '<div style="color:#6b6b6b;font-size:11px;">' + esc(r.clientId) + '</div></td>'
+        + '<td style="padding:8px 6px;">' + esc(r.label) + (r.dealName ? '<div style="color:#6b6b6b;font-size:11px;">' + esc(r.dealName) + '</div>' : '')
         + (r.manuallyAdjusted ? '<div style="color:#8e44ad;font-size:11px;">adjusted for this customer</div>' : '') + '</td>'
-        + '<td style="padding:8px 6px;">' + esc(r.planCode || '—') + '<div style="color:#888;font-size:11px;">'
+        + '<td style="padding:8px 6px;">' + esc(r.planCode || '—') + '<div style="color:#6b6b6b;font-size:11px;">'
         + (r.billingFrequency === 'YEARLY' ? 'Yearly' : r.billingFrequency === 'MONTHLY' ? 'Monthly' : '') + '</div></td>'
-        + '<td style="padding:8px 6px;">' + esc(r.discount || '—') + '<div style="color:#888;font-size:11px;">' + esc(r.duration || '') + '</div></td>'
+        + '<td style="padding:8px 6px;">' + esc(r.discount || '—') + '<div style="color:#6b6b6b;font-size:11px;">' + esc(r.duration || '') + '</div></td>'
         + '<td style="padding:8px 6px;"><span style="padding:2px 8px;border-radius:10px;font-size:11px;' + st[1] + '">' + esc(st[0]) + '</span></td>'
-        + '<td style="padding:8px 6px;white-space:nowrap;">' + (r.startDate ? day(r.startDate) + ' – ' + day(r.endDate) : '<span style="color:#888;">set at Convert</span>')
-        + (r.regularPricingRestoredOn ? '<div style="color:#888;font-size:11px;">regular price from ' + day(r.regularPricingRestoredOn) + '</div>' : '') + '</td>'
+        + '<td style="padding:8px 6px;white-space:nowrap;">' + (r.startDate ? day(r.startDate) + ' – ' + day(r.endDate) : '<span style="color:#6b6b6b;">set at Convert</span>')
+        + (r.regularPricingRestoredOn ? '<div style="color:#6b6b6b;font-size:11px;">regular price from ' + day(r.regularPricingRestoredOn) + '</div>' : '') + '</td>'
         + '<td style="padding:8px 6px;white-space:nowrap;">' + (r.promotionalPrice != null ? amt(r.promotionalPrice) + per
-            + '<div style="color:#888;font-size:11px;">regular ' + amt(r.regularPrice) + per + '</div>' : '—') + '</td>'
+            + '<div style="color:#6b6b6b;font-size:11px;">regular ' + amt(r.regularPrice) + per + '</div>' : '—') + '</td>'
         + '<td style="padding:8px 6px;text-align:right;white-space:nowrap;">' + amt(r.discountProvided)
-        + '<div style="color:#888;font-size:11px;">' + esc(r.paidInvoices || 0) + ' paid invoice(s)</div>'
+        + '<div style="color:#6b6b6b;font-size:11px;">' + esc(r.paidInvoices || 0) + ' paid invoice(s)</div>'
         + (Number(r.discountOnUnpaidInvoices || 0) > 0 ? '<div style="color:#7a5b16;font-size:11px;">' + amt(r.discountOnUnpaidInvoices) + ' on ' + esc(r.unpaidInvoices) + ' unpaid</div>' : '') + '</td>'
         + '<td style="padding:8px 6px;font-size:12px;">' + who('Assigned', r.assignedBy, r.assignedAt) + who('Applied', r.appliedBy, r.appliedAt)
         + who('Cancelled', r.cancelledBy, r.cancelledAt) + (r.cancelReason ? '<div style="color:#b91c1c;">' + esc(r.cancelReason) + '</div>' : '') + '</td>'

@@ -60,11 +60,11 @@
     .ws-song-cell   { font-size: 12px; color: #555; min-width: 120px; }
     .ws-song-item   { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
                       max-width: 160px; display: block; }
-    .ws-empty       { text-align: center; padding: 28px; color: #bbb; font-size: 13px; }
+    .ws-empty       { text-align: center; padding: 28px; color: #6b6b6b; font-size: 13px; }
     /* Next upcoming service indicator */
     .ws-next-arrow  { color: #2e7d32; font-size: 14px; margin-right: 5px; }
     .ws-next-row .ws-date-cell { box-shadow: inset 3px 0 0 #2e7d32; }
-    .ws-legend      { font-size: 11px; color: #888; padding: 8px 16px;
+    .ws-legend      { font-size: 11px; color: #6b6b6b; padding: 8px 16px;
                       border-top: 1px solid #f0e8ec; display: flex; align-items: center; gap: 6px; }
 
     /* ── Buttons ── */
@@ -117,7 +117,7 @@
         </div>
         <div class="card-body" style="padding:0;">
           <div id="worshipScheduleWrap" style="padding:16px 20px;">
-            <p style="color:#aaa;font-size:13px;"><span class="ws-spinner"></span>Loading worship schedule…</p>
+            <p style="color:#6b6b6b;font-size:13px;"><span class="ws-spinner"></span>Loading worship schedule…</p>
           </div>
         </div>
       </div>
@@ -154,7 +154,7 @@ const wsGroupStore = new Map();  // groupId → { groupName, rows, instruments }
 async function loadWorshipSchedule() {
   const wrap = document.getElementById('worshipScheduleWrap');
   if (!wrap) return;
-  wrap.innerHTML = '<p style="color:#aaa;font-size:13px;"><span class="ws-spinner"></span>Loading worship schedule…</p>';
+  wrap.innerHTML = '<p style="color:#6b6b6b;font-size:13px;"><span class="ws-spinner"></span>Loading worship schedule…</p>';
 
   try {
     const today  = new Date();
@@ -165,7 +165,7 @@ async function loadWorshipSchedule() {
 
     const aRes = await fetch(`/api/worship/assignments?from=${from}&to=${to}`);
     if (!aRes.ok) {
-      wrap.innerHTML = '<p style="color:#e53935;font-size:13px;">Failed to load worship schedule.</p>';
+      wrap.innerHTML = '<p style="color:#d03430;font-size:13px;">Failed to load worship schedule.</p>';
       return;
     }
 
@@ -173,7 +173,7 @@ async function loadWorshipSchedule() {
 
     if (!assignments || assignments.length === 0) {
       wrap.innerHTML = `<div class="ws-empty">No worship assignments have been generated yet.<br>
-        <span style="color:#bbb;font-size:12px;margin-top:6px;display:inline-block;">
+        <span style="color:#6b6b6b;font-size:12px;margin-top:6px;display:inline-block;">
           Use the Worship Planning management page to set up groups and generate assignments.
         </span></div>`;
       return;
@@ -307,7 +307,7 @@ async function loadWorshipSchedule() {
 
   } catch(e) {
     const wrap2 = document.getElementById('worshipScheduleWrap');
-    if (wrap2) wrap2.innerHTML = '<p style="color:#e53935;font-size:13px;">Error loading worship schedule.</p>';
+    if (wrap2) wrap2.innerHTML = '<p style="color:#d03430;font-size:13px;">Error loading worship schedule.</p>';
     console.error('loadWorshipSchedule', e);
   }
 }
@@ -317,7 +317,7 @@ async function loadWorshipSchedule() {
 const WS_PDF_CSS = `
   body{font-family:Arial,sans-serif;padding:24px;color:#222;font-size:13px;}
   h2{color:#673147;margin:0 0 4px;}
-  .sub{font-size:11px;color:#888;margin-bottom:16px;}
+  .sub{font-size:11px;color:#6b6b6b;margin-bottom:16px;}
   table{border-collapse:collapse;width:100%;}
   th{background:#673147;color:#fff;padding:8px 12px;text-align:left;border:1px solid #4a235a;font-size:12px;}
   td{padding:7px 12px;border:1px solid #ddd;vertical-align:top;background:#fff;}

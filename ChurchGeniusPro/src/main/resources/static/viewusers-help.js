@@ -263,7 +263,7 @@
     + '.vuh-priv-row b{color:#2b2b3a;}'
     + '.vuh-priv-row span{color:#555;}'
     + '.vuh-priv-action b{font-weight:600;color:#555;padding-left:16px;}'
-    + '.vuh-priv-action b:before{content:"↳ ";color:#bbb;}'
+    + '.vuh-priv-action b:before{content:"↳ ";color:#6b6b6b;}'
     + '.vuh-link{color:#673147;font-weight:600;}'
     + '@media (max-width:600px){.vuh-tabs{padding:8px 12px 0;}.vuh-tab{padding:8px 9px;font-size:13px;}'
     + '.vuh-priv-row{grid-template-columns:1fr;gap:2px;}#vuhModal .modal-body{padding:16px;}}';

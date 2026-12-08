@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/mobile.css" />
 <link rel="stylesheet" href="/shell.css" />
 <style>
-  :root { --brand:#673147; --brand-soft:#fdf5f7; --line:#e6dde2; --ink:#333; --muted:#888; }
+  :root { --brand:#673147; --brand-soft:#fdf5f7; --line:#e6dde2; --ink:#333; --muted:#6b6b6b; }
   * { box-sizing:border-box; }
   /* Keep the shared side navigation identical to the rest of the app */
   button { cursor: pointer; font-family: inherit; border: none; background: none; }
@@ -31,7 +31,7 @@
   thead tr { background:#f5f1f3; }
   th,td { text-align:left; padding:9px 10px; border-bottom:1px solid #eee; white-space:nowrap; }
   td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  tr.voided td { color:#bbb; text-decoration:line-through; }
+  tr.voided td { color:#6b6b6b; text-decoration:line-through; }
   .btn { cursor:pointer; border:1px solid var(--brand); background:#fff; color:var(--brand); border-radius:6px; padding:5px 10px; font-size:12px; font-weight:600; text-decoration:none; display:inline-block; }
   .btn:hover { background:var(--brand); color:#fff; }
   .btn.solid { background:var(--brand); color:#fff; }
@@ -68,15 +68,15 @@
     <label style="font-size:12px; font-weight:700; color:#673147; display:block; margin-bottom:8px;">Create a new run</label>
     <div style="display:grid; grid-template-columns:repeat(4,1fr) auto; gap:10px; align-items:end;">
       <div>
-        <label style="font-size:11px;color:#888;">Frequency</label>
-        <select id="c_freq" style="width:100%;padding:8px;border:1px solid #d7c9d0;border-radius:7px;">
+        <label style="font-size:11px;color:#6b6b6b;">Frequency</label>
+        <select id="c_freq" aria-label="Frequency" style="width:100%;padding:8px;border:1px solid #d7c9d0;border-radius:7px;">
           <option value="WEEKLY">Weekly</option><option value="BIWEEKLY">Biweekly</option>
           <option value="SEMIMONTHLY" selected>Semi-monthly</option><option value="MONTHLY">Monthly</option>
           <option value="DAILY">Daily</option><option value="HOURLY">Hourly</option></select>
       </div>
-      <div><label style="font-size:11px;color:#888;">Period start</label><input type="date" id="c_start" style="width:100%;padding:7px;border:1px solid #d7c9d0;border-radius:7px;"/></div>
-      <div><label style="font-size:11px;color:#888;">Period end</label><input type="date" id="c_end" style="width:100%;padding:7px;border:1px solid #d7c9d0;border-radius:7px;"/></div>
-      <div><label style="font-size:11px;color:#888;">Pay date</label><input type="date" id="c_paydate" style="width:100%;padding:7px;border:1px solid #d7c9d0;border-radius:7px;"/></div>
+      <div><label style="font-size:11px;color:#6b6b6b;">Period start</label><input type="date" id="c_start" aria-label="Period start" style="width:100%;padding:7px;border:1px solid #d7c9d0;border-radius:7px;"/></div>
+      <div><label style="font-size:11px;color:#6b6b6b;">Period end</label><input type="date" id="c_end" aria-label="Period end" style="width:100%;padding:7px;border:1px solid #d7c9d0;border-radius:7px;"/></div>
+      <div><label style="font-size:11px;color:#6b6b6b;">Pay date</label><input type="date" id="c_paydate" aria-label="Pay date" style="width:100%;padding:7px;border:1px solid #d7c9d0;border-radius:7px;"/></div>
       <div><button class="btn solid" id="btnCreateRun">Create run</button></div>
     </div>
   </div>
@@ -327,7 +327,7 @@
 
   function processRow(e, done){
     var head = '<div style="font-weight:600;">'+esc(e.fullName||'(no name)')
-      + ' <span style="color:#888;font-size:11px;">'+esc(e.payType||'')+'</span></div>';
+      + ' <span style="color:#6b6b6b;font-size:11px;">'+esc(e.payType||'')+'</span></div>';
     if (done){
       return '<div style="padding:9px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;">'
         + head + '<span class="pill APPROVED">Processed</span></div>';
@@ -339,11 +339,11 @@
       controls = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px;">'
         + hourInput('reg_'+e.id,'Reg hrs') + hourInput('ot_'+e.id,'OT hrs')
         + hourInput('hol_'+e.id,'Hol hrs') + hourInput('bon_'+e.id,'Bonus $')
-        + '<span style="font-size:11px;color:#888;">@ '+fmtUSD.format(rate)+'/hr</span>'
+        + '<span style="font-size:11px;color:#6b6b6b;">@ '+fmtUSD.format(rate)+'/hr</span>'
         + procBtn(e.id) + '</div>';
     } else {
       controls = '<div style="display:flex;gap:8px;align-items:center;margin-top:5px;">'
-        + '<span style="font-size:11px;color:#888;">Salary auto-calculated</span>' + procBtn(e.id) + '</div>';
+        + '<span style="font-size:11px;color:#6b6b6b;">Salary auto-calculated</span>' + procBtn(e.id) + '</div>';
     }
     return '<div style="padding:9px 0;border-bottom:1px solid #eee;display:flex;gap:8px;align-items:flex-start;">'
       + chk + '<div style="flex:1;">' + head + controls + '</div></div>';

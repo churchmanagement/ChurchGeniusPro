@@ -74,7 +74,7 @@
       grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 14px;
     }
-    .info-item label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #999; display: block; margin-bottom: 3px; }
+    .info-item label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #6b6b6b; display: block; margin-bottom: 3px; }
     .info-item .val  { font-size: 14px; color: #222; }
 
     /* Event image */
@@ -95,18 +95,18 @@
     .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .data-table th {
       background: #f5f6fb; font-size: 10px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: .4px; color: #888;
+      text-transform: uppercase; letter-spacing: .4px; color: #676767;
       padding: 8px 12px; text-align: left; border-bottom: 2px solid #dde0ec;
     }
     .data-table td { padding: 10px 12px; border-bottom: 1px solid #eef0f8; vertical-align: middle; }
     .data-table tr:last-child td { border-bottom: none; }
     .data-table tr:hover td { background: #fdf7f9; }
-    .empty-row { text-align: center; color: #bbb; font-style: italic; padding: 24px !important; }
+    .empty-row { text-align: center; color: #6b6b6b; font-style: italic; padding: 24px !important; }
 
     /* Chips */
     .chip { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
     .chip-green  { background: #e8f5e9; color: #2e7d32; }
-    .chip-grey   { background: #f0f0f0; color: #888; }
+    .chip-grey   { background: #f0f0f0; color: #6b6b6b; }
 
     /* Stats row */
     .stats-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -115,15 +115,15 @@
       text-align: center; min-width: 100px;
     }
     .stat-pill .num  { font-size: 22px; font-weight: 700; color: #673147; }
-    .stat-pill .lbl  { font-size: 11px; color: #888; margin-top: 2px; }
+    .stat-pill .lbl  { font-size: 11px; color: #676767; margin-top: 2px; }
 
     /* Empty state */
-    .empty-state { text-align: center; padding: 32px; color: #bbb; }
+    .empty-state { text-align: center; padding: 32px; color: #6b6b6b; }
     .empty-state .icon { font-size: 36px; margin-bottom: 10px; }
 
     /* Placeholder */
     #placeholder {
-      text-align: center; padding: 60px 20px; color: #bbb;
+      text-align: center; padding: 60px 20px; color: #6b6b6b;
     }
     #placeholder .icon { font-size: 48px; margin-bottom: 14px; }
     #placeholder p { font-size: 14px; }
@@ -194,11 +194,11 @@
               <div class="info-item"><label>Self Check-In</label><div class="val" id="detCheckin">—</div></div>
             </div>
             <div id="detNoteWrap" style="margin-top:14px;display:none;">
-              <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#999;display:block;margin-bottom:4px;">Notes</label>
+              <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6b6b6b;display:block;margin-bottom:4px;">Notes</label>
               <div id="detNote" style="font-size:13px;color:#444;white-space:pre-wrap;"></div>
             </div>
             <div id="detMultiDays" style="margin-top:16px;display:none;">
-              <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#999;display:block;margin-bottom:8px;">Schedule</label>
+              <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6b6b6b;display:block;margin-bottom:8px;">Schedule</label>
               <table class="data-table">
                 <thead><tr><th>#</th><th>Date</th><th>Start</th><th>End</th><th>Food</th></tr></thead>
                 <tbody id="detDaysBody"></tbody>

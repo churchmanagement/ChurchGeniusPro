@@ -57,11 +57,19 @@
 .topbar-right { display: flex; align-items: center; gap: 22px; }
 .btn-toggle   { font-size: 20px; color: #777; padding: 4px; cursor: pointer; }
 .topbar-title { font-size: 15px; font-weight: 600; color: #3f4568; }
-.tb-logout    { font-size: 13px; color: #e53935; font-weight: 500; cursor: pointer; }
+.tb-logout    { font-size: 13px; color: #d03430; font-weight: 500; cursor: pointer; }
 .tb-logout:hover { text-decoration: underline; }
 
 /* ── Page content ── */
 .page-content { flex: 1; overflow-y: auto; padding: 24px; }
 
 /* ── Footer ── */
-.app-footer { text-align: center; padding: 10px 24px; font-size: 11px; 
+.app-footer { text-align: center; padding: 10px 24px; font-size: 11px; }   /* this rule was left unclosed at the end of the file; closed 2026-12-07, same declarations */
+
+/* ── Phase 11 (2026-12-07): keyboard access ─────────────────────────────────── */
+.cgp-skip { position: absolute; left: 8px; top: -60px; z-index: 100000; padding: 10px 16px; background: #fff; color: #4a2233; border: 2px solid #673147; border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
+.cgp-skip:focus { top: 8px; }
+main[tabindex="-1"]:focus { outline: none; }
+/* One visible focus ring for links and buttons everywhere; fields keep their own focus border. */
+html a:focus-visible, html button:focus-visible, html [role="button"]:focus-visible, html summary:focus-visible { outline: 2px solid #673147 !important; outline-offset: 2px; }
+html .sidebar a:focus-visible, html .sidebar button:focus-visible, html .cgp-bnav a:focus-visible, html .cgp-bnav button:focus-visible { outline-color: #f0c674 !important; outline-offset: -2px; }

@@ -22,7 +22,7 @@
     /* ── Page header ── */
     .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
     .page-title  { font-size: 22px; font-weight: 700; color: #673147; }
-    .page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
 
     /* ── Feedback ── */
     .feedback { padding: 12px 20px; border-radius: 7px; font-size: 13px; font-weight: 500; margin-bottom: 18px; display: none; }
@@ -64,7 +64,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left; padding: 11px 16px;
-      font-size: 11px; font-weight: 700; color: #888;
+      font-size: 11px; font-weight: 700; color: #6b6b6b;
       text-transform: uppercase; letter-spacing: .5px;
       border-bottom: 2px solid #f0f0f0; white-space: nowrap;
       background: #fafbfd;
@@ -72,12 +72,12 @@
     td { padding: 12px 16px; border-bottom: 1px solid #f5f5f5; color: #333; vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #fafbff; }
-    .empty-row td { text-align: center; color: #bbb; padding: 44px 20px; }
+    .empty-row td { text-align: center; color: #6b6b6b; padding: 44px 20px; }
 
     /* ── Status badge ── */
     .badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; }
     .badge-active   { background: #e8f5e9; color: #2e7d32; }
-    .badge-inactive { background: #f5f5f5; color: #888; }
+    .badge-inactive { background: #f5f5f5; color: #6b6b6b; }
 
     /* ── Action buttons ── */
     .actions { display: flex; gap: 6px; }
@@ -227,7 +227,7 @@
     }
     tbody.innerHTML = declarations.map((d, i) => `
       <tr>
-        <td style="color:#bbb;font-size:12px;">${i + 1}</td>
+        <td style="color:#6b6b6b;font-size:12px;">${i + 1}</td>
         <td style="font-weight:600;">${esc(d.title)}</td>
         <td>${esc(d.category || '')}</td>
         <td><span class="badge ${d.status === 'Active' ? 'badge-active' : 'badge-inactive'}">${esc(d.status || 'Active')}</span></td>

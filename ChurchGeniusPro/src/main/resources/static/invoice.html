@@ -19,10 +19,10 @@
     .card-body { padding: 24px 30px 30px; }
     .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-bottom: 22px; font-size: 14px; }
     @media (max-width: 560px) { .meta { grid-template-columns: 1fr; } .card-body, .card-head { padding-left: 18px; padding-right: 18px; } }
-    .meta .k { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #888; margin-bottom: 3px; }
+    .meta .k { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #676767; margin-bottom: 3px; }
     .meta .v { font-weight: 600; color: #2b2b2b; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #888; padding: 8px 0; border-bottom: 1px solid #e8e8ee; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: #676767; padding: 8px 0; border-bottom: 1px solid #e8e8ee; }
     th.amt, td.amt { text-align: right; white-space: nowrap; }
     td { padding: 11px 0; border-bottom: 1px solid #f0f0f4; vertical-align: top; }
     td.amt { padding-left: 16px; }
@@ -35,12 +35,12 @@
     .msg.err { background: #fdecea; border: 1px solid #f5c6c2; color: #a5322a; }
     .msg.ok { background: #eaf7ee; border: 1px solid #bfe3c9; color: #256b38; margin-bottom: 18px; }
     .msg.warn { background: #fff8e1; border: 1px solid #ffe0a3; color: #7a5b16; margin-bottom: 18px; }
-    .foot { margin-top: 24px; font-size: 13px; color: #777; line-height: 1.6; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .foot { margin-top: 24px; font-size: 13px; color: #6b6b6b; line-height: 1.6; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
     button { background: #673147; color: #fff; border: 0; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
     [hidden] { display: none !important; }
     .pay { margin-top: 22px; padding: 18px; border: 1.5px solid #e3d6dc; border-radius: 12px; background: #fcf9fa; }
     .pay h3 { font-size: 15px; color: #673147; margin-bottom: 10px; }
-    .pay .hint { font-size: 12.5px; color: #777; margin-top: 10px; line-height: 1.5; }
+    .pay .hint { font-size: 12.5px; color: #6b6b6b; margin-top: 10px; line-height: 1.5; }
     #payElement { margin: 6px 0 14px; }
     button.secondary { background: #fff; color: #673147; border: 1.5px solid #673147; }
     @media print { body { background: #fff; padding: 0; } .card { box-shadow: none; } .noprint { display: none !important; } }
@@ -56,7 +56,7 @@
       <span class="badge" id="state" hidden></span>
     </div>
     <div class="card-body">
-      <p id="loading" style="font-size:14px;color:#777;">Loading…</p>
+      <p id="loading" style="font-size:14px;color:#6b6b6b;">Loading…</p>
       <div class="msg err" id="invalid" hidden></div>
 
       <div id="invoice" hidden>

@@ -12,7 +12,7 @@
     button { cursor:pointer; font-family:inherit; border:none; background:none; }
     body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f6fa; color:#333; }
     .page-title { font-size:20px; font-weight:800; color:#1e2139; }
-    .page-subtitle { font-size:13px; color:#9fa8c4; margin:2px 0 16px; }
+    .page-subtitle { font-size:13px; color:#696f81; margin:2px 0 16px; }
     .layout { display:grid; grid-template-columns:1fr 360px; gap:20px; align-items:start; }
     .card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:18px; overflow:hidden; }
     .card-header { display:flex; align-items:center; gap:10px; padding:13px 18px; border-bottom:1px solid #eef0f6; background:#fafbfe; }
@@ -20,7 +20,7 @@
     .card-body { padding:18px; }
     label { font-size:13px; font-weight:600; color:#666; display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:.4px; }
     input[type=text],input[type=url],textarea,input[type=color] { width:100%; border:1.5px solid #e0e0e0; border-radius:7px; padding:10px 13px; font-size:14px; color:#333; outline:none; background:#fff; font-family:inherit; transition:border-color .2s, box-shadow .2s; }
-    input::placeholder,textarea::placeholder { color:#bbb; }
+    input::placeholder,textarea::placeholder { color:#6b6b6b; }
     input:focus,textarea:focus { border-color:#673147; box-shadow:0 0 0 3px rgba(103,49,71,.1); }
     .row { display:flex; gap:12px; flex-wrap:wrap; }
     .row > div { flex:1; min-width:160px; }
@@ -50,7 +50,7 @@
     .btnrow .icon-in { width:54px; text-align:center; font-size:18px; }
     .btnrow .lbl-in { flex:1; }
     .grip { display:flex; flex-direction:column; gap:2px; }
-    .muted { color:#8a8a8a; font-size:12px; }
+    .muted { color:#6b6b6b; font-size:12px; }
     .feedback { padding:10px 16px; border-radius:9px; font-size:13px; margin-bottom:14px; display:none; }
     .feedback.ok { display:block; background:#e8f5e9; color:#2e7d32; } .feedback.err { display:block; background:#ffebee; color:#c62828; }
     .url-box { display:flex; gap:8px; align-items:center; }
@@ -58,9 +58,9 @@
     .preview-frame { width:100%; height:640px; border:1px solid #e8eaf2; border-radius:14px; background:#fff; }
     .stat { display:flex; gap:10px; flex-wrap:wrap; }
     .stat .b { flex:1; min-width:90px; border:1px solid #eef0f6; border-radius:8px; padding:10px; text-align:center; }
-    .stat .b .n { font-size:20px; font-weight:800; color:#673147; } .stat .b .l { font-size:11px; color:#888; }
+    .stat .b .n { font-size:20px; font-weight:800; color:#673147; } .stat .b .l { font-size:11px; color:#6b6b6b; }
     table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    th { text-align:left; color:#9fa8c4; font-size:10px; text-transform:uppercase; padding:6px 8px; border-bottom:2px solid #eef0f8; }
+    th { text-align:left; color:#696f81; font-size:10px; text-transform:uppercase; padding:6px 8px; border-bottom:2px solid #eef0f8; }
     td { padding:6px 8px; border-bottom:1px solid #f3f4f9; }
     @media (max-width:900px){ .layout{ grid-template-columns:1fr; } }
   </style>
@@ -94,13 +94,13 @@
           <div class="card"><div class="card-header"><span>🎨</span><h2>Branding</h2></div>
             <div class="card-body">
               <div class="row">
-                <div><label>Theme color</label><input type="color" id="themeColor" value="#673147" onchange="markDirty();updatePreviewSoon()" style="height:42px;padding:4px;"></div>
+                <div><label>Theme color</label><input type="color" id="themeColor" aria-label="Theme color" value="#673147" onchange="markDirty();updatePreviewSoon()" style="height:42px;padding:4px;"></div>
                 <div style="flex:2;"><label class="toggle" style="margin-top:24px;"><input type="checkbox" id="showLogo" onchange="markDirty()"> Show church logo</label></div>
               </div>
               <div style="margin-top:12px;"><label>Welcome message</label>
                 <textarea id="welcomeMessage" rows="2" placeholder="Welcome! We're glad you're here." oninput="markDirty()"></textarea></div>
               <div style="margin-top:12px;"><label>Banner image (optional)</label>
-                <input type="file" accept="image/*" id="bannerFile" onchange="onBanner(this)">
+                <input type="file" accept="image/*" id="bannerFile" aria-label="Banner image (optional)" onchange="onBanner(this)">
                 <div id="bannerPreview" style="margin-top:8px;"></div></div>
             </div>
           </div>
@@ -210,7 +210,7 @@
                       .indexOf((b.key || '').toLowerCase()) >= 0;
       var urlField = managed
         ? '<input class="b-url" type="text" value="'+esc(b.url||'')+'" readonly title="Set this in Church Settings" '
-            + 'placeholder="Set in Church Settings" style="background:#f5f6fb;color:#888;cursor:not-allowed;" />'
+            + 'placeholder="Set in Church Settings" style="background:#f5f6fb;color:#6b6b6b;cursor:not-allowed;" />'
             + '<div class="muted" style="font-size:11px;margin-top:4px;">🔗 Auto from Church Settings → '
             + esc((b.key||'').charAt(0).toUpperCase() + (b.key||'').slice(1)) + ' URL. Updates there appear here automatically.</div>'
         : '<input class="b-url" type="text" value="'+esc(b.url||'')+'" placeholder="https://… (or mailto:, or a page link)" oninput="markDirty(); autoIcon(this)" />';

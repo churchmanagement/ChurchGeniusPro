@@ -21,7 +21,7 @@
     .tab-bar { display:flex; gap:4px; margin-bottom:20px; background:#fff;
       border-radius:10px; padding:6px; box-shadow:0 2px 8px rgba(0,0,0,.06); flex-wrap:wrap; }
     .tab-btn { padding:8px 18px; border-radius:7px; font-size:13px; font-weight:600;
-      color:#888; transition:background .15s,color .15s; }
+      color:#6b6b6b; transition:background .15s,color .15s; }
     .tab-btn.active { background:#673147; color:#fff; }
     .tab-btn:hover:not(.active) { background:#f0e8ec; color:#673147; }
     .tab-pane { display:none; } .tab-pane.active { display:block; }
@@ -50,7 +50,7 @@
     .item-row { display:flex; align-items:center; gap:8px; padding:8px 10px;
       border:1px solid #ece6ee; border-radius:8px; margin-bottom:6px; background:#fdfafd; }
     .item-name { flex:1; font-size:13px; font-weight:600; }
-    .item-sub  { font-size:11px; color:#888; }
+    .item-sub  { font-size:11px; color:#6b6b6b; }
     .chip { display:inline-block; background:#f0e8ec; color:#673147; border-radius:10px;
       padding:2px 10px; font-size:11px; font-weight:600; }
     .chip-green { background:#e8f5e9; color:#2e7d32; }
@@ -92,14 +92,14 @@
     .member-search-inner { display:flex; align-items:center; border:1.5px solid #ddd; border-radius:7px; overflow:hidden; transition:border-color .2s; background:#fff; }
     .member-search-inner:focus-within { border-color:#673147; }
     .member-search-inner input { flex:1; padding:8px 10px; border:none; outline:none; font-size:13px; color:#333; background:transparent; font-family:inherit; }
-    .member-search-clear { padding:4px 8px; font-size:14px; color:#bbb; cursor:pointer; line-height:1; }
+    .member-search-clear { padding:4px 8px; font-size:14px; color:#6b6b6b; cursor:pointer; line-height:1; }
     .member-search-clear:hover { color:#e53935; }
     .member-dd { position:absolute; top:calc(100% + 3px); left:0; right:0; background:#fff; border:1px solid #e0e0e0; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.12); max-height:200px; overflow-y:auto; z-index:6000; display:none; }
     .member-dd.open { display:block; }
     .member-dd-item { padding:8px 12px; font-size:13px; cursor:pointer; border-bottom:1px solid #f5f5f5; }
     .member-dd-item:last-child { border-bottom:none; }
     .member-dd-item:hover, .member-dd-item.hi { background:#f0e8ec; }
-    .member-dd-empty { padding:12px; font-size:13px; color:#bbb; text-align:center; }
+    .member-dd-empty { padding:12px; font-size:13px; color:#6b6b6b; text-align:center; }
     .member-badge { display:none; align-items:center; gap:6px; background:#f0e8ec; border-radius:20px; padding:4px 10px; margin-top:6px; font-size:13px; font-weight:600; color:#673147; }
     .member-badge.show { display:inline-flex; }
     .member-badge-rm { cursor:pointer; font-size:15px; color:#9e4060; line-height:1; }
@@ -140,7 +140,7 @@
         <span class="card-title">Classes</span>
         <button class="btn btn-primary btn-sm" onclick="openClassModal()">+ New Class</button>
       </div>
-      <div id="classList"><p style="color:#aaa;font-size:13px;">Loading…</p></div>
+      <div id="classList"><p style="color:#6b6b6b;font-size:13px;">Loading…</p></div>
     </div>
 
     <!-- Selected class detail -->
@@ -157,7 +157,7 @@
             <span style="font-size:13px;font-weight:700;color:#555;">👩‍🏫 Teachers</span>
             <button class="btn btn-secondary btn-sm" onclick="openTeacherModal()">+ Add Teacher</button>
           </div>
-          <div id="teacherList"><p style="color:#aaa;font-size:12px;">Loading…</p></div>
+          <div id="teacherList"><p style="color:#6b6b6b;font-size:12px;">Loading…</p></div>
         </div>
         <hr class="section-divider" />
 
@@ -421,7 +421,7 @@
       <input type="email" id="studentEmailInput" placeholder="student or parent email"/>
     </div>
     <div id="hohEmailRow" style="display:none;margin-bottom:12px;">
-      <label style="font-size:12px;color:#888;">No email on file. Use Head of Household's email?</label>
+      <label style="font-size:12px;color:#676767;">No email on file. Use Head of Household's email?</label>
       <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
         <span id="hohEmailDisplay" style="font-size:13px;color:#444;font-weight:600;"></span>
         <button class="btn btn-secondary btn-xs" onclick="useHohEmail()">Use this</button>
@@ -670,7 +670,7 @@ async function loadClasses() {
 
 function renderClassList() {
   const el = document.getElementById('classList');
-  if (!allClasses.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No classes yet. Create one to get started.</p>'; return; }
+  if (!allClasses.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No classes yet. Create one to get started.</p>'; return; }
   el.innerHTML = allClasses.map(c => `
     <div class="item-row">
       <div class="item-name">${esc(c.className)}</div>
@@ -739,7 +739,7 @@ async function loadTeachers() {
 
 function renderTeacherList() {
   const el = document.getElementById('teacherList');
-  if (!currentTeachers.length) { el.innerHTML = '<p style="color:#aaa;font-size:12px;">No teachers assigned yet.</p>'; return; }
+  if (!currentTeachers.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:12px;">No teachers assigned yet.</p>'; return; }
   el.innerHTML = currentTeachers.map(t => `
     <div class="item-row">
       <div>
@@ -879,7 +879,7 @@ async function loadNotes() {
   const res = await fetch(`/api/ss/classes/${selectedClassId}/notes`);
   const notes = res.ok ? await res.json() : [];
   const el = document.getElementById('noteList');
-  if (!notes.length) { el.innerHTML = '<p style="color:#aaa;font-size:12px;">No notes yet.</p>'; return; }
+  if (!notes.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:12px;">No notes yet.</p>'; return; }
   el.innerHTML = notes.map(n => `
     <div class="item-row" style="align-items:flex-start;">
       <div style="flex:1;font-size:13px;">${esc(n.noteText)}</div>
@@ -909,7 +909,7 @@ async function loadFiles() {
   const res = await fetch(`/api/ss/classes/${selectedClassId}/files`);
   const files = res.ok ? await res.json() : [];
   const el = document.getElementById('fileList');
-  if (!files.length) { el.innerHTML = '<p style="color:#aaa;font-size:12px;">No files uploaded.</p>'; return; }
+  if (!files.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:12px;">No files uploaded.</p>'; return; }
   el.innerHTML = files.map(f => `
     <div class="item-row">
       <div class="item-name">📎 ${esc(f.originalName)}</div>
@@ -1039,7 +1039,7 @@ async function loadStudents(classId) {
 
 function renderStudentList(students, classId) {
   const el = document.getElementById('studentList');
-  if (!students.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No students enrolled. Add a student to get started.</p>'; return; }
+  if (!students.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No students enrolled. Add a student to get started.</p>'; return; }
   el.innerHTML = students.map(s => `
     <div class="item-row">
       <div>
@@ -1182,7 +1182,7 @@ function filterRelinkMemberDD(val) {
   _relinkMemberFiltered = _relinkAllMembers.filter(m => relinkMemberFullName(m).toLowerCase().includes(q)).slice(0, 50);
   dd.innerHTML = _relinkMemberFiltered.length
     ? _relinkMemberFiltered.map((m, i) =>
-        `<div class="member-dd-item" onmousedown="pickRelinkMember(${i})" onmouseover="hiRelinkMemberDD(${i})">${esc(relinkMemberFullName(m))} <span style="color:#999;font-size:11px;">${esc(m.email||'')}</span></div>`
+        `<div class="member-dd-item" onmousedown="pickRelinkMember(${i})" onmouseover="hiRelinkMemberDD(${i})">${esc(relinkMemberFullName(m))} <span style="color:#6b6b6b;font-size:11px;">${esc(m.email||'')}</span></div>`
       ).join('')
     : '<div class="member-dd-empty">No members found</div>';
   dd.classList.add('open');
@@ -1254,7 +1254,7 @@ async function loadLessons() {
 
 function renderLessonList(lessons) {
   const el = document.getElementById('lessonList');
-  if (!lessons.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No lessons added yet.</p>'; return; }
+  if (!lessons.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No lessons added yet.</p>'; return; }
   el.innerHTML = lessons.map(l => {
     const st = l.status || 'Pending';
     const stClass = {'Pending':'chip-grey','In Progress':'chip-amber','Done':'chip-green','Skipped':'chip-blue'}[st] || 'chip-grey';
@@ -1341,7 +1341,7 @@ async function loadExams(classId) {
 
 function renderExamList(exams) {
   const el = document.getElementById('examList');
-  if (!exams.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No exams yet.</p>'; return; }
+  if (!exams.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No exams yet.</p>'; return; }
   el.innerHTML = exams.map(e => {
     const stClass = {'Draft':'chip-grey','Published':'chip-green','Closed':'chip-blue'}[e.status]||'chip-grey';
     // Publish / Republish / Close quick-action button
@@ -1480,7 +1480,7 @@ const _qMap = {};
 
 function renderQuestionList(questions) {
   const el = document.getElementById('questionList');
-  if (!questions.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No questions. Upload a paper or add manually.</p>'; return; }
+  if (!questions.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No questions. Upload a paper or add manually.</p>'; return; }
   const LABELS = ['A','B','C','D','E','F'];
   questions.forEach(q => { _qMap[q.id] = q; });
   const autoGradable = ['MCQ','TrueFalse','FillBlank'];
@@ -1528,7 +1528,7 @@ function renderQuestionList(questions) {
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <span style="font-weight:700;color:#673147;">Q${i+1}.</span>
         <span class="question-type-badge">${esc(q.questionType)}</span>
-        <span style="font-size:11px;color:#888;">· ${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
+        <span style="font-size:11px;color:#6b6b6b;">· ${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
         <div style="flex:1;"></div>
         <button class="btn btn-secondary btn-xs" onclick="openEditQuestion(${q.id})">Edit</button>
         <button class="btn btn-danger btn-xs" onclick="deleteQuestion(${q.id})" title="Remove" aria-label="Remove">×</button>
@@ -1700,7 +1700,7 @@ async function loadSubmissions() {
 
 function renderSubmissions(subs) {
   const el = document.getElementById('submissionList');
-  if (!subs.length) { el.innerHTML = '<p style="color:#aaa;font-size:13px;">No submissions yet.</p>'; return; }
+  if (!subs.length) { el.innerHTML = '<p style="color:#6b6b6b;font-size:13px;">No submissions yet.</p>'; return; }
   el.innerHTML = subs.map(function(s, idx) {
     window['_ss_' + idx] = s;
     const stCls = {InProgress:'chip-amber',Submitted:'chip-green',TimedOut:'chip-blue'}[s.status]||'chip-grey';
@@ -1716,7 +1716,7 @@ function renderSubmissions(subs) {
       + '<div><strong>' + esc(s.studentName||'Student') + '</strong></div>'
       + '<span class="chip ' + stCls + '">' + esc(s.status) + '</span>'
       + '<div style="font-size:12px;">' + marksCell + '</div>'
-      + '<div style="font-size:11px;color:#888;">' + duration + ' · ' + (fmtDate(s.submittedAt)||'Not submitted') + '</div>'
+      + '<div style="font-size:11px;color:#6b6b6b;">' + duration + ' · ' + (fmtDate(s.submittedAt)||'Not submitted') + '</div>'
       + '<div style="display:flex;gap:4px;">'
       + (s.status === 'InProgress' ? '<button class="btn btn-secondary btn-xs" style="background:#fff3e0;color:#e65100;border-color:#ffcc80;" onclick="openExtendTimeModal(' + s.id + ', \'' + esc(s.studentName||'Student') + '\')">⏱ +Time</button>' : '')
       + '<button class="btn btn-secondary btn-xs" onclick="openAnswerReviewByIdx(' + idx + ')">👁 Answers</button>'
@@ -1786,18 +1786,18 @@ function renderAnswerModal(data) {
     try { opts = JSON.parse(q.optionsJson||'[]'); } catch(e) {}
     const answerDisplay = q.answerText
       ? `<span style="font-weight:600;">${esc(q.answerText)}</span>${autoGradable ? (q.isCorrect ? ' <span style="color:#2e7d32">✅</span>' : ' <span style="color:#c62828">❌</span>') : ''}`
-      : `<em style="color:#aaa;">No answer provided</em>`;
+      : `<em style="color:#6b6b6b;">No answer provided</em>`;
     const correctHtml = autoGradable && q.correctAnswer
       ? `<div style="margin-top:4px;font-size:12px;color:#2e7d32;"><strong>Correct:</strong> ${esc(q.correctAnswer)}</div>` : '';
     const marksHtml = !autoGradable ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
         <label style="font-size:12px;font-weight:600;">Marks:</label>
         <input type="number" id="manualMarks_${q.answerId||0}" value="${q.manualMarks != null ? q.manualMarks : ''}" min="0" max="${q.marks||10}" style="width:70px;padding:4px 8px;font-size:13px;border:1px solid #ddd;border-radius:5px;"/>
-        <span style="font-size:11px;color:#888;">/ ${q.marks||'?'}</span>
+        <span style="font-size:11px;color:#6b6b6b;">/ ${q.marks||'?'}</span>
       </div>` : '';
     return `<div class="question-card">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
         <strong>Q${i+1}.</strong><span class="question-type-badge">${esc(q.questionType)}</span>
-        <span style="font-size:11px;color:#888;margin-left:auto;">${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
+        <span style="font-size:11px;color:#6b6b6b;margin-left:auto;">${q.marks||1} mark${(q.marks||1)>1?'s':''}</span>
       </div>
       <div style="font-size:13px;font-weight:500;margin-bottom:8px;">${esc(q.questionText)}</div>
       <div style="font-size:13px;background:#f5f5f5;border-radius:6px;padding:8px;">
@@ -1847,7 +1847,7 @@ async function printSubmission(submissionId, studentName) {
     html += `<div class="qcard">
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
         <strong>Q${i+1}.</strong><span class="badge">${q.questionType}</span>
-        <span style="margin-left:auto;font-size:11px;color:#888;">${q.marks||1} mark(s)</span>
+        <span style="margin-left:auto;font-size:11px;color:#6b6b6b;">${q.marks||1} mark(s)</span>
       </div>
       <div style="font-size:13px;font-weight:500;">${q.questionText||''}</div>
       <div class="ans"><strong>Answer:</strong> ${q.answerText||'<em>No answer</em>'}${verdict}</div>

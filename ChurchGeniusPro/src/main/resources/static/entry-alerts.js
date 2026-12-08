@@ -40,7 +40,7 @@
       '.ea-row input[type=checkbox]{width:18px;height:18px;accent-color:#673147;flex:none;}',
       '.ea-val{display:flex;align-items:center;gap:6px;}',
       '.ea-val input{width:110px;border:1.5px solid #e2d3db;border-radius:8px;padding:6px 8px;font-size:13.5px;font-family:inherit;}',
-      '.ea-val input:disabled{background:#f6f3f5;color:#999;}',
+      '.ea-val input:disabled{background:#f6f3f5;color:#6b6b6b;}',
       '.ea-val input[aria-invalid=true]{border-color:#c62828;}',
       '.ea-err{flex-basis:100%;color:#c62828;font-size:12.5px;margin-left:26px;}',
       '.ea-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}',

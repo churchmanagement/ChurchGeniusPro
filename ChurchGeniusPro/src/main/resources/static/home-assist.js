@@ -410,7 +410,7 @@
     var wrap=document.getElementById('aiResultsWrap'); if(!wrap) return;
     var pages=a.pages||[];
     var html='<div class="ai-results-panel">'
-      + '<div class="ai-results-hdr"><div class="ai-results-title">✨ Assistant <em style="font-size:12px;color:#aaa;font-weight:400;">for: '+esc(lastQ)+'</em></div>'
+      + '<div class="ai-results-hdr"><div class="ai-results-title">✨ Assistant <em style="font-size:12px;color:#6b6b6b;font-weight:400;">for: '+esc(lastQ)+'</em></div>'
       + '<button class="ai-results-close" onclick="document.getElementById(\'aiResultsWrap\').style.display=\'none\'" title="Close">✕</button></div>'
       + '<div class="ai-answer">'+esc(a.answer||'')+'</div>';
     if (pages.length){
@@ -431,7 +431,7 @@
       html += '</div>';
     }
     if (a.intent!=='converse'){
-      html += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #f0eaf2;font-size:12px;color:#888;">'
+      html += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #f0eaf2;font-size:12px;color:#6b6b6b;">'
         + 'Need more detail? <a href="/helpCenter" style="color:#673147;font-weight:700;">Open the full Help Center →</a></div>';
     }
     html += '</div>';
@@ -476,7 +476,7 @@
       '@keyframes aaPulse{50%{opacity:.6;}}',
       '.aa-ghost{border:1.5px solid #c7c0d7;background:#fff;color:#41506b;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer;}',
       '.aa-ghost:hover{background:#41506b;color:#fff;}',
-      '.aa-hint{font-size:12px;color:#999;}',
+      '.aa-hint{font-size:12px;color:#6b6b6b;}',
       '.aa-suggest{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #eadfe6;background:#fbf7f9;border-radius:9px;padding:9px 12px;}',
       '.aa-suggest-label{font-weight:700;color:#673147;font-size:13.5px;}',
       '.aa-suggest-desc{font-size:12px;color:#777;margin-top:1px;}',

@@ -59,7 +59,7 @@
     /* Report page */
     .rpt-header{margin-bottom:20px;}
     .rpt-title{font-size:22px;font-weight:700;color:#673147;}
-    .rpt-sub{font-size:13px;color:#888;margin-top:4px;}
+    .rpt-sub{font-size:13px;color:#6b6b6b;margin-top:4px;}
     .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:20px 24px;margin-bottom:20px;}
     /* Filter grid — uses same .form-grid / .field classes as income.html to avoid mobile.css conflicts */
     .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;align-items:end;}
@@ -71,7 +71,7 @@
     .field input:focus,.field select:focus{border-color:#673147;box-shadow:0 0 0 3px rgba(103,49,71,.1);}
     .btn-primary{padding:10px 22px;background:transparent;color:#673147;border:1px solid #c5a0b5;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,color .18s,border-color .18s;}
     .btn-primary:hover{background:#673147;color:#fff;border-color:#673147;}
-    .btn-pdf{padding:10px 18px;background:#43a047;color:#fff;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+    .btn-pdf{padding:10px 18px;background:#2e7d32;color:#fff;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
     .btn-pdf:hover{background:#2e7d32;}
     /* Report table */
     .rpt-actions{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
@@ -85,7 +85,7 @@
     table.rpt tr.grand-total td{font-weight:800;color:#fff;background:#673147;font-size:14px;}
     table.rpt tr.section-total td{font-weight:700;color:#673147;background:#f0f2ff;}
     .amt{text-align:right;}
-    .empty-msg{text-align:center;padding:32px;color:#bbb;font-size:13px;}
+    .empty-msg{text-align:center;padding:32px;color:#6b6b6b;font-size:13px;}
     .act-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:none;cursor:pointer;font-size:13px;transition:background .15s;}
     .act-btn.edit{background:#e8f0fe;color:#1a73e8;}.act-btn.edit:hover{background:#c5d8fb;}
     .act-btn.del{background:#fce8e6;color:#d93025;margin-left:4px;}.act-btn.del:hover{background:#f7c6c3;}
@@ -99,7 +99,7 @@
     .srch-dd-wrap{position:relative;}
     .srch-dd-input{width:100%;padding:10px 36px 10px 13px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:14px;color:#333;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;cursor:pointer;}
     .srch-dd-input:focus{border-color:#673147;box-shadow:0 0 0 3px rgba(103,49,71,.1);}
-    .srch-dd-arrow{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:#aaa;font-size:11px;}
+    .srch-dd-arrow{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:#6b6b6b;font-size:11px;}
     .srch-dd-list{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid #673147;border-radius:7px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:999;max-height:220px;overflow-y:auto;display:none;}
     .srch-dd-list.open{display:block;}
     .srch-dd-search{padding:8px 10px;border-bottom:1px solid #f0f0f0;}
@@ -107,8 +107,8 @@
     .srch-dd-search input:focus{border-color:#673147;}
     .srch-dd-opt{padding:9px 13px;font-size:13px;color:#333;cursor:pointer;}
     .srch-dd-opt:hover,.srch-dd-opt.active{background:#f5f0f3;color:#673147;}
-    .srch-dd-opt.placeholder{color:#aaa;}
-    .srch-dd-empty{padding:10px 13px;font-size:13px;color:#bbb;font-style:italic;}
+    .srch-dd-opt.placeholder{color:#6b6b6b;}
+    .srch-dd-empty{padding:10px 13px;font-size:13px;color:#6b6b6b;font-style:italic;}
     ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:#d0d0d0;border-radius:3px;}
     .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);}
     @media print{.sidebar,.topbar,.filter-card,.rpt-actions .btn-pdf{display:none!important;}.page-content{padding:0;}.rpt-print-header{display:block!important;}}
@@ -142,15 +142,15 @@
         <div class="form-grid">
           <div class="field">
             <label>Start Date</label>
-            <input type="date" id="startDate"/>
+            <input type="date" id="startDate" aria-label="Start Date"/>
           </div>
           <div class="field">
             <label>End Date</label>
-            <input type="date" id="endDate"/>
+            <input type="date" id="endDate" aria-label="End Date"/>
           </div>
           <div class="field span2">
             <label>Quick Period</label>
-            <select id="quickPeriod" onchange="applyQuickPeriod()">
+            <select id="quickPeriod" aria-label="Quick Period" onchange="applyQuickPeriod()">
               <option value="">Select period…</option>
               <option value="ytd">Year to Date</option>
               <option value="1">Last 1 month</option>
@@ -165,7 +165,7 @@
         <hr class="filter-section-divider"/>
         <div class="form-grid" style="margin-top:6px;">
           <div class="field">
-            <label>Member <span style="font-weight:400;text-transform:none;color:#aaa;">(optional)</span></label>
+            <label>Member <span style="font-weight:400;text-transform:none;color:#6b6b6b;">(optional)</span></label>
             <div class="srch-dd-wrap" id="memberDdWrap">
               <div class="srch-dd-input" id="memberDdDisplay" tabindex="0">All Members</div>
               <span class="srch-dd-arrow">▼</span>
@@ -177,8 +177,8 @@
             <input type="hidden" id="memberFilter" value="" />
           </div>
           <div class="field">
-            <label>Sub-Category <span style="font-weight:400;text-transform:none;color:#aaa;">(optional)</span></label>
-            <select id="subSourceFilter">
+            <label>Sub-Category <span style="font-weight:400;text-transform:none;color:#6b6b6b;">(optional)</span></label>
+            <select id="subSourceFilter" aria-label="Sub-Category (optional)">
               <option value="">All Sub-Categories</option>
             </select>
           </div>

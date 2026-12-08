@@ -1511,7 +1511,7 @@
       '.mv-modal p,.mv-modal li{font-size:13px;color:#444;line-height:1.55;margin:4px 0;}',
       '.mv-modal ul{margin:4px 0 8px;padding-left:20px;}',
       '.mv-modal .mv-ex{background:#fbf7f9;border:1px solid #eadfe6;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:12.5px;color:#555;font-style:italic;}',
-      '.mv-modal-x{float:right;border:none;background:none;font-size:16px;cursor:pointer;color:#999;padding:2px 6px;}',
+      '.mv-modal-x{float:right;border:none;background:none;font-size:16px;cursor:pointer;color:#6b6b6b;padding:2px 6px;}',
       '.mv-modal-x:hover{color:#673147;}'
     ].join(''); document.head.appendChild(s);
   }

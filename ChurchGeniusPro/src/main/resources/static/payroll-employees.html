@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/mobile.css" />
 <link rel="stylesheet" href="/shell.css" />
 <style>
-  :root { --brand:#673147; --brand-soft:#fdf5f7; --line:#e6dde2; --ink:#333; --muted:#888; }
+  :root { --brand:#673147; --brand-soft:#fdf5f7; --line:#e6dde2; --ink:#333; --muted:#6b6b6b; }
   * { box-sizing:border-box; }
   /* Keep the shared side navigation identical to the rest of the app */
   button { cursor: pointer; font-family: inherit; border: none; background: none; }
@@ -162,7 +162,7 @@
           <fieldset>
             <legend>Assigned deductions</legend>
             <table><thead><tr><th>Deduction</th><th>Type</th><th class="num">Amount / rate</th><th></th></tr></thead>
-              <tbody id="assignBody"><tr><td colspan="4" style="color:#aaa;">None</td></tr></tbody></table>
+              <tbody id="assignBody"><tr><td colspan="4" style="color:#6b6b6b;">None</td></tr></tbody></table>
             <div class="row3" style="margin-top:10px; align-items:end;">
               <div><label>Deduction</label><select id="a_def"></select></div>
               <div><label>Amount or rate</label><input id="a_amt" type="number" step="0.0001" placeholder="flat $ or rate e.g. 0.06"/></div>
@@ -174,7 +174,7 @@
             <legend>Pay history &amp; year-to-date</legend>
             <div id="ytdBox" style="font-size:12px; color:#555; margin-bottom:8px;">—</div>
             <table><thead><tr><th>Pay date</th><th class="num">Gross</th><th class="num">Taxes</th><th class="num">Net</th><th></th></tr></thead>
-              <tbody id="historyBody"><tr><td colspan="5" style="color:#aaa;">No paystubs yet.</td></tr></tbody></table>
+              <tbody id="historyBody"><tr><td colspan="5" style="color:#6b6b6b;">No paystubs yet.</td></tr></tbody></table>
           </fieldset>
         </div>
       </div>
@@ -183,14 +183,14 @@
         <h2>Deduction catalog</h2>
         <p class="hint" style="margin-top:-6px;">Reusable deduction types for this church. Pre-tax flags control tax treatment (Section 125 reduces FICA too; 401(k) does not).</p>
         <table><thead><tr><th>Name</th><th>Scope</th><th>Reduces</th><th class="num">Default</th><th></th></tr></thead>
-          <tbody id="defBody"><tr><td colspan="5" style="color:#aaa;">Loading…</td></tr></tbody></table>
+          <tbody id="defBody"><tr><td colspan="5" style="color:#6b6b6b;">Loading…</td></tr></tbody></table>
         <fieldset style="margin-top:12px;">
           <legend>New deduction type</legend>
           <div class="row3">
             <div><label>Name *</label><input id="d_name" placeholder="e.g. Medical PPO"/></div>
             <div><label>Scope</label>
-              <select id="d_scope"><option value="PRE_TAX">Pre-tax</option><option value="POST_TAX">Post-tax</option></select></div>
-            <div><label>Default amount / rate</label><input id="d_amount" type="number" step="0.0001"/></div>
+              <select id="d_scope" aria-label="Scope"><option value="PRE_TAX">Pre-tax</option><option value="POST_TAX">Post-tax</option></select></div>
+            <div><label>Default amount / rate</label><input id="d_amount" aria-label="Default amount / rate" type="number" step="0.0001"/></div>
           </div>
           <div style="margin-top:8px; font-size:12px; display:flex; flex-wrap:wrap; gap:14px;">
             <label style="font-weight:400;"><input type="checkbox" id="d_fed" checked/>Reduces federal</label>
@@ -251,10 +251,10 @@
      'w_step3','w_step4c','w_step4a','w_step4b'].forEach(function(id){ setV(id,''); });
     setV('f_payType','SALARY'); setV('f_payFrequency','SEMIMONTHLY'); setV('f_ddType','');
     setV('w_filingStatus','SINGLE'); setChk('w_step2',false);
-    document.getElementById('assignBody').innerHTML = '<tr><td colspan="4" style="color:#aaa;">None</td></tr>';
+    document.getElementById('assignBody').innerHTML = '<tr><td colspan="4" style="color:#6b6b6b;">None</td></tr>';
     document.getElementById('w4Status').textContent='';
     document.getElementById('ytdBox').textContent = '—';
-    document.getElementById('historyBody').innerHTML = '<tr><td colspan="5" style="color:#aaa;">No paystubs yet.</td></tr>';
+    document.getElementById('historyBody').innerHTML = '<tr><td colspan="5" style="color:#6b6b6b;">No paystubs yet.</td></tr>';
   }
 
   function newEmployee(){
@@ -314,14 +314,14 @@
       var stubs = await api('/api/payroll/employees/'+id+'/paystubs');
       var body = document.getElementById('historyBody');
       body.innerHTML = stubs.length ? stubs.map(function(s){
-        return '<tr'+(s.voided?' style="color:#bbb;text-decoration:line-through;"':'')+'>'
+        return '<tr'+(s.voided?' style="color:#6b6b6b;text-decoration:line-through;"':'')+'>'
           + '<td>'+esc(s.payDate||'')+'</td>'
           + '<td class="num">'+fmtUSD.format(s.grossEarnings||0)+'</td>'
           + '<td class="num">'+fmtUSD.format(s.totalTaxes||0)+'</td>'
           + '<td class="num">'+fmtUSD.format(s.netPay||0)+'</td>'
           + '<td>'+(s.voided?'':'<a class="btn sm" href="'+s.pdfUrl+'" target="_blank" rel="noopener">PDF</a>')+'</td>'
           + '</tr>';
-      }).join('') : '<tr><td colspan="5" style="color:#aaa;">No paystubs yet.</td></tr>';
+      }).join('') : '<tr><td colspan="5" style="color:#6b6b6b;">No paystubs yet.</td></tr>';
     } catch(e){ if(e.message!=='auth'){ document.getElementById('ytdBox').textContent = 'Could not load history.'; } }
   }
 
@@ -418,7 +418,7 @@
         return '<tr><td>'+esc(d.name)+'</td><td>'+esc(d.scope)+'</td><td>'+esc(reduces)+'</td>'
           + '<td class="num">'+(d.defaultAmount==null?'—':(d.percentageBased?(Number(d.defaultAmount)*100).toFixed(2)+'%':fmtUSD.format(d.defaultAmount)))+'</td>'
           + '<td><button class="btn danger sm" data-def="'+d.id+'">Remove</button></td></tr>';
-      }).join('') : '<tr><td colspan="5" style="color:#aaa;">No deduction types yet.</td></tr>';
+      }).join('') : '<tr><td colspan="5" style="color:#6b6b6b;">No deduction types yet.</td></tr>';
       Array.prototype.forEach.call(body.querySelectorAll('button[data-def]'), function(b){
         b.addEventListener('click', function(){ deactivateDef(Number(b.getAttribute('data-def'))); });
       });
@@ -450,7 +450,7 @@
   function defName(id){ var d = defs.filter(function(x){return x.id===id;})[0]; return d?d.name:('#'+id); }
   function renderAssignments(list){
     var body = document.getElementById('assignBody');
-    if (!list.length){ body.innerHTML = '<tr><td colspan="4" style="color:#aaa;">None</td></tr>'; return; }
+    if (!list.length){ body.innerHTML = '<tr><td colspan="4" style="color:#6b6b6b;">None</td></tr>'; return; }
     body.innerHTML = list.map(function(a){
       var d = defs.filter(function(x){return x.id===a.definitionId;})[0];
       var amt = a.amountOrRate==null?'—':((d&&d.percentageBased)?(Number(a.amountOrRate)*100).toFixed(2)+'%':fmtUSD.format(a.amountOrRate));

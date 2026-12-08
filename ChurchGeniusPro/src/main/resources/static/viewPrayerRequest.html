@@ -178,7 +178,7 @@
       white-space: pre-line;
     }
     .request-by {
-      color: #9fa8c4;
+      color: #696f81;
       font-size: 12px;
       margin-top: 7px;
     }
@@ -189,7 +189,7 @@
     /* ── Empty / loading states ─────────────────────────────────────────── */
     .state-msg {
       text-align: center;
-      color: #aaa;
+      color: #6b6b6b;
       font-size: 14px;
       padding: 48px 20px;
     }
@@ -341,7 +341,7 @@
     /* ── Footer ─────────────────────────────────────────────────────────── */
     .footer {
       text-align: center;
-      color: #bbb;
+      color: #6b6b6b;
       font-size: 12px;
       margin-top: 12px;
     }
@@ -409,12 +409,12 @@
       </div>
 
       <div class="field">
-        <label for="vprDesc">Details <span style="font-weight:400;color:#999;">(optional)</span></label>
+        <label for="vprDesc">Details <span style="font-weight:400;color:#6b6b6b;">(optional)</span></label>
         <textarea id="vprDesc" placeholder="Share more details about this prayer request…"></textarea>
       </div>
 
       <div class="field">
-        <label for="vprName">Your Name <span style="font-weight:400;color:#999;">(optional)</span></label>
+        <label for="vprName">Your Name <span style="font-weight:400;color:#6b6b6b;">(optional)</span></label>
         <input type="text" id="vprName" placeholder="Anonymous if left blank" maxlength="100" />
       </div>
 
@@ -517,7 +517,7 @@
       html += `<div class="request-list">`;
 
       if (!requests.length) {
-        html += '<p style="color:#bbb;font-size:13px;padding:6px 2px;">No requests in this section.</p>';
+        html += '<p style="color:#6b6b6b;font-size:13px;padding:6px 2px;">No requests in this section.</p>';
       } else {
         for (const r of requests) {
           html += `<div class="request-item">`;

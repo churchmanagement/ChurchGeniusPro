@@ -36,9 +36,9 @@
         <!-- Honeypot — humans never see this; bots fill it and get silently dropped -->
         <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"
                aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;opacity:0;" />
-        <div class="row"><div><label class="req">First Name</label><input id="firstName" /></div><div><label class="req">Last Name</label><input id="lastName" /></div></div>
-        <label class="req">Email Address</label><input id="email" type="email" />
-        <label>Phone Number</label><input id="phone" type="tel" />
+        <div class="row"><div><label class="req">First Name</label><input id="firstName" aria-label="First Name" /></div><div><label class="req">Last Name</label><input id="lastName" aria-label="Last Name" /></div></div>
+        <label class="req">Email Address</label><input id="email" aria-label="Email Address" type="email" />
+        <label>Phone Number</label><input id="phone" aria-label="Phone Number" type="tel" />
         <label class="req">Prayer Request or Praise Report</label>
         <textarea id="requestText" rows="5" placeholder="Share your prayer request or praise…"></textarea>
         <label class="share"><input type="checkbox" id="shareWithTeam"> Can we share this request with the Prayer Team?</label>

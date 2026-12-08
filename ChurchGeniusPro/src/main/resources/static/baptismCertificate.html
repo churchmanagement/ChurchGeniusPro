@@ -34,7 +34,7 @@
     }
     .page-back:hover { background: #f0e8ec; border-color: #c5a8b8; color: #673147; }
     .page-title   { font-size: 22px; font-weight: 700; color: #673147; }
-    .page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
 
     /* ── Action bar ── */
     .action-bar {
@@ -197,7 +197,7 @@
     .edit-panel-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-height: 82vh; overflow-y: auto; }
 
     .ep-field { display: flex; flex-direction: column; gap: 4px; }
-    .ep-label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .4px; }
+    .ep-label { font-size: 11px; font-weight: 700; color: #6b6b6b; text-transform: uppercase; letter-spacing: .4px; }
     .ep-input {
       width: 100%; padding: 7px 10px;
       border: 1.5px solid #e0e0e0; border-radius: 7px;
@@ -251,7 +251,7 @@
     }
     .dd-item:last-child { border-bottom: none; }
     .dd-item:hover, .dd-item.hi { background: #f0e8ec; }
-    .dd-empty { padding: 12px; font-size: 13px; color: #bbb; text-align: center; }
+    .dd-empty { padding: 12px; font-size: 13px; color: #6b6b6b; text-align: center; }
 
     /* Selected badge */
     .selected-badge {
@@ -267,7 +267,7 @@
     /* Or divider */
     .or-div {
       display: flex; align-items: center; gap: 8px;
-      font-size: 11px; color: #ccc; font-weight: 700;
+      font-size: 11px; color: #6b6b6b; font-weight: 700;
     }
     .or-div::before, .or-div::after { content: ''; flex: 1; border-top: 1px solid #eee; }
 
@@ -442,7 +442,7 @@
 
               <div class="ep-field">
                 <div class="ep-controls">
-                  <select class="ep-select" id="epNameFont" onchange="applyNameStyle()">
+                  <select class="ep-select" id="epNameFont" aria-label="Name font" onchange="applyNameStyle()">
                     <option value="'Great Vibes', cursive">Great Vibes</option>
                     <option value="'EB Garamond', Georgia, serif">Garamond</option>
                     <option value="'Cinzel', serif">Cinzel</option>
@@ -458,13 +458,13 @@
 
               <div class="ep-field">
                 <label class="ep-label">Pastor Name</label>
-                <input type="text" class="ep-input" id="epPastorName"
+                <input type="text" class="ep-input" id="epPastorName" aria-label="Pastor Name"
                        oninput="syncText('certPastorName', this.value)" />
               </div>
 
               <div class="ep-field">
                 <label class="ep-label">Pastor Title</label>
-                <input type="text" class="ep-input" id="epPastorTitle"
+                <input type="text" class="ep-input" id="epPastorTitle" aria-label="Pastor Title"
                        oninput="syncText('certPastorTitle', this.value)" />
               </div>
 
@@ -475,12 +475,12 @@
                 <textarea class="ep-input" id="epBodyCustom" rows="3"
                           placeholder="Leave blank to auto-generate…"
                           oninput="onBodyOverride(this.value)"></textarea>
-                <div style="font-size:11px;color:#aaa;margin-top:1px;">Leave blank to auto-generate.</div>
+                <div style="font-size:11px;color:#6b6b6b;margin-top:1px;">Leave blank to auto-generate.</div>
               </div>
 
               <div class="ep-field">
                 <label class="ep-label">Scripture</label>
-                <textarea class="ep-input" id="epScripture" rows="4"
+                <textarea class="ep-input" id="epScripture" aria-label="Scripture" rows="4"
                           oninput="syncHtml('certScripture', this.value)"></textarea>
               </div>
 

@@ -21,7 +21,7 @@
     .tab-bar { display:flex; gap:4px; margin-bottom:20px; background:#fff;
       border-radius:10px; padding:6px; box-shadow:0 2px 8px rgba(0,0,0,.06); flex-wrap:wrap; }
     .tab-btn { padding:8px 18px; border-radius:7px; font-size:13px; font-weight:600;
-      color:#888; transition:background .15s,color .15s; }
+      color:#6b6b6b; transition:background .15s,color .15s; }
     .tab-btn.active { background:#673147; color:#fff; }
     .tab-btn:hover:not(.active) { background:#f0e8ec; color:#673147; }
     .tab-pane { display:none; } .tab-pane.active { display:block; }
@@ -35,7 +35,7 @@
     .stat-card { background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.07);
       padding:18px 20px; display:flex; flex-direction:column; gap:4px; }
     .stat-num { font-size:28px; font-weight:800; color:#673147; }
-    .stat-label { font-size:12px; color:#888; font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+    .stat-label { font-size:12px; color:#6b6b6b; font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
     /* ── Buttons ── */
     .btn { padding:7px 16px; border-radius:8px; font-size:13px; font-weight:600;
       transition:background .15s; border:none; cursor:pointer; }
@@ -67,7 +67,7 @@
     .item-row { display:flex; align-items:center; gap:8px; padding:8px 12px;
       border:1px solid #ece6ee; border-radius:8px; margin-bottom:6px; background:#fdfafd; }
     .item-name { flex:1; font-size:13px; font-weight:600; }
-    .item-sub  { font-size:11px; color:#888; }
+    .item-sub  { font-size:11px; color:#6b6b6b; }
     /* ── Chips ── */
     .chip { display:inline-block; background:#f0e8ec; color:#673147; border-radius:10px;
       padding:2px 10px; font-size:11px; font-weight:600; }
@@ -106,7 +106,7 @@
     .role-picker-option.selected { color:#673147; font-weight:600; }
     .role-picker-check { font-size:12px; color:#673147; width:14px; }
     /* ── Empty state ── */
-    .empty-state { text-align:center; padding:40px 20px; color:#aaa; font-size:14px; }
+    .empty-state { text-align:center; padding:40px 20px; color:#6b6b6b; font-size:14px; }
     .empty-icon { font-size:36px; margin-bottom:10px; }
     .section-divider { border:none; border-top:1px solid #eee; margin:16px 0; }
     /* ── Toast ── */
@@ -323,7 +323,7 @@
     <div style="margin-bottom:14px;">
       <label style="display:block;margin-bottom:8px;">Currently Assigned Roles</label>
       <div id="vrCurrentRoles" class="role-chips" style="min-height:30px;">
-        <span style="color:#aaa;font-size:12px;">No roles assigned.</span>
+        <span style="color:#6b6b6b;font-size:12px;">No roles assigned.</span>
       </div>
     </div>
 
@@ -718,7 +718,7 @@ var allMembersFlat = [];   // flat list of members loaded from /api/members
 function loadMembersTab() {
   if (allMembersFlat.length > 0) { filterMemberList(); return; }
   var resultsEl = document.getElementById('memberSearchResults');
-  resultsEl.innerHTML = '<div style="color:#aaa;font-size:13px;padding:10px 0;">Loading members…</div>';
+  resultsEl.innerHTML = '<div style="color:#6b6b6b;font-size:13px;padding:10px 0;">Loading members…</div>';
   CGP_api('/api/members').then(function(data){
     allMembersFlat = Array.isArray(data) ? data.filter(function(m){ return m.id; }) : [];
     filterMemberList();
@@ -736,7 +736,7 @@ function filterMemberList() {
   });
   var resultsEl = document.getElementById('memberSearchResults');
   if (!list.length) {
-    resultsEl.innerHTML = '<div style="color:#aaa;font-style:italic;font-size:13px;padding:8px 0;">' +
+    resultsEl.innerHTML = '<div style="color:#6b6b6b;font-style:italic;font-size:13px;padding:8px 0;">' +
       (q ? 'No members match "' + esc(q) + '".' : 'No members found.') + '</div>';
     return;
   }
@@ -755,7 +755,7 @@ function filterMemberList() {
       + '</div>';
   }).join('');
   if (list.length > 30) {
-    resultsEl.innerHTML += '<div style="font-size:12px;color:#aaa;padding:6px 0 0;">Showing 30 of ' + list.length + '. Refine your search to see more.</div>';
+    resultsEl.innerHTML += '<div style="font-size:12px;color:#6b6b6b;padding:6px 0 0;">Showing 30 of ' + list.length + '. Refine your search to see more.</div>';
   }
 }
 
@@ -836,7 +836,7 @@ function renderRoster() {
     var skills = (p.skills || '').split(',').map(function(s){ return s.trim(); }).filter(Boolean);
     var skillHtml = skills.length > 0
       ? '<div class="skill-tags">' + skills.map(function(s){ return '<span class="skill-tag">' + esc(s) + '</span>'; }).join('') + '</div>'
-      : '<span style="color:#bbb">—</span>';
+      : '<span style="color:#6b6b6b">—</span>';
     var statusChipHtml = p.status === 'Active'
       ? '<span class="chip chip-green">Active</span>'
       : '<span class="chip chip-grey">Inactive</span>';
@@ -850,11 +850,11 @@ function renderRoster() {
             + '<button class="role-chip-remove" title="Remove role" onclick="removeProfileRole(' + p.id + ',' + r.id + ',\'' + esc(r.roleName) + '\')">✕</button>'
             + '</span>';
         }).join('') + '</div>'
-      : '<span style="color:#bbb;font-size:12px;">No roles</span>';
+      : '<span style="color:#6b6b6b;font-size:12px;">No roles</span>';
 
     return '<tr>'
       + '<td><strong>' + esc(name) + '</strong>'
-      + (p.email ? '<div style="font-size:11px;color:#888;">' + esc(p.email) + '</div>' : '')
+      + (p.email ? '<div style="font-size:11px;color:#6b6b6b;">' + esc(p.email) + '</div>' : '')
       + '</td>'
       + '<td>'
       + rolesHtml
@@ -895,7 +895,7 @@ function openVolRoleModal(profileId, volunteerName) {
 function renderVrCurrentRoles() {
   var el = document.getElementById('vrCurrentRoles');
   if (!_vrAssigned.length) {
-    el.innerHTML = '<span style="color:#aaa;font-size:12px;">No roles assigned.</span>';
+    el.innerHTML = '<span style="color:#6b6b6b;font-size:12px;">No roles assigned.</span>';
     return;
   }
   el.innerHTML = _vrAssigned.map(function(r){
@@ -969,7 +969,7 @@ function filterVrDropdown() {
   });
 
   if (!filtered.length) {
-    dd.innerHTML = '<div style="padding:10px 12px;font-size:13px;color:#aaa;">No roles found. Add roles in the Roles tab.</div>';
+    dd.innerHTML = '<div style="padding:10px 12px;font-size:13px;color:#6b6b6b;">No roles found. Add roles in the Roles tab.</div>';
     return;
   }
 
@@ -977,7 +977,7 @@ function filterVrDropdown() {
     var isSelected = assignedRoleIds.indexOf(String(r.id)) >= 0;
     return '<div class="role-picker-option' + (isSelected ? ' selected' : '') + '" onclick="' + (isSelected ? '' : 'vrAddRole(' + r.id + ',\'' + esc(r.roleName) + '\')') + '">'
       + '<span class="role-picker-check">' + (isSelected ? '✓' : '') + '</span>'
-      + '<span>' + esc(r.roleName) + (r.ministry ? ' <span style="font-size:11px;color:#888;">— ' + esc(r.ministry) + '</span>' : '') + '</span>'
+      + '<span>' + esc(r.roleName) + (r.ministry ? ' <span style="font-size:11px;color:#6b6b6b;">— ' + esc(r.ministry) + '</span>' : '') + '</span>'
       + (isSelected ? '<span style="font-size:11px;color:#2e7d32;margin-left:auto;">Assigned</span>' : '')
       + '</div>';
   }).join('');

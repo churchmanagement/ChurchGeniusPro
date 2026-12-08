@@ -54,7 +54,7 @@
     /* ── Header ── */
     .page-header{margin-bottom:20px;}
     .page-title{font-size:22px;font-weight:700;color:#1e2139;}
-    .page-sub{font-size:13px;color:#888;margin-top:2px;}
+    .page-sub{font-size:13px;color:#6b6b6b;margin-top:2px;}
     /* ── Feedback ── */
     .feedback{padding:10px 16px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none;}
     .feedback.success{display:block;background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;}
@@ -65,22 +65,22 @@
     .card-header h3{font-size:14px;font-weight:700;color:#1e2139;}
     .table-wrap{overflow-x:auto;}
     table.req-tbl{width:100%;border-collapse:collapse;font-size:13px;}
-    table.req-tbl thead th{background:#f5f6fa;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#888;padding:10px 14px;text-align:left;border-bottom:2px solid #e8eaf0;white-space:nowrap;}
+    table.req-tbl thead th{background:#f5f6fa;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#6b6b6b;padding:10px 14px;text-align:left;border-bottom:2px solid #e8eaf0;white-space:nowrap;}
     table.req-tbl tbody td{padding:11px 14px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
     table.req-tbl tbody tr:last-child td{border-bottom:none;}
     table.req-tbl tbody tr:hover td{background:#fafbff;cursor:pointer;}
-    .empty-row{text-align:center;color:#bbb;padding:32px!important;}
+    .empty-row{text-align:center;color:#6b6b6b;padding:32px!important;}
     /* ── Detail panel ── */
     .detail-panel{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:20px;display:none;}
     .detail-panel.open{display:block;}
     .detail-header{padding:14px 20px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;background:#fafbfd;}
     .detail-header h3{font-size:14px;font-weight:700;color:#1e2139;}
-    .btn-close-detail{font-size:18px;color:#999;padding:2px 6px;}
+    .btn-close-detail{font-size:18px;color:#6b6b6b;padding:2px 6px;}
     .btn-close-detail:hover{color:#333;}
     .detail-body{padding:20px 24px;}
     .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-bottom:16px;}
     @media(max-width:600px){.detail-grid{grid-template-columns:1fr;}}
-    .detail-field label{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.3px;display:block;margin-bottom:3px;}
+    .detail-field label{font-size:11px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:.3px;display:block;margin-bottom:3px;}
     .detail-field span{font-size:13px;color:#333;}
     /* ── Members sub-table ── */
     table.mem-tbl{width:100%;border-collapse:collapse;font-size: 13px;margin-top:4px;}
@@ -105,7 +105,7 @@
     .chg-none{border:1px solid #c8e6c9;background:#f1f8e9;border-radius:8px;padding:10px 12px;margin-top:10px;color:#2e7d32;font-weight:600;}
     .chg-new-member{border:1px dashed #90caf9;background:#f3f9ff;border-radius:8px;padding:8px 12px;margin-top:10px;color:#1565c0;font-weight:600;}
     .photo-pair{display:flex;gap:16px;align-items:center;margin-top:8px;} .photo-pair img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #eee;}
-    .photo-pair .arrow{font-size:20px;color:#888;}
+    .photo-pair .arrow{font-size:20px;color:#6b6b6b;}
     .btn-update{background:#2e7d32;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;}
     .btn-update:disabled{opacity:.6;cursor:default;}
     .btn-delete{background:#fff;color:#c62828;border:1px solid #ef9a9a;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;}
@@ -120,7 +120,7 @@
     .mem-nick{font-size:12px;font-weight:500;color:#777;}
     .mem-type{font-size:11px;color:#666;margin-left:6px;}
     .mem-photo{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #e0e0e0;flex-shrink:0;}
-    .mem-photo-empty{display:flex;align-items:center;justify-content:center;background:#f0f0f4;color:#bbb;font-size:24px;}
+    .mem-photo-empty{display:flex;align-items:center;justify-content:center;background:#f0f0f4;color:#6b6b6b;font-size:24px;}
     .priv-badge{font-size:10px;color:#b26a00;background:#fff4e0;border:1px solid #ffe0a3;border-radius:8px;padding:1px 6px;margin-left:4px;white-space:nowrap;}
     .btn-approve{padding:9px 22px;background:#2e7d32;color:#fff;border-radius:7px;font-size:13px;font-weight:700;transition:background .15s;}
     .btn-approve:hover{background:#1b5e20;}
@@ -302,7 +302,7 @@ function renderDetail(d) {
   document.getElementById('detailTitle').textContent = d.familyName || 'Family Details';
   const members = d.members || [];
   const head = members.find(m => /^head/i.test(m.role || '')) || members[0] || {};
-  const dash = '<span style="color:#aaa;">—</span>';
+  const dash = '<span style="color:#6b6b6b;">—</span>';
   function val(v) { return (v === null || v === undefined || String(v).trim() === '') ? dash : esc(String(v)); }
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function mdy(mo, da, yr) {
@@ -321,7 +321,7 @@ function renderDetail(d) {
         const name = [m.firstName, m.middleName, m.lastName].filter(x => x && String(x).trim()).join(' ');
         const own = m.sameAsFamilyAddress === false;
         const addrHtml = own
-          ? (addrOf(m) ? esc(addrOf(m)) : dash) + ' <span style="font-size:11px;color:#888;">(own address)</span>'
+          ? (addrOf(m) ? esc(addrOf(m)) : dash) + ' <span style="font-size:11px;color:#6b6b6b;">(own address)</span>'
           : '<span style="color:#555;">Same as family address</span>' + (familyAddr ? ' — ' + esc(familyAddr) : '');
         const photo = m.hasPhoto && m.photoData && /^data:image\//.test(m.photoData)
           ? `<img src="${m.photoData}" alt="Photo" class="mem-photo" />`
@@ -350,7 +350,7 @@ function renderDetail(d) {
           </div>
         </div>`;
       }).join('')
-    : `<div style="text-align:center;color:#bbb;padding:12px;">No members found.</div>`;
+    : `<div style="text-align:center;color:#6b6b6b;padding:12px;">No members found.</div>`;
 
   // Build signup account section if signup exists
   const signupSection = d.signupId ? `
@@ -414,7 +414,7 @@ function renderDetail(d) {
     </div>
     ${changesSection}
     <h4 style="font-size:13px;font-weight:700;color:#673147;margin:16px 0 8px;">Family Members (${members.length})</h4>
-    <p style="font-size:12px;color:#888;margin:0 0 10px;">Everything submitted on the membership form is shown below; “—” means the applicant left it blank.</p>
+    <p style="font-size:12px;color:#6b6b6b;margin:0 0 10px;">Everything submitted on the membership form is shown below; “—” means the applicant left it blank.</p>
     <div class="mem-cards">${memCards}</div>
     ${signupSection}
     <div class="detail-actions">
@@ -435,7 +435,7 @@ function renderChanges(d) {
   if (p.familyMissing) return `<div class="chg-box">⚠ The family this request refers to no longer exists in your church. Approve and Update is not possible; approve or delete the request.</div>`;
   const rows = p.members || [];
   if (!p.hasChanges) return `<div class="chg-none">✔ Renewal without profile changes — the submitted form matches the family record.</div>`;
-  const dash = '<span style="color:#aaa;">—</span>';
+  const dash = '<span style="color:#6b6b6b;">—</span>';
   function fmtVal(v) { return (v === null || v === undefined || String(v).trim() === '') ? dash : esc(String(v)); }
   const parts = rows.map(m => {
     if (m.matchType === 'NEW') return `<div class="chg-new-member">＋ New member: ${esc(m.name || '(no name)')} — will be added to the family</div>`;
@@ -450,7 +450,7 @@ function renderChanges(d) {
         <span class="arrow">→</span>
         <img src="${sub.photoData}" alt="New photo" />
         <span style="font-size:12px;color:#555;">${m.existingPhotoData ? 'Profile photo will be replaced' : 'Profile photo will be added'}</span></div>` : '';
-    const who = m.existingName && m.existingName !== m.name ? ` <span style="font-size:12px;color:#888;">(matches ${esc(m.existingName)}${m.matchType === 'ROLE' ? ' by role' : ''})</span>` : '';
+    const who = m.existingName && m.existingName !== m.name ? ` <span style="font-size:12px;color:#6b6b6b;">(matches ${esc(m.existingName)}${m.matchType === 'ROLE' ? ' by role' : ''})</span>` : '';
     const unsupported = sub.photoUnsupported ? `<div style="font-size:12px;color:#b26a00;margin-top:6px;">⚠️ A ${esc(sub.photoUnsupported)} photo was submitted but cannot be displayed or saved (not a JPG/PNG) — the current photo is kept.</div>` : '';
     return `<div style="margin-top:8px;"><strong>${esc(m.name || '(no name)')}</strong>${who}${tbl}${photo}${unsupported}</div>`;
   }).filter(Boolean).join('');

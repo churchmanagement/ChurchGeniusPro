@@ -19,13 +19,13 @@
     a { text-decoration: none; color: inherit; }
     button { cursor: pointer; font-family: inherit; border: none; background: none; }
     .page-title { font-size: 22px; font-weight: 700; color: #673147; }
-    .page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
     .pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
-    .p-full { background:#e6f4e6; color:#2e7d32; } .p-view { background:#e3f0fb; color:#1565c0; } .p-none{background:#f0f0f0;color:#888;}
+    .p-full { background:#e6f4e6; color:#2e7d32; } .p-view { background:#e3f0fb; color:#1565c0; } .p-none{background:#f0f0f0;color:#6b6b6b;}
     /* ── Tabs (Sections | Cover Page | Finalized | Publish) — mobile friendly ── */
     .sb-tab-bar { display:flex; gap:6px; margin-bottom:16px; background:#fff; border-radius:10px; padding:6px;
       box-shadow:0 2px 8px rgba(0,0,0,.06); overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
-    .sb-tab-btn { padding:9px 18px; border-radius:8px; font-size:13px; font-weight:600; color:#888;
+    .sb-tab-btn { padding:9px 18px; border-radius:8px; font-size:13px; font-weight:600; color:#676767;
       white-space:nowrap; flex-shrink:0; min-height:38px; cursor:pointer;
       transition:background .15s,color .15s; touch-action:manipulation; }
     .sb-tab-btn.active { background:#673147; color:#fff; }
@@ -81,20 +81,20 @@
     .iconbtn{width:28px;height:28px;border-radius:7px;background:#f3eef1;color:#673147;font-size:13px;display:flex;align-items:center;justify-content:center;}
     .iconbtn:hover{background:#e6d4de;} .iconbtn.danger:hover{background:#fde8e8;color:#c62828;}
     .lyr-chip{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;}
-    .lyr-yes{background:#e6f4e6;color:#2e7d32;} .lyr-no{background:#f3f0f4;color:#aaa;}
-    .empty{text-align:center;color:#bbb;padding:14px;font-size:12px;}
-    .sec-empty{text-align:center;color:#bbb;padding:30px;font-size:13px;}
+    .lyr-yes{background:#e6f4e6;color:#2e7d32;} .lyr-no{background:#f3f0f4;color:#6b6b6b;}
+    .empty{text-align:center;color:#6b6b6b;padding:14px;font-size:12px;}
+    .sec-empty{text-align:center;color:#6b6b6b;padding:30px;font-size:13px;}
     .pub-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
     .pub-row input{flex:1;min-width:160px;padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;}
     .url-box{display:flex;gap:8px;align-items:center;background:#f7f3f6;border-radius:8px;padding:8px 12px;margin-top:10px;flex-wrap:wrap;}
     .url-box code{font-size:12px;color:#673147;word-break:break-all;flex:1;}
-    .fin-sub{font-size:11px;color:#999;}
+    .fin-sub{font-size:11px;color:#6b6b6b;}
     /* Finalized Song Book title (editable) + inline section-heading editor */
     .fin-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 12px;padding:10px 12px;background:#faf6f8;border:1px solid #efe4ea;border-radius:10px;}
     .fin-book-title{flex:1 1 180px;min-width:0;font-size:18px;font-weight:800;color:#4f2538;font-family:var(--ml);word-break:break-word;}
     .fin-book-title.placeholder{color:#b39aa7;font-weight:600;font-style:italic;}
     .fin-title-row input{flex:1 1 200px;min-width:0;padding:8px 10px;border:1.5px solid #673147;border-radius:7px;font-size:15px;font-weight:700;font-family:var(--ml);outline:none;}
-    .fin-title-lbl{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.3px;width:100%;}
+    .fin-title-lbl{font-size:11px;font-weight:700;color:#676767;text-transform:uppercase;letter-spacing:.3px;width:100%;}
     .sec-head.editing > .iconbtn{display:none;}
     .sec-name .sec-edit{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
     .sec-name .sec-edit input{flex:1 1 160px;width:auto;min-width:0;}
@@ -113,7 +113,7 @@
     .editor:focus{border-color:#673147;}
     .modal-foot{padding:12px 16px;border-top:1px solid #f0eef1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
     .cv-field{display:flex;flex-direction:column;gap:3px;margin-bottom:9px;}
-    .cv-field label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.3px;}
+    .cv-field label{font-size:11px;font-weight:700;color:#676767;text-transform:uppercase;letter-spacing:.3px;}
     .cv-field input[type=text],.cv-field input:not([type]),.cv-field input[type=date]{padding:7px 10px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:13px;outline:none;font-family:var(--ml);}
     .cv-field input:focus{border-color:#673147;}
     .cv-field input[type=color]{width:42px;height:30px;border:1.5px solid #e0e0e0;border-radius:6px;padding:2px;cursor:pointer;}
@@ -127,21 +127,21 @@
     @media(max-width:680px){.cv-uploads{grid-template-columns:1fr;}}
     .cv-up{border:1px solid #ece5ea;border-radius:10px;padding:12px;}
     .cv-up-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;color:#4f2538;}
-    .cv-up-hint{font-size:11px;color:#999;margin:4px 0 8px;}
+    .cv-up-hint{font-size:11px;color:#6b6b6b;margin:4px 0 8px;}
     .cv-up-prev{min-height:110px;border:1px dashed #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fafafa;overflow:hidden;}
     .cv-up-img{max-width:100%;max-height:240px;object-fit:contain;display:block;}
-    .cv-up-empty{font-size:12px;color:#bbb;}
+    .cv-up-empty{font-size:12px;color:#6b6b6b;}
     .cv-up-img.fill{width:100%;height:160px;max-height:none;object-fit:cover;border-radius:6px;}
     .cv-up-img.fit{max-width:100%;max-height:200px;object-fit:contain;}
     .cv-mode{margin-top:10px;}
-    .cv-mode span{display:block;font-size:11px;color:#888;margin-bottom:4px;font-weight:600;}
+    .cv-mode span{display:block;font-size:11px;color:#6b6b6b;margin-bottom:4px;font-weight:600;}
     .cv-mode select{width:100%;padding:7px 8px;border:1px solid #ddd;border-radius:7px;font-size:12px;color:#333;background:#fff;}
     .move-list{display:flex;flex-direction:column;gap:6px;}
     .move-list button{text-align:left;padding:11px 14px;border:1px solid #ece5ea;border-radius:9px;background:#fff;font-size:14px;font-family:var(--ml);}
     .move-list button:hover{background:#f6eef2;border-color:#c5a8b8;}
     .cgp-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2e7d32;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;z-index:9999;}
     .cgp-toast.show{opacity:1;} .cgp-toast.err{background:#c62828;}
-    .noaccess{text-align:center;padding:60px 20px;color:#888;}
+    .noaccess{text-align:center;padding:60px 20px;color:#676767;}
     #printArea{display:none;}
     @media print { body *{visibility:hidden;} #printArea,#printArea *{visibility:visible;} #printArea{display:block;position:absolute;left:0;top:0;width:100%;}
       .pb-song{page-break-inside:avoid;margin-bottom:24px;} .pb-title{font-size:19px;font-weight:700;border-bottom:1px solid #999;padding-bottom:4px;margin-bottom:8px;font-family:var(--ml);}
@@ -207,7 +207,7 @@
                 <span style="flex:1"></span>
                 <button class="btn btn-ghost" onclick="openCover()" style="padding:6px 12px;">Design Cover</button>
               </div>
-              <div id="coverSummary" style="font-size:13px;color:#777;">Tap "Design Cover" to set the title, church name, date, theme, colors and logo.</div>
+              <div id="coverSummary" style="font-size:13px;color:#6b6b6b;">Tap "Design Cover" to set the title, church name, date, theme, colors and logo.</div>
             </div>
         </div>
 
@@ -237,7 +237,7 @@
         <div class="sb-pane" id="sbPane_ads">
             <div class="card edit-only">
               <div class="card-title">📢 Advertisement Pages <span class="ct-count" id="adCount">0</span></div>
-              <div style="font-size:12.5px;color:#777;margin-bottom:12px;">
+              <div style="font-size:12.5px;color:#6b6b6b;margin-bottom:12px;">
                 Sponsor ads, event promotions or announcements — upload an image or PDF
                 (each PDF page becomes its own ad page) and choose where it appears in the book.
                 Ad pages are included when the book is viewed, downloaded or printed.
@@ -360,7 +360,7 @@
         </div>
       </div>
       <div>
-        <label style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;">Live Preview</label>
+        <label style="font-size:11px;font-weight:700;color:#676767;text-transform:uppercase;">Live Preview</label>
         <div id="cvPreview" class="cv-preview"></div>
       </div>
     </div>
@@ -832,7 +832,7 @@ function findSong(id){ for(const sec of DATA.sections){ const f=(sec.songs||[]).
   for(const fs of (DATA.finalizedSections||[])){ const f=(fs.songs||[]).find(s=>s.id===id); if(f) return f; } return null; }
 function openLyrics(id){ lyrSongId=id; const s=findSong(id);
   document.getElementById('lyrSongTitle').textContent=s?s.title:'Lyrics';
-  const ed=document.getElementById('lyrEditor'); ed.innerHTML=(s&&s.lyricsHtml)?s.lyricsHtml:'<p style="color:#bbb">No lyrics yet. Upload a file or type here.</p>';
+  const ed=document.getElementById('lyrEditor'); ed.innerHTML=(s&&s.lyricsHtml)?s.lyricsHtml:'<p style="color:#6b6b6b">No lyrics yet. Upload a file or type here.</p>';
   ed.contentEditable=DATA.canEdit?'true':'false'; document.getElementById('lyrOverlay').classList.add('open'); }
 function closeLyrics(){ document.getElementById('lyrOverlay').classList.remove('open'); lyrSongId=null; }
 function fmt(c){ document.execCommand(c,false,null); document.getElementById('lyrEditor').focus(); }

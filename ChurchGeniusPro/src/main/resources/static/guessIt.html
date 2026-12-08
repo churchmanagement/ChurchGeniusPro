@@ -51,7 +51,7 @@
     /* ── No game state ── */
     .no-game {
       text-align: center; padding: 28px 20px;
-      color: #999; font-size: 14px;
+      color: #6b6b6b; font-size: 14px;
     }
     .no-game .emoji { font-size: 32px; margin-bottom: 8px; }
 
@@ -61,7 +61,7 @@
       text-align: center; margin-bottom: 4px;
     }
     .game-subtitle {
-      font-size: 12px; color: #999; text-align: center; margin-bottom: 10px;
+      font-size: 12px; color: #6b6b6b; text-align: center; margin-bottom: 10px;
     }
 
     /* ── Clue display ── */
@@ -85,7 +85,7 @@
       text-align: center; border: 1px solid #f0d9e0;
     }
     .stat-value { font-size: 18px; font-weight: 800; color: #673147; line-height: 1; }
-    .stat-label { font-size: 10px; color: #999; margin-top: 3px; }
+    .stat-label { font-size: 10px; color: #6b6b6b; margin-top: 3px; }
 
     /* ── Winners / Eliminated lists ── */
     .name-list { display: flex; flex-direction: column; gap: 4px; }
@@ -97,7 +97,7 @@
     .name-chip.winner    { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
     .name-chip.eliminated { background: #ffeaea; color: #c62828; border: 1px solid #ffcdd2; }
     .name-chip .chip-icon { font-size: 13px; flex-shrink: 0; }
-    .empty-list { font-size: 11px; color: #aaa; font-style: italic; }
+    .empty-list { font-size: 11px; color: #6b6b6b; font-style: italic; }
 
     /* ── Status badge ── */
     .status-badge {
@@ -146,9 +146,9 @@
     .btn-admin:hover { opacity: .85; }
     .btn-start    { background: #2e7d32; color: #fff; }
     .btn-next     { background: #673147; color: #fff; }
-    .btn-end      { background: #e53935; color: #fff; }
+    .btn-end      { background: #d32f2f; color: #fff; }
     .btn-create   { background: #1565c0; color: #fff; }
-    .btn-restart  { background: #ef6c00; color: #fff; }
+    .btn-restart  { background: #b85000; color: #fff; }
     .btn-nextgame { background: #1565c0; color: #fff; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .clue-pill {
@@ -176,7 +176,7 @@
       border-radius: 7px; font-size: 13px; outline: none; margin-bottom: 8px;
       resize: vertical; min-height: 80px; font-family: inherit;
     }
-    .admin-hint { font-size: 11px; color: #aaa; margin-bottom: 8px; }
+    .admin-hint { font-size: 11px; color: #6b6b6b; margin-bottom: 8px; }
     .admin-game-list { display: flex; flex-direction: column; gap: 8px; }
     .admin-game-row {
       display: flex; align-items: center; gap: 10px;
@@ -260,7 +260,7 @@
     <div class="no-game">
       <div class="emoji">🎯</div>
       <div>No game is active right now.</div>
-      <div style="font-size:13px;margin-top:8px;color:#bbb;">Check back soon!</div>
+      <div style="font-size:13px;margin-top:8px;color:#6b6b6b;">Check back soon!</div>
     </div>
   </div>
 
@@ -289,7 +289,7 @@
       <div class="admin-section">
         <div class="admin-section-title">📋 Games</div>
         <div class="admin-game-list" id="adminGameList">
-          <div style="color:#aaa;font-size:13px;">Loading…</div>
+          <div style="color:#6b6b6b;font-size:13px;">Loading…</div>
         </div>
       </div>
 
@@ -416,21 +416,21 @@
             border:1px solid #44446a;background:#15151f;color:#fff;font-size:16px;margin-bottom:8px;}
   .gg-input:focus{outline:none;border-color:#7c5cff;}
   .gg-code{letter-spacing:6px;text-transform:uppercase;text-align:center;font-size:26px;font-weight:700;}
-  .gg-btn{width:100%;padding:12px;border:0;border-radius:10px;background:#7c5cff;color:#fff;
+  .gg-btn{width:100%;padding:12px;border:0;border-radius:10px;background:#6d4df0;color:#fff;
           font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;}
   .gg-btn:disabled{opacity:.55;cursor:default;}
   .gg-btn-ghost{background:transparent;border:1px solid #44446a;color:#a9a9c2;font-weight:500;}
   .gg-err{color:#ff8080;font-size:13px;min-height:18px;margin-bottom:2px;}
   .gg-bar{display:flex;justify-content:space-between;align-items:center;color:#a9a9c2;
           font-size:13px;padding:0 4px 8px;}
-  .gg-leave{background:none;border:0;color:#8a8aa8;font-size:12px;cursor:pointer;text-decoration:underline;}
+  .gg-leave{background:none;border:0;color:#67677e;font-size:12px;cursor:pointer;text-decoration:underline;}
   .gg-clue{white-space:pre-line;background:#15151f;border:1px solid #33334d;border-radius:10px;padding:12px 14px;
            margin-bottom:8px;color:#d8d8ea;font-size:15px;}
   .gg-clue.latest{background:linear-gradient(135deg,#4a2fa8,#7c5cff);border-color:#7c5cff;color:#fff;font-weight:600;}
   .gg-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;
           background:#15151f;border:1px solid #44446a;border-radius:10px;padding:10px 12px;margin-bottom:8px;}
   .gg-opt span{color:#e6e6f5;font-size:15px;white-space:pre-line;}
-  .gg-opt button{background:#7c5cff;border:0;border-radius:8px;color:#fff;padding:7px 14px;
+  .gg-opt button{background:#6d4df0;border:0;border-radius:8px;color:#fff;padding:7px 14px;
                  font-size:13px;font-weight:600;cursor:pointer;}
   .gg-opt button:disabled{opacity:.45;cursor:default;}
   .gg-note{border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px;font-weight:600;}
@@ -659,7 +659,7 @@ function renderPublicGame(data) {
   if (!data.hasGame) {
     el.innerHTML = '<div class="no-game"><div class="emoji">🎯</div>'
       + '<div>No game is active right now.</div>'
-      + '<div style="font-size:13px;margin-top:8px;color:#bbb;">Check back soon!</div></div>';
+      + '<div style="font-size:13px;margin-top:8px;color:#6b6b6b;">Check back soon!</div></div>';
     // Hide active game bar and active section
     activeGameId = null;
     stopTimerTick();
@@ -880,7 +880,7 @@ function renderAdminGameList() {
       btns += '<button class="btn-admin btn-danger" style="padding:5px 10px;font-size:12px;" onclick="adminHardDeleteGame(' + g.id + ')" title="Delete permanently">🗑</button>';
     }
     return '<div class="admin-game-row">'
-      + '<span class="game-name"><span style="color:#888;font-weight:600;margin-right:4px;">' + seq + '</span>' + esc(g.title) + '</span>'
+      + '<span class="game-name"><span style="color:#6b6b6b;font-weight:600;margin-right:4px;">' + seq + '</span>' + esc(g.title) + '</span>'
       + '<span class="status-badge ' + sc + '">' + g.status + '</span>'
       + btns + '</div>';
   }).join('');

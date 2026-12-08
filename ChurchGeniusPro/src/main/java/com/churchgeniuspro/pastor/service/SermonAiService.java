@@ -33,7 +33,7 @@ public class SermonAiService {
     static final int MAX_INPUT = 8000;
     static final int MAX_CONTEXT = 6000;
 
-    /** action → [label, instruction]. 19 sermon actions + 5 Phase G resources. */
+    /** action → [label, instruction]. 21 sermon actions + 5 Phase G resources. */
     public static final LinkedHashMap<String, String[]> ACTIONS = new LinkedHashMap<>();
     static {
         a("outline", "Outline", "Write a sermon outline (introduction, 3 main points with sub-points, conclusion) for the topic or passage.");
@@ -53,6 +53,9 @@ public class SermonAiService {
         a("discussion", "Discussion questions", "Write six small-group discussion questions based on this sermon.");
         a("prayer", "Closing prayer", "Write a short closing prayer that fits this sermon.");
         a("summary", "Bulletin summary", "Write a 60–90 word summary of the sermon for the church bulletin.");
+        // Phase 11 (2026-12-07): the sermon as content for the week
+        a("social", "Social posts", "Write three short social media posts (each under 60 words) for the church's Facebook or Instagram page, based on this sermon. Each post gives one idea from the sermon in plain, warm language and ends with the main Bible reference (reference only, no verse text). No invented quotes, statistics or stories; no hashtags beyond two per post.");
+        a("newsletter", "Newsletter recap", "Write a 150–200 word recap of this sermon for the church's email newsletter: what the passage is, the main idea, the key points in order, and one thing to do this week. Write it for people who were not there. Give Bible references only, no verse text.");
         a("children", "Children's version", "Retell the main idea for children aged 6–10 in simple words, with one activity idea.");
         a("review", "Review my draft", "Read the draft and list, factually and kindly, places that may be unclear, claims that need a source, and passages that may need more explanation. Do not grade or score.");
         // Phase G resources

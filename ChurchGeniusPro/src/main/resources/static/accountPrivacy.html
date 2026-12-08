@@ -33,6 +33,9 @@
     .ap-msg.err { color:#b71c1c; }
     .ap-msg.ok { color:#1b5e20; }
     .ap-status { background:#fdf5f7; border:1px solid #f0d9e0; border-radius:10px; padding:12px 14px; font-size:14px; margin:8px 0; }
+    .ap-sizes { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 10px; }
+    .ap-size { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; background:#fff; border:1px solid #cfd2de; border-radius:9px; font:inherit; font-size:14px; font-weight:600; color:#3b3f52; cursor:pointer; }
+    .ap-size[aria-checked="true"] { background:#f7eef2; border-color:#673147; color:#4a2233; box-shadow:inset 0 0 0 1px #673147; }
     .ap-hidden { display:none !important; }
     @media (max-width:640px) { .ap-card { padding:14px; } }
   </style>
@@ -46,6 +49,18 @@
       <div class="page-title">🛡️ Account &amp; Privacy</div>
       <div class="page-subtitle">Privacy information, AI data sharing and account deletion for your login.</div>
       <div class="ap-wrap">
+
+        <!-- Phase 11: "Larger text". Applied by shell.js on every signed-in page; kept in this browser. -->
+        <section class="ap-card" id="apDisplayCard">
+          <h2>Display</h2>
+          <p id="apTextSizeLabel">Text size on this device. Everything on the page gets larger together.</p>
+          <div class="ap-sizes" role="radiogroup" aria-labelledby="apTextSizeLabel">
+            <button type="button" class="ap-size" role="radio" data-size="standard"><span style="font-size:14px;">Aa</span> Standard</button>
+            <button type="button" class="ap-size" role="radio" data-size="large"><span style="font-size:17px;">Aa</span> Large</button>
+            <button type="button" class="ap-size" role="radio" data-size="larger"><span style="font-size:20px;">Aa</span> Larger</button>
+          </div>
+          <p style="font-size:13px;color:#666;">This setting is remembered on this device and browser only, so a phone and a computer can each have their own.</p>
+        </section>
 
         <section class="ap-card">
           <h2>Privacy and terms</h2>
@@ -114,6 +129,18 @@
     }
     function when(iso) { if (!iso) return ''; try { return new Date(iso).toLocaleString(); } catch (e) { return iso; } }
     if (/ChurchGeniusProApp\//.test(navigator.userAgent)) show($('apAiLink'), true);
+
+    // Phase 11: text size. shell.js owns the value and reloads the page when it changes.
+    (function () {
+      var now = (window.CGP_textSize && window.CGP_textSize()) || 'standard';
+      document.querySelectorAll('.ap-size').forEach(function (b) {
+        b.setAttribute('aria-checked', b.getAttribute('data-size') === now ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          var next = b.getAttribute('data-size');
+          if (next !== now && window.CGP_setTextSize) window.CGP_setTextSize(next);
+        });
+      });
+    })();
 
     function renderRequest(r) {
       var st = $('apChurchStatus'); st.textContent = '';

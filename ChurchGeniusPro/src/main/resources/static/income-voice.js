@@ -106,7 +106,7 @@
       + '.vh-modal p,.vh-modal li{font-size:13px;color:#444;line-height:1.55;margin:4px 0;}'
       + '.vh-modal ul{margin:4px 0 8px;padding-left:20px;}'
       + '.vh-modal .vh-ex{background:#fbf7f9;border:1px solid #eadfe6;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:12.5px;color:#555;font-style:italic;}'
-      + '.vh-modal-x{float:right;border:none;background:none;font-size:16px;cursor:pointer;color:#999;padding:2px 6px;}'
+      + '.vh-modal-x{float:right;border:none;background:none;font-size:16px;cursor:pointer;color:#6b6b6b;padding:2px 6px;}'
       + '.vh-modal-x:hover{color:#673147;}'
       // ── Guided field: the attached, numbered choice list for Fund / Method ──
       + '#voicePickList{position:absolute;z-index:1200;background:#fff;border:1.5px solid #5c6bc0;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);'
@@ -157,7 +157,7 @@
       +'<ul><li>English is supported; names, funds, and methods are matched against your church’s own lists.</li>'
       +'<li>Voice and Converse need a working microphone and speech service; typing always works.</li>'
       +'<li>The AI never saves a record without your review — you always click Save yourself.</li></ul>'
-      +'<p style="color:#888;">Tip: the ❔ Guide button shows a quick field-by-field voice command reference.</p>';
+      +'<p style="color:#6b6b6b;">Tip: the ❔ Guide button shows a quick field-by-field voice command reference.</p>';
   }
 
   function guideHTML(){
@@ -182,7 +182,7 @@
       + '<li><b>Last gift</b> — choosing a contributor fills Fund, Method, Amount and Note from their last gift (never the Ref No). Those fields are skipped, except the Amount, which you are asked to keep or change.</li>'
       + '<li><b>Clear / Reset</b> — fix mistakes by voice: <code>Clear Amount</code>, <code>Clear Date</code>, <code>Clear Method</code> (one field) · <code>Clear Contributor</code> (also clears what was copied from their last gift and not changed by you) · <code>Clear All</code> (every field except the contributor) · <code>Reset Field</code> (the field you changed last) · <code>Clear Form</code> / <code>Reset Form</code> / <code>Start Over</code> (the whole form).</li>'
       + '</ul>'
-      + '<div style="margin-top:6px;color:#888;">Auto-filled fields are outlined; amber means please confirm before saving. If several people or funds match, pick the right one from the suggestions.</div>'
+      + '<div style="margin-top:6px;color:#6b6b6b;">Auto-filled fields are outlined; amber means please confirm before saving. If several people or funds match, pick the right one from the suggestions.</div>'
       + '</div>';
   }
 

@@ -59,7 +59,7 @@
     
     
     .search-wrap { display: flex; align-items: center; gap: 8px; background: #f5f6fa; border-radius: 8px; padding: 6px 12px; }
-    .search-icon { color: #999; font-size: 14px; }
+    .search-icon { color: #6b6b6b; font-size: 14px; }
     .search-wrap input { border: none; background: none; outline: none; font-size: 13px; width: 180px; }
     
     .tb-link, .tb-dropdown, .btn-admin-settings { font-size: 13px; background: #673147; color: #fff; border: none; border-radius: 6px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
@@ -73,7 +73,7 @@
     
     .page-header { margin-bottom: 20px; }
     .page-title { font-size: 22px; font-weight: 700; color: #1e2139; }
-    .page-subtitle { font-size: 13px; color: #888; margin-top: 2px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 2px; }
 
     /* ── Feedback ── */
     .feedback { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
@@ -125,7 +125,7 @@
     .field input.invalid, .field select.invalid, .field textarea.invalid { border-color: #e53935; }
     .field textarea { resize: vertical; }
     .field-hint  { font-size: 11px; color: #e53935; min-height: 14px; }
-    .field-note  { font-size: 11px; color: #888; font-style: italic; }
+    .field-note  { font-size: 11px; color: #676767; font-style: italic; }
 
     /* ── Content editor ── */
     .content-toolbar {
@@ -170,7 +170,7 @@
     }
     .file-item-icon { font-size: 16px; }
     .file-item-name { flex: 1; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .file-item-size { color: #999; white-space: nowrap; }
+    .file-item-size { color: #6b6b6b; white-space: nowrap; }
     .file-item-remove {
       background: none; border: none; color: #ccc; font-size: 18px;
       cursor: pointer; padding: 0 2px; line-height: 1;
@@ -199,7 +199,7 @@
       padding: 2px 8px; font-size: 13px; color: #3949ab;
     }
     .email-tag-remove {
-      background: none; border: none; color: #aaa; font-size: 14px;
+      background: none; border: none; color: #6b6b6b; font-size: 14px;
       cursor: pointer; padding: 0 1px; line-height: 1;
     }
     .email-tag-remove:hover { color: #e53935; }
@@ -250,7 +250,7 @@
     }
     .modal-header h2 { font-size: 16px; font-weight: 700; color: #1e2139; }
     .modal-close {
-      background: none; border: none; font-size: 22px; color: #aaa; cursor: pointer; line-height: 1;
+      background: none; border: none; font-size: 22px; color: #6b6b6b; cursor: pointer; line-height: 1;
     }
     .modal-close:hover { color: #333; }
     .modal-body { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
@@ -260,7 +260,7 @@
       border-radius: 0 0 14px 14px;
     }
     .preview-row { display: flex; flex-direction: column; gap: 4px; }
-    .preview-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #888; }
+    .preview-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #6b6b6b; }
     .preview-value { font-size: 13px; color: #333; }
     .preview-recipient-list {
       max-height: 150px; overflow-y: auto; border: 1px solid #eee; border-radius: 7px;
@@ -511,7 +511,7 @@
               <div class="file-upload-text">
                 Drag &amp; drop files here, or <strong>click to browse</strong>
               </div>
-              <div class="file-upload-text" style="font-size:11px;color:#bbb;margin-top:4px;">
+              <div class="file-upload-text" style="font-size:11px;color:#6b6b6b;margin-top:4px;">
                 Any file type · Up to 10 files
               </div>
             </div>
@@ -536,7 +536,7 @@
             <h3>Email Settings</h3>
           </div>
           <button onclick="toggleEmailSettings()"
-                  style="padding:3px 10px;font-size: 13px;border:1px solid #ddd;border-radius:5px;color:#888;cursor:pointer;">✕ Close</button>
+                  style="padding:3px 10px;font-size: 13px;border:1px solid #ddd;border-radius:5px;color:#6b6b6b;cursor:pointer;">✕ Close</button>
         </div>
         <div class="form-card-body">
           <div class="feedback" id="settingsFeedback"></div>
@@ -1021,18 +1021,18 @@
     const shown      = recipients.slice(0, visibleMax);
     const extra      = recipients.length - shown.length;
     const recipientsHtml = recipients.length === 0
-      ? '<div class="preview-recipient-item" style="color:#aaa;">No recipients found</div>'
+      ? '<div class="preview-recipient-item" style="color:#6b6b6b;">No recipients found</div>'
       : shown.map(r =>
           `<div class="preview-recipient-item">
              ${r.name ? `<span class="preview-recipient-name">${r.name}</span>` : ''}
              <span class="preview-recipient-email">${r.email}</span>
            </div>`
         ).join('')
-        + (extra > 0 ? `<div class="preview-recipient-item" style="color:#aaa;font-style:italic;">…and ${extra} more</div>` : '');
+        + (extra > 0 ? `<div class="preview-recipient-item" style="color:#6b6b6b;font-style:italic;">…and ${extra} more</div>` : '');
 
     // Build file list
     const filesHtml = attachedFiles.length === 0
-      ? '<span style="color:#aaa;font-size: 13px;">No attachments</span>'
+      ? '<span style="color:#6b6b6b;font-size: 13px;">No attachments</span>'
       : attachedFiles.map(f => `<div class="preview-file-item">📎 ${f.name}</div>`).join('');
 
     document.getElementById('previewBody').innerHTML = `

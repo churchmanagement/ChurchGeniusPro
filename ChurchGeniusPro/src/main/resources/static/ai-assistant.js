@@ -869,7 +869,7 @@
   }
   function threadHtml(){
     var n=_thread.items.length, html='<div class="ai-results-panel aa-thread" role="log" aria-label="Conversation with the assistant">'
-      + '<div class="ai-results-hdr"><div class="ai-results-title">✨ Assistant <em style="font-size:12px;color:#aaa;font-weight:400;">conversation</em></div>'
+      + '<div class="ai-results-hdr"><div class="ai-results-title">✨ Assistant <em style="font-size:12px;color:#6b6b6b;font-weight:400;">conversation</em></div>'
       + '<div class="aa-thread-tools">'+(_thread.active ? '<button type="button" class="aa-newconv" title="Cancel this conversation and start again">New conversation</button>' : '')
       + '<button class="ai-results-close" type="button" onclick="document.getElementById(\'aiResultsWrap\').style.display=\'none\'" title="Close" aria-label="Close results">✕</button></div></div>';
     _thread.items.forEach(function(it, i){
@@ -945,11 +945,11 @@
     }
     if (threaded){ if (ending) clearThread(); else saveThread(); }
     var html='<div class="ai-results-panel" role="group" aria-label="Assistant answer">'
-      + '<div class="ai-results-hdr"><div class="ai-results-title">✨ Assistant <em style="font-size:12px;color:#aaa;font-weight:400;">for: '+esc(lastQ)+'</em></div>'
+      + '<div class="ai-results-hdr"><div class="ai-results-title">✨ Assistant <em style="font-size:12px;color:#6b6b6b;font-weight:400;">for: '+esc(lastQ)+'</em></div>'
       + '<button class="ai-results-close" type="button" onclick="document.getElementById(\'aiResultsWrap\').style.display=\'none\'" title="Close" aria-label="Close results">✕</button></div>'
       + cardBody(a, false);
     if (a.intent!=='converse')
-      html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #f0eaf2;font-size:12px;color:#888;">Need more detail? <a href="/helpCenter" style="color:#673147;font-weight:700;">Open the full Help Center →</a></div>';
+      html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #f0eaf2;font-size:12px;color:#6b6b6b;">Need more detail? <a href="/helpCenter" style="color:#673147;font-weight:700;">Open the full Help Center →</a></div>';
     html+='</div>';
     if (uiHook() && typeof uiHook().answer==='function'){
       // Chat-style page: hand over the finished card; the page places and wires it.
@@ -1950,11 +1950,11 @@
       '.aa-ghost{height:36px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #c7c0d7;background:#fff;color:#41506b;font-size:14px;font-weight:600;padding:0 13px;border-radius:8px;cursor:pointer;}',
       '.aa-ghost:hover{background:#41506b;color:#fff;}',
       '.aa-hintrow{margin-top:6px;}',
-      '.aa-hint{font-size:12px;color:#999;}',
+      '.aa-hint{font-size:12px;color:#6b6b6b;}',
       '#aaGuide{margin-top:8px;border:1px solid #e6dde2;border-radius:10px;background:#fbf7f9;padding:12px 14px;font-size:13px;color:#444;}',
       '#aaGuide.hidden{display:none;}',
       '#aaGuideSearch{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #d7c9d0;border-radius:7px;font-size:13px;margin-bottom:8px;}',
-      '.aa-g-note{font-size:11.5px;color:#888;margin-bottom:6px;}',
+      '.aa-g-note{font-size:11.5px;color:#6b6b6b;margin-bottom:6px;}',
       '.aa-g-cat{font-weight:700;color:#673147;margin:8px 0 3px;font-size:12.5px;}',
       '.aa-cmd{display:inline-block;margin:2px 6px 2px 0;padding:3px 9px;border:1px solid #e0d3da;border-radius:999px;background:#fff;font-size:12px;color:#444;cursor:pointer;}',
       '.aa-cmd:hover{background:#673147;color:#fff;border-color:#673147;}',
@@ -2112,7 +2112,7 @@
       '.aa-modal p,.aa-modal li{font-size:13px;color:#444;line-height:1.55;margin:4px 0;}',
       '.aa-modal ul{margin:4px 0 8px;padding-left:20px;}',
       '.aa-modal .aa-ex{background:#fbf7f9;border:1px solid #eadfe6;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:12.5px;color:#555;font-style:italic;}',
-      '.aa-modal-x{float:right;border:none;background:none;font-size:16px;cursor:pointer;color:#999;padding:2px 6px;}',
+      '.aa-modal-x{float:right;border:none;background:none;font-size:16px;cursor:pointer;color:#6b6b6b;padding:2px 6px;}',
       '.aa-modal-x:hover{color:#673147;}'
     ].join('');
     document.head.appendChild(s);

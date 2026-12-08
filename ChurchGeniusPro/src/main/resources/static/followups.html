@@ -29,7 +29,7 @@
     .page-header { margin-bottom: 24px; display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
     .page-header-left { flex: 1; }
     .page-title    { font-size: 22px; font-weight: 700; color: #673147; }
-    .page-subtitle { font-size: 13px; color: #aaa; margin-top: 3px; }
+    .page-subtitle { font-size: 13px; color: #6b6b6b; margin-top: 3px; }
     .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     /* ── Buttons ── */
@@ -38,7 +38,7 @@
     .btn-secondary { padding: 8px 14px; background: #fff; color: #555; border: 1.5px solid #dde0ec; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: border-color .15s, color .15s; white-space: nowrap; }
     .btn-secondary:hover { border-color: #673147; color: #673147; }
     .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
-    .btn-danger { padding: 9px 18px; background: #e53935; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: background .15s; }
+    .btn-danger { padding: 9px 18px; background: #d32f2f; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: background .15s; }
     .btn-danger:hover { background: #b71c1c; }
     .pr-del-btn { padding: 8px 10px; color: #c62828; border-color: #f3c6cc; }
     .pr-del-btn:hover { background: #ffebee; border-color: #e53935; color: #b71c1c; }
@@ -48,7 +48,7 @@
     .stat-pill { background: #fff; border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); flex: 1; min-width: 100px; max-width: 160px; cursor: pointer; border: 1.5px solid transparent; transition: border-color .15s; }
     .stat-pill:hover, .stat-pill.active { border-color: #673147; }
     .stat-pill .num { font-size: 22px; font-weight: 700; color: #673147; }
-    .stat-pill .lbl { font-size: 11.5px; color: #888; margin-top: 2px; }
+    .stat-pill .lbl { font-size: 11.5px; color: #6b6b6b; margin-top: 2px; }
     .stat-pill.pending-pill .num { color: #e65100; }
     .stat-pill.missed-pill  .num { color: #c62828; }
     .stat-pill.done-pill    .num { color: #2e7d32; }
@@ -76,10 +76,10 @@
     .sp-InProgress { background:#fff8e1; color:#b28704; } .sp-Contacted, .sp-PrayedFor { background:#e8f5e9; color:#2e7d32; }
     .sp-Closed { background:#eceff1; color:#607d8b; } .sp-FollowedUp { background:#e0f2f1; color:#00695c; }
     .mg-grid { display:grid; grid-template-columns:130px 1fr; gap:5px 12px; font-size:13px; margin-bottom:12px; }
-    .mg-grid .k { color:#9fa8c4; font-size:11px; text-transform:uppercase; letter-spacing:.3px; padding-top:2px; }
+    .mg-grid .k { color:#696f81; font-size:11px; text-transform:uppercase; letter-spacing:.3px; padding-top:2px; }
     .mg-sect { font-size:11px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:#673147; margin:14px 0 8px; }
     .mg-fu { border-left:3px solid #673147; background:#faf7f9; padding:8px 10px; border-radius:6px; margin-bottom:8px; font-size:12.5px; }
-    .mg-fu .meta { font-size:11px; color:#999; margin-top:3px; }
+    .mg-fu .meta { font-size:11px; color:#6b6b6b; margin-top:3px; }
     @media (max-width:640px){ .mg-grid { grid-template-columns:1fr; } }
     /* Manage window fields — same look as the page's other forms (2026-11-10) */
     #mgBody select, #mgBody input[type="text"], #mgBody input[type="date"], #mgBody textarea {
@@ -91,7 +91,7 @@
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23673147' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
       background-repeat:no-repeat; background-position:right 12px center; }
     #mgBody select:focus, #mgBody input:focus, #mgBody textarea:focus { border-color:#673147; box-shadow:0 0 0 3px rgba(103,49,71,.12); }
-    #mgBody select:disabled { background-color:#f5f5f5; color:#999; cursor:not-allowed; }
+    #mgBody select:disabled { background-color:#f5f5f5; color:#6b6b6b; cursor:not-allowed; }
     #mgBody input[type="text"] { width:100%; }
     .mg-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .mg-row select { flex:1 1 220px; min-width:0; max-width:380px; }
@@ -101,11 +101,11 @@
     /* ── Table card ── */
     .table-card { background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.07); overflow: hidden; }
     .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .data-table th { background: #f5f6fb; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #888; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e8eaf0; white-space: nowrap; }
+    .data-table th { background: #f5f6fb; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #6b6b6b; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e8eaf0; white-space: nowrap; }
     .data-table td { padding: 12px 14px; border-bottom: 1px solid #f0f0f8; vertical-align: middle; }
     .data-table tr:last-child td { border-bottom: none; }
     .data-table tr:hover td { background: #fdf7f9; }
-    .empty-row td { text-align: center; color: #bbb; padding: 40px !important; font-style: italic; }
+    .empty-row td { text-align: center; color: #6b6b6b; padding: 40px !important; font-style: italic; }
 
     /* ── Priority / status chips ── */
     .chip { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
@@ -136,7 +136,7 @@
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
     /* ── Loading ── */
-    .loading-row { text-align: center; padding: 40px; color: #aaa; font-size: 14px; }
+    .loading-row { text-align: center; padding: 40px; color: #6b6b6b; font-size: 14px; }
 
     @media (max-width: 600px) {
       .stats-row .stat-pill { max-width: none; }
@@ -213,14 +213,14 @@
       <!-- Filter bar -->
       <div class="filter-bar">
         <input type="search" id="searchInput" placeholder="🔍 Search title, assigned to…" oninput="renderTable()" />
-        <select id="priorityFilter" onchange="renderTable()">
+        <select id="priorityFilter" aria-label="Filter by priority" onchange="renderTable()">
           <option value="">All Priorities</option>
           <option value="URGENT">Urgent</option>
           <option value="HIGH">High</option>
           <option value="MEDIUM">Medium</option>
           <option value="LOW">Low</option>
         </select>
-        <select id="sortFilter" onchange="renderTable()">
+        <select id="sortFilter" aria-label="Sort by" onchange="renderTable()">
           <option value="due">Due Date</option>
           <option value="priority">Priority</option>
           <option value="newest">Newest</option>
@@ -263,7 +263,7 @@
           <div style="overflow-x:auto;">
             <table class="data-table">
               <thead><tr><th>Name</th><th>Contact</th><th>Submitted</th><th>Status</th><th>Assigned To</th><th>Confirmation</th><th>Actions</th></tr></thead>
-              <tbody id="connBody"><tr><td colspan="7" style="text-align:center;color:#999;padding:20px;">Loading…</td></tr></tbody>
+              <tbody id="connBody"><tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:20px;">Loading…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -283,7 +283,7 @@
           <div style="overflow-x:auto;">
             <table class="data-table">
               <thead><tr><th>Name</th><th>Request</th><th>Source</th><th>Submitted</th><th>Status</th><th>Assigned To</th><th>Actions</th></tr></thead>
-              <tbody id="prayBody"><tr><td colspan="7" style="text-align:center;color:#999;padding:20px;">Loading…</td></tr></tbody>
+              <tbody id="prayBody"><tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:20px;">Loading…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -300,13 +300,13 @@
             <option value="">All</option>
           </select>
           <input type="search" id="visSearch" placeholder="🔍 Search visitor, phone, email…" oninput="renderVisitorFollowUps()" />
-          <span style="font-size:12px;color:#777;align-self:center;">Created when a visitor is checked in with “Follow-up required”. Assign them with Edit.</span>
+          <span style="font-size:12px;color:#6b6b6b;align-self:center;">Created when a visitor is checked in with “Follow-up required”. Assign them with Edit.</span>
         </div>
         <div class="table-card">
           <div style="overflow-x:auto;">
             <table class="data-table">
               <thead><tr><th>Visitor</th><th>Contact</th><th>Visits</th><th>Status</th><th>Assigned to</th><th>Created</th><th>Actions</th></tr></thead>
-              <tbody id="visBody"><tr><td colspan="7" style="text-align:center;color:#999;padding:20px;">Loading…</td></tr></tbody>
+              <tbody id="visBody"><tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:20px;">Loading…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -322,13 +322,13 @@
             <option value="All">All</option>
           </select>
           <input type="search" id="repSearch" placeholder="🔍 Search names, reason, message…" oninput="renderReports()" />
-          <span style="font-size:12px;color:#777;align-self:center;">Members report Members Chat messages here. Review, remove the message if needed, or dismiss.</span>
+          <span style="font-size:12px;color:#6b6b6b;align-self:center;">Members report Members Chat messages here. Review, remove the message if needed, or dismiss.</span>
         </div>
         <div class="table-card">
           <div style="overflow-x:auto;">
             <table class="data-table">
               <thead><tr><th>Reported</th><th>Reported by</th><th>Message</th><th>Reason</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="repBody"><tr><td colspan="7" style="text-align:center;color:#999;padding:20px;">Loading…</td></tr></tbody>
+              <tbody id="repBody"><tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:20px;">Loading…</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -393,8 +393,8 @@
           <div class="field"><label>Phone</label><input type="tel" id="avPhone" maxlength="40" /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Role <span style="color:#999;">(optional)</span></label><input type="text" id="avRole" maxlength="100" /></div>
-          <div class="field"><label>Notes <span style="color:#999;">(optional)</span></label><input type="text" id="avNotes" maxlength="255" /></div>
+          <div class="field"><label>Role <span style="color:#6b6b6b;">(optional)</span></label><input type="text" id="avRole" maxlength="100" /></div>
+          <div class="field"><label>Notes <span style="color:#6b6b6b;">(optional)</span></label><input type="text" id="avNotes" maxlength="255" /></div>
         </div>
         <div id="avMsg" class="addvol-msg"></div>
         <div class="addvol-actions">
@@ -513,7 +513,7 @@
 
       return '<tr>' +
         '<td style="max-width:220px;"><strong>' + esc(item.title) + '</strong>' +
-          (item.description ? '<div style="font-size:11.5px;color:#888;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">' + esc(item.description) + '</div>' : '') +
+          (item.description ? '<div style="font-size:11.5px;color:#6b6b6b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">' + esc(item.description) + '</div>' : '') +
         '</td>' +
         '<td><span class="chip ' + priCls + '">' + esc(item.priority || 'MEDIUM') + '</span></td>' +
         '<td><span class="chip ' + stCls  + '">' + esc(item.status  || 'PENDING') + '</span></td>' +
@@ -869,7 +869,7 @@
     });
     document.getElementById('visBody').innerHTML = rows.length ? rows.map(function(f){
       var who = '<b>' + E(f.linkedLabel || f.visitorName || 'Visitor') + '</b>'
-        + (f.visitorDeleted ? ' <span style="color:#999;font-size:11px;">(visitor removed)</span>' : '')
+        + (f.visitorDeleted ? ' <span style="color:#6b6b6b;font-size:11px;">(visitor removed)</span>' : '')
         + (f.visitorInterest ? '<div style="font-size:11px;color:#777;">' + E(VIS_INTEREST[f.visitorInterest] || f.visitorInterest) + '</div>' : '')
         + (f.description ? '<div style="font-size:11.5px;color:#666;white-space:pre-line;margin-top:3px;">' + E(f.description) + '</div>' : '');
       var contact = [f.visitorPhone, f.visitorEmail].filter(Boolean).map(E).join('<br>') || '—';
@@ -881,7 +881,7 @@
         + '<td>' + E(f.createdAt || '') + '</td>'
         + '<td><div class="row-actions">' + (open ? '<button class="btn-secondary btn-sm" onclick="visComplete(' + f.id + ')">✔ Done</button>' : '')
         + '<button class="btn-secondary btn-sm" onclick="visEdit(' + f.id + ')" title="Edit / assign">✏️ Assign</button></div></td></tr>';
-    }).join('') : '<tr><td colspan="7" style="text-align:center;color:#999;padding:20px;">No visitor follow-ups.</td></tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:20px;">No visitor follow-ups.</td></tr>';
   }
   window.renderVisitorFollowUps = renderVisitorFollowUps;
   window.visEdit = function(id){
@@ -912,7 +912,7 @@
       return !q || hay.indexOf(q)>=0;
     });
     var tb=document.getElementById('repBody');
-    if(!rows.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#999;padding:18px;">No reported content.</td></tr>'; return; }
+    if(!rows.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:18px;">No reported content.</td></tr>'; return; }
     var reasonLabel={HARASSMENT:'Harassment',SPAM:'Spam',INAPPROPRIATE:'Inappropriate',OTHER:'Other'};
     tb.innerHTML=rows.map(function(r){
       var txt=(r.excerpt||''); if(txt.length>90) txt=txt.slice(0,90)+'…';
@@ -926,7 +926,7 @@
           +'<button class="btn-secondary" onclick="repResolve('+r.id+',\'REOPEN\')">Reopen</button>';
       return '<tr><td><b>'+E(r.reportedName||'—')+'</b></td>'
         +'<td>'+E(r.reporterName||'—')+'</td>'
-        +'<td style="max-width:260px;">'+E(txt)+(r.messageDeleted?' <span class="sub-pill" style="background:#eee;color:#777;">removed</span>':'')+(det?'<div style="font-size:11px;color:#888;margin-top:3px;">Note: '+E(det)+'</div>':'')+'</td>'
+        +'<td style="max-width:260px;">'+E(txt)+(r.messageDeleted?' <span class="sub-pill" style="background:#eee;color:#777;">removed</span>':'')+(det?'<div style="font-size:11px;color:#6b6b6b;margin-top:3px;">Note: '+E(det)+'</div>':'')+'</td>'
         +'<td>'+E(reasonLabel[r.reason]||r.reason||'—')+'</td>'
         +'<td style="white-space:nowrap;">'+E(fdt(r.createdAt))+'</td>'
         +'<td><span class="sub-pill sp-'+E(r.status)+'">'+E(r.status)+'</span></td>'
@@ -1015,7 +1015,7 @@
       return !q || hay.indexOf(q)>=0;
     });
     var tb=document.getElementById('connBody');
-    if(!rows.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#999;padding:18px;">No submissions.</td></tr>'; return; }
+    if(!rows.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:18px;">No submissions.</td></tr>'; return; }
     tb.innerHTML=rows.map(function(s){
       var name=((s.firstName||'')+' '+(s.lastName||'')).trim()||'(no name)';
       return '<tr><td><b>'+E(name)+'</b></td>'
@@ -1023,7 +1023,7 @@
         +'<td style="white-space:nowrap;">'+E(fdt(s.createdAt))+'</td>'
         +'<td><span class="sub-pill sp-'+E(s.status)+'">'+E(s.status)+'</span></td>'
         +'<td>'+E(s.assignedTo||'—')+'</td>'
-        +'<td style="font-size:11px;color:#888;">'+E(s.confirmationSent||'—')+'</td>'
+        +'<td style="font-size:11px;color:#6b6b6b;">'+E(s.confirmationSent||'—')+'</td>'
         +'<td style="white-space:nowrap;"><button class="btn-secondary" onclick="mgOpen(\'connect\','+s.id+')">Manage</button> '
         +'<button class="btn-secondary pr-del-btn" title="Delete this submission" onclick="connDeleteAsk('+s.id+')">🗑</button></td></tr>';
     }).join('');
@@ -1046,7 +1046,7 @@
       return !q || hay.indexOf(q)>=0;
     });
     var tb=document.getElementById('prayBody');
-    if(!rows.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#999;padding:18px;">No prayer requests.</td></tr>'; return; }
+    if(!rows.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#6b6b6b;padding:18px;">No prayer requests.</td></tr>'; return; }
     tb.innerHTML=rows.map(function(p){
       var name=((p.firstName||'')+' '+(p.lastName||'')).trim()||'(no name)';
       var txt=(p.requestText||''); if(txt.length>70) txt=txt.slice(0,70)+'…';
@@ -1184,7 +1184,7 @@
         el.innerHTML = list.length ? list.map(function(f){
           return '<div class="mg-fu"><b>'+E(f.title||'')+'</b>'+(f.description?'<div>'+E(f.description)+'</div>':'')
             +'<div class="meta">'+E(f.status||'')+(f.dueDate?' · due '+E(f.dueDate):'')+(f.assignedTo?' · '+E(f.assignedTo):'')+'</div></div>';
-        }).join('') : '<span style="color:#999;font-size:12px;">No follow-ups yet.</span>';
+        }).join('') : '<span style="color:#6b6b6b;font-size:12px;">No follow-ups yet.</span>';
       }).catch(function(e){ el.innerHTML='<span style="color:#c62828;font-size:12px;">'+E(CGP_errorMessage(e, 'Failed to load.'))+'</span>'; });
     } else {
       CGP_api('/api/ppr/'+mgCur.id+'/notes').then(function(d){
@@ -1192,7 +1192,7 @@
         el.innerHTML = list.length ? list.map(function(n){
           return '<div class="mg-fu"><b>'+E(n.type||'NOTE')+'</b><div>'+E(n.text||'')+'</div>'
             +'<div class="meta">'+(n.author?E(n.author)+' · ':'')+(n.time?E(fdt(n.time)):'')+'</div></div>';
-        }).join('') : '<span style="color:#999;font-size:12px;">No activity yet.</span>';
+        }).join('') : '<span style="color:#6b6b6b;font-size:12px;">No activity yet.</span>';
       }).catch(function(e){ el.innerHTML='<span style="color:#c62828;font-size:12px;">'+E(CGP_errorMessage(e, 'Failed to load.'))+'</span>'; });
     }
   }

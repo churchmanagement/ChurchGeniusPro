@@ -30,7 +30,7 @@
       --bg: #f3f4f8;
       --border: #e4e6f0;
       --text: #1e2139;
-      --muted: #7a82a6;
+      --muted: #5f6787;
       --radius: 16px;
       --shadow: 0 4px 24px rgba(103,49,71,.09);
       --shadow-sm: 0 2px 8px rgba(103,49,71,.07);
@@ -373,7 +373,7 @@
     .qr-card-sub   { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
     .qr-code-wrap  { display: inline-block; padding: 14px; background: #fff; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 16px; }
     .reg-code-label { font-family: monospace; font-size: 15px; font-weight: 700; color: var(--brand); background: var(--brand-light); border-radius: 8px; padding: 8px 20px; display: inline-block; letter-spacing: 2px; margin-bottom: 10px; }
-    .qr-hint { font-size: 12px; color: #aaa; }
+    .qr-hint { font-size: 12px; color: #6b6b6b; }
 
     /* ── Self Check-in Card ── */
     .checkin-card {
@@ -463,7 +463,7 @@
     }
 
     /* ── Footer ── */
-    .page-footer { text-align: center; padding: 20px; font-size: 12px; color: #b0b8d0; }
+    .page-footer { text-align: center; padding: 20px; font-size: 12px; color: #6a6e7d; }
     .page-footer a { color: var(--brand); text-decoration: none; }
 
     /* ── Responsive ── */
@@ -631,7 +631,7 @@
               </div>
             </div>
             <div class="field span-2">
-              <label for="regNote">Comment <span style="font-weight:400;color:#aaa;">(optional)</span></label>
+              <label for="regNote">Comment <span style="font-weight:400;color:#6b6b6b;">(optional)</span></label>
               <textarea id="regNote" rows="2" placeholder="Any special requests or comments…"></textarea>
             </div>
           </div>
@@ -705,7 +705,7 @@
       <div id="confirmCodeWrap" style="display:none;">
         <div class="confirm-code" id="confirmCode"></div><br/>
         <div class="confirm-qr-wrap" id="confirmQrWrap"></div><br/>
-        <div style="font-size:12px;color:#aaa;margin-bottom:16px;">Screenshot this code to bring to the event</div>
+        <div style="font-size:12px;color:#6b6b6b;margin-bottom:16px;">Screenshot this code to bring to the event</div>
       </div>
       <button class="btn-confirm-close" onclick="closeConfirmBtn()">Done ✓</button>
     </div>
@@ -1019,7 +1019,7 @@
           : `<span class="badge-maybe">🤔 Maybe</span>`;
       const note = r.note ? escHtml(r.note) : `<span style="color:#ccc;">—</span>`;
       return `<tr>
-        <td style="color:#9fa8c4;font-size:11px;">${i+1}</td>
+        <td style="color:#696f81;font-size:11px;">${i+1}</td>
         <td style="font-weight:600;color:var(--text);">${escHtml(name)}</td>
         <td><span class="count-pill">${count}</span></td>
         <td>${attBadge}</td>
