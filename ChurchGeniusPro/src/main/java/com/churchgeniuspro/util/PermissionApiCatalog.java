@@ -73,7 +73,9 @@ public final class PermissionApiCatalog {
         // Home page sections: each needs the permission of the page it summarises.
         new Rule("/api/home/followups",    true,  List.of("more.followups")),
         new Rule("/api/home/prayer",       true,  List.of("general.ministry.prayer")),
-        new Rule("/api/home/next-service", true,  List.of("general.ministry.worship")));
+        new Rule("/api/home/next-service", true,  List.of("general.ministry.worship")),
+        // Weekly care list (2026-12-08): lives on the Follow-Ups page.
+        new Rule("/api/care-list",         false, List.of("more.followups")));
 
     /** The rule for this request, or null when the path is not permission-gated. */
     public static Rule ruleFor(String path, String method) {

@@ -120,7 +120,7 @@ public final class SubscriptionFeatureCatalog {
         new Feature("publicScreens",  "Public Screens",         "More",       List.of(
                 "/publicScreens", "/api/public-screens")),
         new Feature("followUps",      "Follow-ups",             "More",       List.of(
-                "/followups", "/api/followups")),
+                "/followups", "/api/followups", "/api/care-list")),
         new Feature("songbook",       "Song Book Access",       "More",       List.of(
                 "/songbook", "/admin/songbook-access", "/api/songbook")),
         // Activity Corner — Guess It. The /guessIt page is listed even though it is

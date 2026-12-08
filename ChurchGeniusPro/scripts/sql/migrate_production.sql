@@ -3152,3 +3152,15 @@ CREATE TABLE IF NOT EXISTS user_favorite_seed (
     added     INTEGER,
     CONSTRAINT uq_user_favorite_seed UNIQUE (client_id, user_ref)
 );
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-08  Phase 13: logins that asked for the Monday care-list email.
+-- One NEW table; no existing table or row is changed.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS care_list_subscription (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    app_user_id   INTEGER      NOT NULL,
+    created_at    TIMESTAMP    NOT NULL,
+    CONSTRAINT uq_care_list_subscription UNIQUE (app_client_id, app_user_id)
+);

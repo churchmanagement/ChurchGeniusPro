@@ -777,6 +777,19 @@
             <div class="card-body"><div class="hw-list" id="hsFollowList"></div></div>
           </div>
         </div>
+        <!-- Care list (2026-12-08): the numbers only; names are on Follow-Ups → Care list. -->
+        <div class="dash-section dash-body-section" data-sid="s-home-care" style="display:none;padding-top:20px;">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Care list</div>
+                <div class="card-sub">People you may want to reach this week</div>
+              </div>
+              <a class="card-link" href="/followups?tab=care">Open list ↗</a>
+            </div>
+            <div class="card-body"><div class="hw-list" id="hsCareList"></div></div>
+          </div>
+        </div>
         <div class="dash-section dash-body-section" data-sid="s-home-prayer" style="display:none;padding-top:20px;">
           <div class="card">
             <div class="card-hdr">
@@ -1126,11 +1139,12 @@ async function doLogout() {
 ══════════════════════════════════════════════ */
 const SETUP_SID = 's-setup-checklist';
 const HOME_ROLES = ['Admin','SuperAdmin','Church','Accountant','User','Limited'];
-const HOME_SIDS  = ['s-home-followups','s-home-prayer','s-home-sunday'];
+const HOME_SIDS  = ['s-home-followups','s-home-care','s-home-prayer','s-home-sunday'];
 const SECTION_DEFS = [
   { sid: 's-setup-checklist',             label: 'Getting started',             roles: ['Admin','SuperAdmin','Church'] },
   // Phase 12: any staff role, but only with the page's permission (needs → _homeAllowed, set by the server's answer)
   { sid: 's-home-followups',              label: 'My follow-ups',               roles: HOME_ROLES, needs: 'followups' },
+  { sid: 's-home-care',                   label: 'Care list',                   roles: HOME_ROLES, needs: 'care' },
   { sid: 's-home-prayer',                 label: 'Prayer requests',             roles: HOME_ROLES, needs: 'prayer' },
   { sid: 's-home-sunday',                 label: 'Next service',                roles: HOME_ROLES, needs: 'sunday' },
   { sid: 's-admin-banner',                label: 'At a glance (statistics)',    roles: ['Admin','SuperAdmin','Church'] },
@@ -1385,12 +1399,24 @@ function _hsSunday(d) {
     list.appendChild(_hsRow(null, 'Songs: ' + (songs.length ? songs.join(' · ') : 'none chosen yet')));
   });
 }
+function _hsCare(d) {
+  const list = document.getElementById('hsCareList'); list.textContent = '';
+  const rows = [['missed', 'Missed lately', 'Regular attenders not seen for three weeks or more'],
+                ['guests', 'Guests not yet contacted', 'First visit in the last 14 days'],
+                ['giving', 'Giving changed', 'Gave before and has not given lately'],
+                ['dates',  'This week', 'Birthdays and anniversaries in the next seven days']];
+  rows.forEach(r => {
+    if (typeof d[r[0]] !== 'number') return;             /* a group this login may not see is not sent */
+    list.appendChild(_hsRow('/followups?tab=care', r[1], r[2], String(d[r[0]])));
+  });
+}
 async function loadHomeSummary() {
-  const [f, p, s] = await Promise.all([_hsFetch('/api/home/followups'), _hsFetch('/api/home/prayer'), _hsFetch('/api/home/next-service')]);
+  const [f, p, s, c] = await Promise.all([_hsFetch('/api/home/followups'), _hsFetch('/api/home/prayer'), _hsFetch('/api/home/next-service'), _hsFetch('/api/care-list/counts')]);
+  if (c) { _homeAllowed.care = true; _hsCare(c); }
   if (f) { _homeAllowed.followups = true; _hsFollowUps(f); }
   if (p) { _homeAllowed.prayer = true; _hsPrayer(p); }
   if (s) { _homeAllowed.sunday = true; _hsSunday(s); }
-  if (!(f || p || s)) return;
+  if (!(f || p || s || c)) return;
   /* A role with no other sections was showing the plain welcome: bring the dashboard in. */
   document.getElementById('genericWelcome').style.display = 'none';
   document.getElementById('dashSections').style.display = '';

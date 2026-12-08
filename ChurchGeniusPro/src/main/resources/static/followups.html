@@ -71,6 +71,23 @@
     .fu-tab:hover { border-color:#673147; color:#673147; }
     .fu-tab.active { background:#673147; color:#fff; border-color:#673147; }
     .fu-pane { display:none; } .fu-pane.active { display:block; }
+    /* Care list (2026-12-08) */
+    .cl-intro { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:#fff; border:1px solid #e6e8f0; border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+    .cl-intro p { margin:0; font-size:13px; color:#4a4a4a; max-width:640px; }
+    .cl-email { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#333; min-height:44px; cursor:pointer; }
+    .cl-email input { width:18px; height:18px; }
+    .cl-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; align-items:start; }
+    .cl-card { background:#fff; border:1px solid #e6e8f0; border-radius:12px; padding:14px 16px; min-width:0; }
+    .cl-card h3 { margin:0; font-size:15px; color:#673147; }
+    .cl-card .cl-sub { font-size:12px; color:#6b6b6b; margin:2px 0 8px; }
+    .cl-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #f0f0f0; }
+    .cl-row .cl-main { flex:1; min-width:0; }
+    .cl-row .cl-name { font-size:13.5px; font-weight:600; color:#333; overflow-wrap:anywhere; }
+    .cl-row .cl-why { font-size:12px; color:#6b6b6b; margin-top:2px; overflow-wrap:anywhere; }
+    .cl-btn { flex:none; min-height:36px; padding:6px 12px; border-radius:8px; border:1.5px solid #673147; background:#fff; color:#673147; font-size:12px; font-weight:700; cursor:pointer; }
+    .cl-btn:hover { background:#673147; color:#fff; }
+    .cl-done { flex:none; font-size:12px; font-weight:700; color:#256b38; }
+    .cl-empty { padding:14px 0 4px; font-size:13px; color:#6b6b6b; border-top:1px solid #f0f0f0; }
     .sub-pill { display:inline-block; padding:2px 9px; border-radius:10px; font-size:10.5px; font-weight:700; white-space:nowrap; }
     .sp-New { background:#e3f2fd; color:#1565c0; } .sp-Assigned { background:#ede7f6; color:#5e35b1; }
     .sp-InProgress { background:#fff8e1; color:#b28704; } .sp-Contacted, .sp-PrayedFor { background:#e8f5e9; color:#2e7d32; }
@@ -199,6 +216,7 @@
         <button class="fu-tab"        id="fuTab_prayer"  onclick="fuShowTab('prayer',this)">🙏 Prayer Requests <span id="fuCntPrayer"></span></button>
         <button class="fu-tab"        id="fuTab_visitors" onclick="fuShowTab('visitors',this)">🙋 Visitors <span id="fuCntVisitors"></span></button>
         <button class="fu-tab"        id="fuTab_reports" onclick="fuShowTab('reports',this)">🚩 Reported Content <span id="fuCntReports"></span></button>
+        <button class="fu-tab"        id="fuTab_care" onclick="fuShowTab('care',this)">💛 Care list <span id="fuCntCare"></span></button>
       </div>
 
       <div class="fu-pane active" id="fuPane_tasks">
@@ -310,6 +328,18 @@
             </table>
           </div>
         </div>
+      </div>
+
+      <!-- ── Care list (2026-12-08): who to reach this week. Read-only; rule-based; /api/care-list ── -->
+      <div class="fu-pane" id="fuPane_care">
+        <div class="cl-intro">
+          <p>People you may want to reach this week, worked out from attendance, guest and member records. The list is refreshed every night. Creating a follow-up adds an ordinary task on the first tab.</p>
+          <label class="cl-email" id="clEmailWrap" style="display:none;">
+            <input type="checkbox" id="clEmail" onchange="clSetEmail(this.checked)" />
+            Email me the numbers on Monday mornings
+          </label>
+        </div>
+        <div class="cl-grid" id="clGrid"><div class="cl-card"><div class="cl-empty" style="border-top:none;">Loading…</div></div></div>
       </div>
 
       <!-- ── Reported Content (mobile Phase 2, M5) ── -->
@@ -845,6 +875,80 @@
     if (name==='prayer'  && !PRAY._loaded)  loadPrayer();
     if (name==='reports' && !REPS._loaded)  loadReports();
     if (name==='visitors') loadVisitorFollowUps();
+    if (name==='care') loadCareList();
+  };
+
+  /* ── Care list (2026-12-08) ── */
+  var CL_GROUPS = [
+    { key:'missed', title:'Missed lately',            sub:'Regular attenders not seen for three weeks or more' },
+    { key:'guests', title:'Guests not yet contacted', sub:'First visit in the last 14 days, no follow-up yet' },
+    { key:'giving', title:'Giving changed',           sub:'Gave before and has not given lately. Amounts are not shown.' },
+    { key:'dates',  title:'This week',                sub:'Birthdays and anniversaries in the next seven days' }
+  ];
+  var CL_EMPTY = { missed:'Nobody to list. Regular attenders have all been seen recently.', guests:'No recent guests are waiting for a follow-up.',
+                   giving:'Nothing to list.', dates:'No birthdays or anniversaries in the next seven days.' };
+  var CL = null;
+  function loadCareList(){
+    var grid = document.getElementById('clGrid');
+    fetch('/api/care-list', { credentials:'same-origin', headers:{ 'Accept':'application/json' } })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (!d) { grid.innerHTML = '<div class="cl-card"><div class="cl-empty" style="border-top:none;">The care list is not available for this login.</div></div>'; return; }
+        CL = d; renderCareList();
+      })
+      .catch(function(){ grid.innerHTML = '<div class="cl-card"><div class="cl-empty" style="border-top:none;">Could not load the care list. Please try again.</div></div>'; });
+    fetch('/api/care-list/email', { credentials:'same-origin' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(e){
+        if (!e || !e.available) return;
+        document.getElementById('clEmailWrap').style.display = '';
+        document.getElementById('clEmail').checked = !!e.enabled;
+      }).catch(function(){});
+  }
+  function renderCareList(){
+    var html = '', total = 0;
+    CL_GROUPS.forEach(function(g){
+      var grp = CL[g.key];
+      if (!grp) return;                                  /* not allowed for this login: no card at all */
+      total += grp.total || 0;
+      var items = grp.items || [];
+      html += '<div class="cl-card"><h3>' + E(g.title) + ' (' + (grp.total || 0) + ')</h3><div class="cl-sub">' + E(g.sub) + '</div>';
+      if (!items.length) html += '<div class="cl-empty">' + E(CL_EMPTY[g.key]) + '</div>';
+      items.forEach(function(it, i){
+        html += '<div class="cl-row"><div class="cl-main"><div class="cl-name">' + E(it.name) + '</div><div class="cl-why">' + E(it.reason) + '</div></div>'
+              + (it.followUpOpen ? '<span class="cl-done">Follow-up open</span>'
+                 : '<button type="button" class="cl-btn" onclick="clCreate(\'' + g.key + '\',' + i + ',this)" aria-label="Create follow-up for ' + E(it.name) + '">Create follow-up</button>')
+              + '</div>';
+      });
+      if ((grp.total || 0) > items.length) html += '<div class="cl-empty">Showing the first ' + items.length + ' of ' + grp.total + '.</div>';
+      html += '</div>';
+    });
+    if ((CL.access && (CL.access.missed || CL.access.giving)) && !CL.snapshotDate) {
+      html = '<div class="cl-card"><div class="cl-empty" style="border-top:none;">Attendance' + (CL.access.giving ? ' and giving' : '') + ' groups fill in after tonight\u2019s update.</div></div>' + html;
+    }
+    document.getElementById('clGrid').innerHTML = html;
+    var c = document.getElementById('fuCntCare'); if (c) c.textContent = total ? '(' + total + ')' : '';
+  }
+  window.clCreate = function(key, i, btn){
+    var it = CL && CL[key] && CL[key].items[i];
+    if (!it) return;
+    btn.disabled = true;
+    /* The giving group never writes why: a follow-up is visible to people without Income access. */
+    var why = key === 'giving' ? '' : key === 'missed' ? 'From the care list: has not attended lately.' : 'From the care list: ' + it.reason;
+    var due = new Date(); due.setDate(due.getDate() + 7);
+    var iso = due.getFullYear() + '-' + ('0' + (due.getMonth() + 1)).slice(-2) + '-' + ('0' + due.getDate()).slice(-2);
+    post('/api/followups', { title:'Check in with ' + it.name, description:why, priority:'MEDIUM', dueDate:iso,
+        linkedType: key === 'guests' ? 'VISITOR' : 'MEMBER', linkedId: key === 'guests' ? it.visitorId : it.memberId, linkedLabel: it.name })
+      .then(function(res){
+        if (res.ok) { it.followUpOpen = true; renderCareList(); note('Follow-up created. It is on the Follow-Up Tasks tab.', true); try { if (typeof init === 'function') init(); } catch (e) {} }
+        else { btn.disabled = false; note((res.j && res.j.error) || 'Could not create the follow-up.', false); }
+      }).catch(function(){ btn.disabled = false; note('Could not create the follow-up.', false); });
+  };
+  window.clSetEmail = function(on){
+    post('/api/care-list/email', { enabled: !!on }).then(function(res){
+      if (res.ok) note(res.j.enabled ? 'You will get the care list numbers by email on Mondays.' : 'The Monday email is switched off.', true);
+      else { document.getElementById('clEmail').checked = !on; note((res.j && res.j.error) || 'Could not save.', false); }
+    }).catch(function(){ document.getElementById('clEmail').checked = !on; note('Could not save.', false); });
   };
 
   /* ── Visitors (follow-ups from visitor check-in, 2026-11-04) ── */
@@ -1282,11 +1386,11 @@ window.CGP_PAGE = { activePage: 'more/followups', openSection: 'more', pageTitle
 <script src="/shell.js"></script>
 <script src="/session.js"></script>
 <script>
-  /* Deep link from a notification: /followups?tab=connect | tab=prayer opens that tab. */
+  /* Deep link from a notification: /followups?tab=connect | tab=prayer | tab=care opens that tab. */
   (function () {
     try {
       var t = new URLSearchParams(window.location.search).get('tab');
-      if (t === 'connect' || t === 'prayer' || t === 'reports' || t === 'visitors') {
+      if (t === 'connect' || t === 'prayer' || t === 'reports' || t === 'visitors' || t === 'care') {
         var go = function () {
           var btn = document.getElementById('fuTab_' + t);
           if (btn && typeof fuShowTab === 'function') fuShowTab(t, btn);
