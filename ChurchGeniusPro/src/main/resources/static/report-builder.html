@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#673147" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <title>Report Builder — Church Genius Pro</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f6fa;color:#333;}
+    .rpt-header{margin-bottom:20px;}
+    .rpt-title{font-size:22px;font-weight:700;color:#673147;}
+    .rpt-sub{font-size:13px;color:#6b6b6b;margin-top:4px;}
+    .rpt-back{display:inline-block;font-size:13px;color:#673147;font-weight:600;margin-bottom:10px;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:20px 24px;margin-bottom:20px;}
+    .form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px;align-items:end;}
+    .field{display:flex;flex-direction:column;gap:5px;min-width:0;}
+    .field label{font-size:13px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.4px;}
+    .field input,.field select{width:100%;min-height:44px;padding:10px 13px;border:1.5px solid #e0e0e0;border-radius:7px;font-size:14px;color:#333;background:#fff;}
+    .field input:focus,.field select:focus{border-color:#673147;box-shadow:0 0 0 3px rgba(103,49,71,.1);outline:none;}
+    .rb-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+    .rb-btn{min-height:44px;padding:10px 22px;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid #673147;background:#673147;color:#fff;font-family:inherit;}
+    .rb-btn.sec{background:#fff;color:#673147;}
+    .rb-btn:disabled{opacity:.5;cursor:not-allowed;}
+    .rb-msg{margin-top:12px;font-size:13px;color:#a32020;}
+    .rb-head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px;}
+    .rb-head h2{font-size:16px;color:#673147;}
+    .rb-head p{font-size:13px;color:#555;}
+    .rb-wrap{overflow-x:auto;}
+    table.rb{width:100%;border-collapse:collapse;font-size:14px;}
+    table.rb th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#555;text-align:right;padding:9px 10px;border-bottom:2px solid #e6e8f0;white-space:nowrap;}
+    table.rb th:first-child,table.rb td:first-child{text-align:left;}
+    table.rb td{padding:9px 10px;border-bottom:1px solid #f0f0f0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+    table.rb td:first-child{white-space:normal;overflow-wrap:anywhere;}
+    table.rb tr.group td{font-weight:700;background:#faf7f8;color:#4a2233;}
+    table.rb tr.item.in td:first-child{padding-left:26px;}
+    table.rb tr.total td{font-weight:700;border-top:2px solid #673147;border-bottom:none;}
+    .up{color:#256b38;} .down{color:#a32020;}
+    @media print{.sidebar,.topbar,.filter-card,.rpt-back,.app-footer{display:none!important;}.page-content{padding:0;}}
+    @media (max-width:820px){.form-grid{grid-template-columns:1fr;}.card{padding:14px 12px;}.rb-btn{flex:1;}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <a class="rpt-back" href="/accountingReports">← Accounting Reports</a>
+      <div class="rpt-header">
+        <div class="rpt-title">Report Builder</div>
+        <div class="rpt-sub">Choose a report and a period, compare it with another period, and download it for Excel.</div>
+      </div>
+
+      <div class="card filter-card">
+        <div class="form-grid">
+          <div class="field"><label for="rbReport">Report</label><select id="rbReport"></select></div>
+          <div class="field"><label for="rbPeriod">Period</label>
+            <select id="rbPeriod">
+              <option value="this_month">This month</option>
+              <option value="last_month">Last month</option>
+              <option value="this_quarter">This quarter</option>
+              <option value="last_quarter">Last quarter</option>
+              <option value="ytd" selected>Year to date</option>
+              <option value="this_year">This year (full)</option>
+              <option value="last_year">Last year</option>
+              <option value="custom">Custom dates</option>
+            </select>
+          </div>
+          <div class="field"><label for="rbCompare">Compare with</label>
+            <select id="rbCompare">
+              <option value="none">No comparison</option>
+              <option value="previous">Previous period</option>
+              <option value="last_year" selected>Same period last year</option>
+            </select>
+          </div>
+          <div class="field rb-custom" style="display:none;"><label for="rbFrom">From</label><input type="date" id="rbFrom" /></div>
+          <div class="field rb-custom" style="display:none;"><label for="rbTo">To</label><input type="date" id="rbTo" /></div>
+        </div>
+        <div class="rb-actions">
+          <button type="button" class="rb-btn" id="rbRun">Show report</button>
+          <button type="button" class="rb-btn sec" id="rbXlsx" disabled>⬇ Download Excel</button>
+          <button type="button" class="rb-btn sec" id="rbPrint" disabled>Print</button>
+        </div>
+        <div class="rb-msg" id="rbMsg" role="alert"></div>
+      </div>
+
+      <div class="card" id="rbCard" style="display:none;">
+        <div class="rb-head">
+          <h2 id="rbTitle"></h2>
+          <p id="rbPeriods"></p>
+        </div>
+        <!-- The page has its own Excel download; the generic Export CSV button is not added here. -->
+        <div class="rb-wrap"><table class="rb" id="rbTable" data-cgp-export="off"><thead></thead><tbody></tbody></table></div>
+      </div>
+    </main>
+    <footer id="app-footer" class="app-footer"></footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var last = null;                                  // the query string of the report on screen
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function money(n) { var v = Number(n); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function count(n) { return Number(n).toLocaleString('en-US'); }
+
+  function query() {
+    var p = new URLSearchParams();
+    p.set('report', $('rbReport').value);
+    p.set('period', $('rbPeriod').value);
+    if ($('rbPeriod').value === 'custom') { p.set('from', $('rbFrom').value); p.set('to', $('rbTo').value); }
+    p.set('compare', $('rbCompare').value);
+    return p.toString();
+  }
+
+  function ready(on) { $('rbXlsx').disabled = !on; $('rbPrint').disabled = !on; }
+
+  function render(d) {
+    var fmt = d.money ? money : count, cmp = !!d.compare;
+    $('rbTitle').textContent = d.title;
+    $('rbPeriods').textContent = d.period.label + (cmp ? '   compared with   ' + d.compare.label : '');
+    var head = $('rbTable').tHead, body = $('rbTable').tBodies[0];
+    head.textContent = ''; body.textContent = '';
+    var hr = el('tr');
+    [d.money ? 'Category' : 'Service', cmp ? 'This period' : (d.money ? 'Amount' : 'Check-ins')].concat(cmp ? ['Comparison', 'Change', 'Change %'] : [])
+      .forEach(function (h) { var th = el('th', null, h); th.scope = 'col'; hr.appendChild(th); });
+    head.appendChild(hr);
+    var grouped = d.lines.some(function (l) { return l.level === 'group'; });
+    d.lines.forEach(function (l) {
+      var tr = el('tr', l.level + (grouped && l.level === 'item' ? ' in' : ''));
+      tr.appendChild(el('td', null, l.label));
+      tr.appendChild(el('td', null, fmt(l.current)));
+      if (cmp) {
+        tr.appendChild(el('td', null, fmt(l.previous)));
+        var ch = Number(l.change), good = d.report === 'expense' ? ch < 0 : ch > 0;      /* lower expenses are the good direction */
+        var cls = ch === 0 ? '' : (good ? 'up' : 'down');
+        tr.appendChild(el('td', cls, (ch > 0 ? '+' : '') + fmt(l.change)));
+        tr.appendChild(el('td', cls, l.percent == null ? '—' : (Number(l.percent) > 0 ? '+' : '') + Number(l.percent).toFixed(1) + '%'));
+      }
+      body.appendChild(tr);
+    });
+    if (d.lines.length <= 1) {
+      var tr = el('tr'), td = el('td', null, 'Nothing was recorded in ' + (cmp ? 'either period.' : 'this period.'));
+      td.colSpan = cmp ? 5 : 2; td.style.textAlign = 'center'; td.style.color = '#6b6b6b';
+      tr.appendChild(td); body.insertBefore(tr, body.firstChild);
+    }
+    $('rbCard').style.display = '';
+  }
+
+  function run() {
+    $('rbMsg').textContent = '';
+    if ($('rbPeriod').value === 'custom' && (!$('rbFrom').value || !$('rbTo').value)) { $('rbMsg').textContent = 'Choose a start date and an end date.'; return; }
+    var q = query();
+    $('rbRun').disabled = true;
+    fetch('/api/reports/builder?' + q, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { $('rbMsg').textContent = (res.j && res.j.error) || 'Could not build the report.'; ready(false); $('rbCard').style.display = 'none'; last = null; return; }
+        last = q; render(res.j); ready(true);
+      })
+      .catch(function () { $('rbMsg').textContent = 'Could not build the report. Please try again.'; ready(false); })
+      .then(function () { $('rbRun').disabled = false; });
+  }
+
+  $('rbPeriod').addEventListener('change', function () {
+    var on = this.value === 'custom';
+    document.querySelectorAll('.rb-custom').forEach(function (e) { e.style.display = on ? '' : 'none'; });
+  });
+  ['rbReport', 'rbPeriod', 'rbCompare', 'rbFrom', 'rbTo'].forEach(function (id) {
+    $(id).addEventListener('change', function () { ready(false); });      // the download always matches what is on screen
+  });
+  $('rbRun').addEventListener('click', run);
+  $('rbXlsx').addEventListener('click', function () { if (last) window.location.href = '/api/reports/builder/xlsx?' + last; });
+  $('rbPrint').addEventListener('click', function () { window.print(); });
+
+  fetch('/api/reports/builder/options', { credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d || !d.reports || !d.reports.length) { $('rbMsg').textContent = 'No report is available for this login.'; $('rbRun').disabled = true; return; }
+      d.reports.forEach(function (r) { var o = el('option', null, r.title); o.value = r.key; $('rbReport').appendChild(o); });
+    })
+    .catch(function () { $('rbMsg').textContent = 'Could not load the list of reports.'; });
+})();
+</script>
+<script>
+window.CGP_PAGE = { activePage: 'accounting/reports', pageTitle: 'Report Builder', openSection: 'accounting' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

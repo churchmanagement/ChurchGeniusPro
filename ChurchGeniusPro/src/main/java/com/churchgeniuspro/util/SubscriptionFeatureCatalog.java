@@ -67,7 +67,7 @@ public final class SubscriptionFeatureCatalog {
 
         new Feature("accounting",     "Accounting",             "Accounting", List.of(
                 "/income", "/expense", "/accountingReports", "/income-report", "/expense-report",
-                "/transactions-report", "/tax-report", "/financial-report", "/fund", "/source",
+                "/transactions-report", "/tax-report", "/financial-report", "/report-builder", "/fund", "/source",
                 "/purpose", "/transactiontype", "/donation-review",
                 "/api/income", "/api/expense", "/api/reports", "/api/sources", "/api/donations")),
         new Feature("bankImport",     "Bank Import",            "Accounting", List.of(

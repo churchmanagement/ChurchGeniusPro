@@ -23,7 +23,7 @@
  * session.js's controllerchange listener reloads all open tabs.
  */
 
-const CACHE_VERSION = 'cgp-v59';   // <- bump on every deployment
+const CACHE_VERSION = 'cgp-v60';   // <- bump on every deployment
 const CACHE_NAME    = CACHE_VERSION;
 
 const NETWORK_TIMEOUT_MS      = 3000;
