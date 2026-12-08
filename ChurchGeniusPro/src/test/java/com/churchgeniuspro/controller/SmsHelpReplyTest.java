@@ -32,7 +32,7 @@ class SmsHelpReplyTest {
         when(churches.findByClientIdAndDeleteFlagFalse("CHR-1")).thenReturn(Optional.of(cr));
         SmsOptIn rec = new SmsOptIn(); rec.setAppClientId("CHR-1");
         String m = controller(churches).helpMessage(List.of(rec));
-        assertThat(m).startsWith("Grace Community Church: Texts from Grace Community Church via ChurchGeniusPro.")
+        assertThat(m).startsWith("Grace Community Church: Texts from Grace Community Church via Church Genius Pro.")
                 .contains("support@churchgeniuspro.com").contains("Msg & data rates may apply").endsWith("Reply STOP to opt out.");
         assertThat(m.length()).isLessThanOrEqualTo(320);
     }
@@ -41,6 +41,6 @@ class SmsHelpReplyTest {
     @DisplayName("a number with no sign-up still gets the platform's help text")
     void unknownNumber() {
         String m = controller(mock(ChurchRegistrationRepository.class)).helpMessage(List.of());
-        assertThat(m).startsWith("ChurchGeniusPro:").contains("support@churchgeniuspro.com").endsWith("Reply STOP to opt out.");
+        assertThat(m).startsWith("Church Genius Pro:").contains("support@churchgeniuspro.com").endsWith("Reply STOP to opt out.");
     }
 }

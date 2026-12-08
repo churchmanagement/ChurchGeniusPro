@@ -42,7 +42,7 @@ class Phase2PageRatchetTest {
     @DisplayName("the public account-deletion page exists and states the retention rule")
     void publicPage() throws Exception {
         String h = read("accountDeletion.html");
-        assertThat(h).contains("Delete your ChurchGeniusPro account").contains("membership record, giving history and year-end statements")
+        assertThat(h).contains("Delete your Church Genius Pro account").contains("membership record, giving history and year-end statements")
                      .contains("support@churchgeniuspro.com");
         assertThat(read("login.html")).contains("urlParams.get('deleted') === '1'");
     }

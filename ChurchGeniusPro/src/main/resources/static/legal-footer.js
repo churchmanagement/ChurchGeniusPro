@@ -1,4 +1,4 @@
-/* ChurchGeniusPro — global legal footer + cookie-consent banner.
+/* Church Genius Pro — global legal footer + cookie-consent banner.
    Safe to include on any page. Injects once; no dependencies. */
 (function () {
   "use strict";
@@ -91,7 +91,7 @@
     } catch (e) {}
   }
 
-  // Inside the ChurchGeniusPro iOS/Android app there is no cookie notice: the
+  // Inside the Church Genius Pro iOS/Android app there is no cookie notice: the
   // app sets only first-party sign-in/security cookies (no analytics, advertising
   // or tracking), and App Review read the old "optional cookies" consent banner as
   // a tracking prompt. Same app-shell markers as native-bridge.js / LoginController.
@@ -113,7 +113,7 @@
     b.setAttribute("role", "dialog");
     b.setAttribute("aria-label", "Cookie notice");
     b.innerHTML =
-      "<p>ChurchGeniusPro uses only essential cookies to sign you in and keep the " +
+      "<p>Church Genius Pro uses only essential cookies to sign you in and keep the " +
       "Service secure. We do not use advertising or tracking cookies. " +
       'See our <a href="/cookie-policy">Cookie Policy</a>.</p>' +
       '<div class="cbtns">' +

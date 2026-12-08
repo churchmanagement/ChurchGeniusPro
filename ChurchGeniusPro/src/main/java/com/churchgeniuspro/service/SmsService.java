@@ -296,7 +296,7 @@ public class SmsService {
             return SendOutcome.fail(NOT_OPTED_IN_MSG);
         }
         if (addSenderIdentity) {
-            body = withIdentityAndOptOut(body, tenant ? senderName(clientId) : "ChurchGeniusPro");
+            body = withIdentityAndOptOut(body, tenant ? senderName(clientId) : "Church Genius Pro");
         }
 
         try {

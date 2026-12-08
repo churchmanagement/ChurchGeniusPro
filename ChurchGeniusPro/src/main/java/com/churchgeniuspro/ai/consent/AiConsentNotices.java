@@ -29,22 +29,24 @@ public final class AiConsentNotices {
         public String text() { return String.join("\n", paragraphs); }
     }
 
+    // Version 2 (2026-12-07): the product name is written "Church Genius Pro". Nothing else changed.
+    // A new version means each app user is asked to agree once more.
     private static final Map<Type, Notice> CURRENT = new EnumMap<>(Type.class);
     static {
-        CURRENT.put(Type.VOICE, new Notice(Type.VOICE, 1,
+        CURRENT.put(Type.VOICE, new Notice(Type.VOICE, 2,
                 "AI Voice Entry – Data Sharing Notice",
-                List.of("To process your voice request, ChurchGeniusPro sends your audio recording to OpenAI for transcription and processing. "
+                List.of("To process your voice request, Church Genius Pro sends your audio recording to OpenAI for transcription and processing. "
                                 + "It may also send a short list of your church's fund, expense category and payment method names to improve recognition.",
                         "Your recording may contain names, financial information or other personal details.",
                         "Do you want to continue?")));
-        CURRENT.put(Type.ASSISTANT, new Notice(Type.ASSISTANT, 1,
+        CURRENT.put(Type.ASSISTANT, new Notice(Type.ASSISTANT, 2,
                 "AI Assistant – Data Sharing Notice",
-                List.of("To answer your question or draft text, ChurchGeniusPro sends what you type, including your recent messages in a conversation, "
+                List.of("To answer your question or draft text, Church Genius Pro sends what you type, including your recent messages in a conversation, "
                                 + "to OpenAI for processing. This may include names, financial information or other personal details.",
                         "Do you want to continue?")));
-        CURRENT.put(Type.SCAN, new Notice(Type.SCAN, 1,
+        CURRENT.put(Type.SCAN, new Notice(Type.SCAN, 2,
                 "Document Scan – Data Sharing Notice",
-                List.of("To read this document, ChurchGeniusPro sends the photo or file to OpenAI for processing. "
+                List.of("To read this document, Church Genius Pro sends the photo or file to OpenAI for processing. "
                                 + "It may contain names, account numbers, financial information or other personal details.",
                         "Do you want to continue?")));
     }

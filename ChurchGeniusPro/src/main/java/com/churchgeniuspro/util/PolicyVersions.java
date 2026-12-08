@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Single source of truth for the current version and dates of each ChurchGeniusPro
+ * Single source of truth for the current version and dates of each Church Genius Pro
  * legal/compliance document. The HTML policy pages display these same values, and
  * each {@code PolicyAcceptance} row stores the version that was in effect, so that
  * acceptances remain auditable across future policy revisions.

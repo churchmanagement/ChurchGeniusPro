@@ -124,7 +124,7 @@ class AiConsentIT {
         reached[0] = false;
         assertThat(status(f, req("/api/ai/write", staff(A, 1), APP_UA), reached)).isEqualTo(403);
         assertThat(reached[0]).isFalse();
-        assertThat(controller.agree(new HashMap<>(Map.of("type", "ASSISTANT", "version", 1)), req("/api/ai/consent", staff(A, 1), APP_UA))
+        assertThat(controller.agree(new HashMap<>(Map.of("type", "ASSISTANT", "version", 2)), req("/api/ai/consent", staff(A, 1), APP_UA))
                 .getStatusCode().value()).isEqualTo(200);
         assertThat(status(f, req("/api/ai/write", staff(A, 1), APP_UA), reached)).isEqualTo(200);
         assertThat(reached[0]).isTrue();
@@ -133,7 +133,7 @@ class AiConsentIT {
         assertThat(status(f, req("/api/ai/write", staff(B, 1), APP_UA), new boolean[1])).isEqualTo(403);
         assertThat(status(f, req("/api/ai/write", staff(A, 2), APP_UA), new boolean[1])).isEqualTo(403);
         Map<String, Object> row = jdbc.queryForMap("SELECT * FROM ai_consent WHERE app_client_id = ? AND login_id = 1", A);
-        assertThat(row).containsEntry("notice_type", "ASSISTANT").containsEntry("notice_version", 1).containsEntry("login_kind", "STAFF")
+        assertThat(row).containsEntry("notice_type", "ASSISTANT").containsEntry("notice_version", 2).containsEntry("login_kind", "STAFF")
                 .containsEntry("source", "IOS");
         assertThat(row.get("withdrawn_at")).isNull();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_consent WHERE app_client_id = ?", Integer.class, B)).isZero();
@@ -145,7 +145,7 @@ class AiConsentIT {
         // an older stored version asks again
         jdbc.update("UPDATE ai_consent SET notice_version = 0 WHERE app_client_id = ? AND login_id = 1", A);
         assertThat(status(f, req("/api/ai/write", staff(A, 1), APP_UA), new boolean[1])).isEqualTo(403);
-        controller.agree(new HashMap<>(Map.of("type", "ASSISTANT", "version", 1)), req("/api/ai/consent", staff(A, 1), APP_UA));
+        controller.agree(new HashMap<>(Map.of("type", "ASSISTANT", "version", 2)), req("/api/ai/consent", staff(A, 1), APP_UA));
         assertThat(status(f, req("/api/ai/write", staff(A, 1), APP_UA), new boolean[1])).isEqualTo(200);
 
         // withdraw: refused at once, the row is kept with withdrawn_at
@@ -155,7 +155,7 @@ class AiConsentIT {
                 Boolean.class, A)).isTrue();
 
         // voice: consent, a token from the real voice path, one follow-up, then a replay
-        controller.agree(new HashMap<>(Map.of("type", "VOICE", "version", 1)), req("/api/ai/consent", staff(A, 3), APP_UA));
+        controller.agree(new HashMap<>(Map.of("type", "VOICE", "version", 2)), req("/api/ai/consent", staff(A, 3), APP_UA));
         MockHttpSession s3 = staff(A, 3);
         MockHttpServletRequest vc = req("/api/voice/command", s3, APP_UA);
         f.doFilter(vc, new MockHttpServletResponse(), (rq, rs) -> { });

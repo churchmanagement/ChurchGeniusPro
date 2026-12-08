@@ -268,7 +268,7 @@ class PublicSurfaceHardeningTest {
             String sig = twilioSign("12345", "https://churchgeniuspro.net/webhook/sms", params);
             when(optInRepo.findByPhoneNumber("+15550101234")).thenReturn(List.of());
             String out = controller.handleInboundSms("+15550101234", "help", "ACtest", post("+15550101234", "help", "ACtest", sig));
-            assertThat(out).startsWith("<Response><Message>ChurchGeniusPro:").contains("support@churchgeniuspro.com").contains("Reply STOP to opt out.");
+            assertThat(out).startsWith("<Response><Message>Church Genius Pro:").contains("support@churchgeniuspro.com").contains("Reply STOP to opt out.");
         }
         @Test void aGenuineRequestIsProcessed() throws Exception {
             var params = new java.util.HashMap<String, String>();

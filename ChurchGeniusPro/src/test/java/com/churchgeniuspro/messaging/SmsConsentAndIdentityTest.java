@@ -140,10 +140,10 @@ class SmsConsentAndIdentityTest {
     }
 
     @Test
-    @DisplayName("platform sends with no church carry the ChurchGeniusPro name and STOP")
+    @DisplayName("platform sends with no church carry the Church Genius Pro name and STOP")
     void platformSends() {
         assertThat(sms.sendWithOutcome(PHONE, "Your trial ends in 3 days.").sent()).isTrue();
-        assertThat(bodies.getValue()).isEqualTo("ChurchGeniusPro: Your trial ends in 3 days. Reply STOP to opt out.");
+        assertThat(bodies.getValue()).isEqualTo("Church Genius Pro: Your trial ends in 3 days. Reply STOP to opt out.");
         verify(optIn, never()).isOptedIn(anyString(), anyString());
     }
 }

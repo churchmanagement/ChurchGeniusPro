@@ -417,8 +417,8 @@ public class SmsOptInController {
             ChurchRegistration c = churchRepo.findByClientIdAndDeleteFlagFalse(records.get(0).getAppClientId()).orElse(null);
             if (c != null && c.getChurchName() != null && !c.getChurchName().isBlank()) church = c.getChurchName().trim();
         }
-        String who = church != null ? church + ": Texts from " + church + " via ChurchGeniusPro."
-                                    : "ChurchGeniusPro: Church text messages.";
+        String who = church != null ? church + ": Texts from " + church + " via Church Genius Pro."
+                                    : "Church Genius Pro: Church text messages.";
         return who + " Help: " + SMS_SUPPORT_EMAIL + " or churchgeniuspro.com/sms. Msg frequency varies. "
              + "Msg & data rates may apply. Reply STOP to opt out.";
     }

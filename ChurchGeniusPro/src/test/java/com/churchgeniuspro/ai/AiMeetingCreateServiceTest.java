@@ -42,6 +42,16 @@ class AiMeetingCreateServiceTest {
 
     static final String MINE = "CHR-MINE";
 
+    /**
+     * The dates the requests name, as a person would type them ("January 16"). They are
+     * always about six weeks ahead: fixed dates ("December 5") made ten of these tests
+     * fail for the week after that day each year, because a date up to a week back is
+     * read as a past date and the assistant asks "keep the past date?" first.
+     */
+    static final LocalDate DATE5 = AppClock.today().plusDays(40), DATE9 = DATE5.plusDays(4), DATE12 = DATE5.plusDays(7);
+    static final java.time.format.DateTimeFormatter SPOKEN = java.time.format.DateTimeFormatter.ofPattern("MMMM d", java.util.Locale.ENGLISH);
+    static final String D5 = DATE5.format(SPOKEN), D9 = DATE9.format(SPOKEN), D12 = DATE12.format(SPOKEN);
+
     MeetingTypeRepository typeRepo; MeetingRepository meetingRepo; MeetingService meetingService;
     com.churchgeniuspro.repository.FamilyMemberRepository memberRepo;
     AiMeetingCreateService svc;
@@ -298,7 +308,7 @@ class AiMeetingCreateServiceTest {
     @Test @DisplayName("time not given → it is asked; \"no time\" leaves it blank (the page allows it) and the meeting is created without one")
     void timeAskedThenSkipped() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on December 5 in the fellowship hall");
+        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " in the fellowship hall");
         assertThat(m.get("intent")).isEqualTo("meeting.ask");
         assertThat(m.get("asking")).isEqualTo("time");
         assertThat(String.valueOf(m.get("answer"))).contains("What time does it start");
@@ -309,7 +319,7 @@ class AiMeetingCreateServiceTest {
         ArgumentCaptor<MeetingBO> bo = ArgumentCaptor.forClass(MeetingBO.class);
         verify(meetingService).save(bo.capture(), eq(MINE));
         assertThat(bo.getValue().getStartTime()).isNull();
-        assertThat(bo.getValue().getMeetingDate()).endsWith("-12-05");
+        assertThat(bo.getValue().getMeetingDate()).isEqualTo(DATE5.toString());
         assertThat(bo.getValue().getAddress1()).isEqualTo("the fellowship hall");
     }
 
@@ -324,7 +334,7 @@ class AiMeetingCreateServiceTest {
         m = svc.handle(same(r), MINE, "Bible Study");
         assertThat(m.get("asking")).isEqualTo("date");
         assertThat(String.valueOf(m.get("answer"))).isEqualTo("What date is the Bible Study meeting?");
-        m = svc.handle(same(r), MINE, "December 5");
+        m = svc.handle(same(r), MINE, D5);
         assertThat(m.get("asking")).isEqualTo("location");
         assertThat(String.valueOf(m.get("answer"))).contains("Where will it be held?");
         m = svc.handle(same(r), MINE, "the fellowship hall");
@@ -339,17 +349,17 @@ class AiMeetingCreateServiceTest {
     @Test @DisplayName("whatever is already given is never asked again — one sentence with all four goes straight to confirmation")
     void noDuplicateQuestions() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on December 5 at 7pm at Hanna Thomas's house");
+        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " at 7pm at Hanna Thomas's house");
         assertThat(m.get("intent")).isEqualTo("meeting.confirm");
         // Date + location in one reply to the date question: the location is not asked afterwards.
         MockHttpServletRequest r2 = staff("Admin", null);
         svc.handle(r2, MINE, "Create a Prayer Meeting at 6pm");
-        Map<String, Object> m2 = card(r2, svc.handle(same(r2), MINE, "December 9 in the chapel"));
+        Map<String, Object> m2 = card(r2, svc.handle(same(r2), MINE, D9 + " in the chapel"));
         assertThat(m2.get("intent")).isEqualTo("meeting.confirm");
         assertThat(summary(m2)).containsEntry("Location", "the chapel").containsEntry("Time", "6:00 PM");
         // A time given while answering the location question is taken too.
         MockHttpServletRequest r3 = staff("Admin", null);
-        svc.handle(r3, MINE, "Create a Bible Study meeting on December 5");
+        svc.handle(r3, MINE, "Create a Bible Study meeting on " + D5);
         Map<String, Object> m3 = card(r3, svc.handle(same(r3), MINE, "at the chapel at 7:30pm"));
         assertThat(m3.get("intent")).isEqualTo("meeting.confirm");
         assertThat(summary(m3)).containsEntry("Location", "the chapel").containsEntry("Time", "7:30 PM");
@@ -358,7 +368,7 @@ class AiMeetingCreateServiceTest {
     @Test @DisplayName("location = a member's home (the page's picker): the member id and their address are saved, like selectLocation()")
     void memberHomeLocation() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on December 5 at 7pm at Hanna's house");
+        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " at 7pm at Hanna's house");
         assertThat(summary(m).get("Location")).isEqualTo("Hanna Thomas\u2019s home (5 Pine Rd, Frisco)");
         svc.handle(same(r), MINE, "yes");
         ArgumentCaptor<MeetingBO> bo = ArgumentCaptor.forClass(MeetingBO.class);
@@ -373,7 +383,7 @@ class AiMeetingCreateServiceTest {
     @Test @DisplayName("two members match the location name → asked which one; the answer picks the right home")
     void ambiguousMemberHome() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on December 5 at 7pm at Mark's house");
+        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " at 7pm at Mark's house");
         assertThat(m.get("intent")).isEqualTo("meeting.ask");
         assertThat(m.get("asking")).isEqualTo("location");
         assertThat(String.valueOf(m.get("answer"))).contains("Mark Brooks", "Mark Lee");
@@ -385,7 +395,7 @@ class AiMeetingCreateServiceTest {
     @Test @DisplayName("a home of someone without an address on file is said so, then asked again (no made-up location)")
     void unknownMemberHome() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on December 5 at 7pm at Zed's house");
+        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " at 7pm at Zed's house");
         assertThat(m.get("asking")).isEqualTo("location");
         assertThat(String.valueOf(m.get("answer"))).contains("could not find a member named \u201cZed\u201d");
         Map<String, Object> c = card(r, svc.handle(same(r), MINE, "100 Main Street, Dallas"));
@@ -396,20 +406,20 @@ class AiMeetingCreateServiceTest {
     void locationSkipWords() {
         for (String reply : new String[] { "no", "not sure", "skip", "TBD", "no location" }) {
             MockHttpServletRequest r = staff("Admin", null);
-            svc.handle(r, MINE, "Create a Bible Study meeting on December 5 at 7pm");
+            svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " at 7pm");
             Map<String, Object> c = card(r, svc.handle(same(r), MINE, reply));
             assertThat(c.get("intent")).as(reply).isEqualTo("meeting.confirm");
             assertThat(summary(c).get("Location")).as(reply).isEqualTo("Not set");
         }
         MockHttpServletRequest r = staff("Admin", null);
-        svc.handle(r, MINE, "Create a Bible Study meeting on December 5 at 7pm");
+        svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " at 7pm");
         assertThat(svc.handle(same(r), MINE, "cancel").get("intent")).isEqualTo("meeting.cancelled");
     }
 
     @Test @DisplayName("\"in November\" or \"in the morning\" is never taken as a place")
     void periodWordsAreNotPlaces() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting in the evening on December 5");
+        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting in the evening on " + D5);
         assertThat(m.get("asking")).isIn("location", "time");
         assertThat(String.valueOf(m)).doesNotContain("Location=the evening");
     }
@@ -494,8 +504,8 @@ class AiMeetingCreateServiceTest {
 
     @Test @DisplayName("bare \"7:30\" and \"at 7:30\" keep the minutes and ask AM or PM with two choices; 24-hour times stay clear")
     void ambiguousClockTimes() {
-        for (String req : new String[] { "Create a Bible Study meeting on December 5 7:30 in the hall",
-                                         "Create a Bible Study meeting on December 5 at 7:30 in the hall" }) {
+        for (String req : new String[] { "Create a Bible Study meeting on " + D5 + " 7:30 in the hall",
+                                         "Create a Bible Study meeting on " + D5 + " at 7:30 in the hall" }) {
             MockHttpServletRequest r = staff("Admin", null);
             Map<String, Object> m = svc.handle(r, MINE, req);
             assertThat(m.get("intent")).as(req).isEqualTo("meeting.ask");
@@ -508,9 +518,9 @@ class AiMeetingCreateServiceTest {
             svc.handle(r2, MINE, req);
             assertThat(summary(card(r2, svc.handle(same(r2), MINE, "am"))).get("Time")).isEqualTo("7:30 AM");
         }
-        Map<String, Object> clear = svc.handle(staff("Admin", null), MINE, "Create a Bible Study meeting on December 5 at 19:30 in the hall");
+        Map<String, Object> clear = svc.handle(staff("Admin", null), MINE, "Create a Bible Study meeting on " + D5 + " at 19:30 in the hall");
         assertThat(summary(clear).get("Time")).isEqualTo("7:30 PM");
-        Map<String, Object> lead = svc.handle(staff("Admin", null), MINE, "Create a Bible Study meeting on December 5 at 07:30 in the hall");
+        Map<String, Object> lead = svc.handle(staff("Admin", null), MINE, "Create a Bible Study meeting on " + D5 + " at 07:30 in the hall");
         assertThat(summary(lead).get("Time")).isEqualTo("7:30 AM");
     }
 
@@ -535,20 +545,20 @@ class AiMeetingCreateServiceTest {
         svc.handle(r2, MINE, "Create a Bible Study meeting on " + iso + " at 7pm in the hall");
         Map<String, Object> d = svc.handle(same(r2), MINE, "Use a different date");
         assertThat(d.get("asking")).isEqualTo("date");
-        Map<String, Object> e = svc.handle(same(r2), MINE, "December 9");
+        Map<String, Object> e = svc.handle(same(r2), MINE, D9);
         assertThat(e.get("intent")).as("the first message had everything → the card, no extra question").isEqualTo("meeting.confirm");
-        assertThat(summary(e).get("Date")).contains("December 9");
+        assertThat(summary(e).get("Date")).contains(D9);
         verify(meetingService, never()).save(any(), anyString());
     }
 
     @Test @DisplayName("corrections at every stage: ask, review question and card; an old card's token no longer creates")
     void corrections() {
         MockHttpServletRequest r = staff("Admin", null);
-        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on December 5 at 7pm in the hall");
+        Map<String, Object> m = svc.handle(r, MINE, "Create a Bible Study meeting on " + D5 + " at 7pm in the hall");
         String oldToken = String.valueOf(((Map<?, ?>) m.get("confirm")).get("token"));
-        Map<String, Object> c = svc.handle(same(r), MINE, "Change the date to December 9");
+        Map<String, Object> c = svc.handle(same(r), MINE, "Change the date to " + D9);
         assertThat(c.get("intent")).isEqualTo("meeting.confirm");
-        assertThat(summary(c).get("Date")).contains("December 9");
+        assertThat(summary(c).get("Date")).contains(D9);
         assertThat(svc.confirm(same(r), MINE, oldToken).get("intent")).isEqualTo("meeting.expired");
         c = svc.handle(same(r), MINE, "actually 8 pm");
         assertThat(summary(c).get("Time")).isEqualTo("8:00 PM");
@@ -568,27 +578,27 @@ class AiMeetingCreateServiceTest {
         verify(meetingService, times(1)).save(bo.capture(), eq(MINE));
         assertThat(bo.getValue().getMeetingTypeId()).isEqualTo(2);
         assertThat(bo.getValue().getStartTime()).isEqualTo("18:30");
-        assertThat(bo.getValue().getMeetingDate()).endsWith("-12-09");
+        assertThat(bo.getValue().getMeetingDate()).isEqualTo(DATE9.toString());
         assertThat(bo.getValue().getNote()).isEqualTo("bring Bibles");
 
         // a correction while a question is open
         MockHttpServletRequest r2 = staff("Admin", null);
-        svc.handle(r2, MINE, "Create a Bible Study meeting on December 5");
-        Map<String, Object> q = svc.handle(same(r2), MINE, "change the date to December 12");
+        svc.handle(r2, MINE, "Create a Bible Study meeting on " + D5);
+        Map<String, Object> q = svc.handle(same(r2), MINE, "change the date to " + D12);
         assertThat(q.get("asking")).isEqualTo("location");
         Map<String, Object> rv = svc.handle(same(r2), MINE, "no location");
         rv = svc.handle(same(r2), MINE, "no time");
         assertThat(rv.get("asking")).isEqualTo("review");
         rv = svc.handle(same(r2), MINE, "change the time to 9am");                         // at the review question
         assertThat(rv.get("intent")).isEqualTo("meeting.confirm");
-        assertThat(summary(rv).get("Date")).contains("December 12");
+        assertThat(summary(rv).get("Date")).contains(D12);
         assertThat(summary(rv).get("Time")).isEqualTo("9:00 AM");
     }
 
     @Test @DisplayName("review question: \"Add a note\" asks for it; the card lists required and optional rows with Edit words")
     void reviewQuestionAndCard() {
         MockHttpServletRequest r = staff("Admin", null);
-        svc.handle(r, MINE, "Create a Prayer Meeting on December 5");
+        svc.handle(r, MINE, "Create a Prayer Meeting on " + D5);
         Map<String, Object> m = svc.handle(same(r), MINE, "no location");
         m = svc.handle(same(r), MINE, "no time");
         assertThat(m.get("choices")).isEqualTo(List.of("Review the details", "Add a note", "Cancel"));   // Cancel added 2026-11-09
@@ -607,7 +617,7 @@ class AiMeetingCreateServiceTest {
         verify(meetingService, never()).save(any(), anyString());
         // "cancel" at the review question cancels; other questions leave the draft alone
         MockHttpServletRequest r2 = staff("Admin", null);
-        svc.handle(r2, MINE, "Create a Prayer Meeting on December 5");
+        svc.handle(r2, MINE, "Create a Prayer Meeting on " + D5);
         svc.handle(same(r2), MINE, "no location");
         svc.handle(same(r2), MINE, "no time");
         assertThat(svc.handle(same(r2), MINE, "what was the income last month")).isNull();

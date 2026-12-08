@@ -302,7 +302,7 @@
       host.innerHTML = '';
       var h = el('h2', null, 'AI data sharing'); h.id = 'cgpAiShareTitle'; host.appendChild(h);
       if (!isApp()) {
-        host.appendChild(el('p', null, 'AI data sharing notices are shown in the ChurchGeniusPro iOS and Android app. Open this page in the app to see or change your answers.'));
+        host.appendChild(el('p', null, 'AI data sharing notices are shown in the Church Genius Pro iOS and Android app. Open this page in the app to see or change your answers.'));
       } else {
         host.appendChild(el('p', null, 'These are the AI features you agreed to share data with OpenAI for. Stopping takes effect at once on all your devices; you will be asked again the next time you use that feature. Information already sent is not recalled.'));
       }

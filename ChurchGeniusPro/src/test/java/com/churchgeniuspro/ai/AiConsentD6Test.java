@@ -144,29 +144,29 @@ class AiConsentD6Test {
 
     // ── notices ─────────────────────────────────────────────────────────────────
 
-    @Test @DisplayName("the three notices carry exactly the approved wording, version 1, and the text is pinned to its version")
+    @Test @DisplayName("the three notices carry exactly the approved wording, version 2, and the text is pinned to its version")
     void noticeTextPinned() {
         var v = AiConsentNotices.current(Type.VOICE);
         assertThat(v.title()).isEqualTo("AI Voice Entry – Data Sharing Notice");
         assertThat(v.paragraphs()).containsExactly(
-                "To process your voice request, ChurchGeniusPro sends your audio recording to OpenAI for transcription and processing. It may also send a short list of your church's fund, expense category and payment method names to improve recognition.",
+                "To process your voice request, Church Genius Pro sends your audio recording to OpenAI for transcription and processing. It may also send a short list of your church's fund, expense category and payment method names to improve recognition.",
                 "Your recording may contain names, financial information or other personal details.",
                 "Do you want to continue?");
         var a = AiConsentNotices.current(Type.ASSISTANT);
         assertThat(a.title()).isEqualTo("AI Assistant – Data Sharing Notice");
         assertThat(String.join(" ", a.paragraphs())).isEqualTo(
-                "To answer your question or draft text, ChurchGeniusPro sends what you type, including your recent messages in a conversation, to OpenAI for processing. This may include names, financial information or other personal details. Do you want to continue?");
+                "To answer your question or draft text, Church Genius Pro sends what you type, including your recent messages in a conversation, to OpenAI for processing. This may include names, financial information or other personal details. Do you want to continue?");
         var sc = AiConsentNotices.current(Type.SCAN);
         assertThat(sc.title()).isEqualTo("Document Scan – Data Sharing Notice");
         assertThat(String.join(" ", sc.paragraphs())).isEqualTo(
-                "To read this document, ChurchGeniusPro sends the photo or file to OpenAI for processing. It may contain names, account numbers, financial information or other personal details. Do you want to continue?");
+                "To read this document, Church Genius Pro sends the photo or file to OpenAI for processing. It may contain names, account numbers, financial information or other personal details. Do you want to continue?");
         assertThat(AiConsentNotices.BUTTON_CANCEL).isEqualTo("Cancel");
         assertThat(AiConsentNotices.BUTTON_AGREE).isEqualTo("Agree & Continue");
         // Changing a notice's text without raising its version fails here: update BOTH the version and this pin.
         Map<Type, String> pinned = Map.of(
-                Type.VOICE, "1:ff4f3db981085156e107497913238e7c02170e914707b0929d3952a452a1ec38",
-                Type.ASSISTANT, "1:4aa6400edaec7d483d935da2eb900aaf93c5e71e39decebb0bea38cc5b598ba9",
-                Type.SCAN, "1:62075c2f08bd4b0a384b4d2338917079dad1b80f294aac58e3929e1342d3ac3d");
+                Type.VOICE, "2:f4f8eb87aa223e606619a7362e2fe21748f62851557dadea5cc936e730e44406",
+                Type.ASSISTANT, "2:000df993469c4ac331f5daff5df1a9d617925e53a4ad7a6b15cc056a95ffe16e",
+                Type.SCAN, "2:521865254909f1894fe7542ee4a6abe86f1acbbca8d6bfd443bd1fa8e67907bb");
         for (Type t : Type.values()) {
             assertThat(AiConsentNotices.current(t).version() + ":" + AiConsentNotices.fingerprint(t))
                     .as("notice %s changed — raise its version and update the pin", t).isEqualTo(pinned.get(t));
@@ -223,7 +223,7 @@ class AiConsentD6Test {
             assertThat(out[1]).as(e.getKey()).isEqualTo(false);
             assertThat(out[0]).isEqualTo(403);
             assertThat((String) out[2]).contains("AI_CONSENT_REQUIRED").contains("\"notice\":\"" + e.getValue().type().name() + "\"")
-                    .contains("\"version\":1");
+                    .contains("\"version\":2");
         }
     }
 
@@ -290,7 +290,7 @@ class AiConsentD6Test {
         assertThat(run(req("/api/ai/write", staff(1), APP_UA))[0]).isEqualTo(403);
         var w = service.login(req("/x", staff(1), APP_UA)).orElseThrow();
         assertThat(service.agree(w, Type.ASSISTANT, 0, "IOS")).isFalse();
-        assertThat(service.agree(w, Type.ASSISTANT, 1, "IOS")).isTrue();
+        assertThat(service.agree(w, Type.ASSISTANT, 2, "IOS")).isTrue();
         assertThat(run(req("/api/ai/write", staff(1), APP_UA))[1]).isEqualTo(true);
         assertThat(service.withdraw(w, List.of())).isEqualTo(1);
         assertThat(run(req("/api/ai/write", staff(1), APP_UA))[0]).isEqualTo(403);
@@ -321,12 +321,12 @@ class AiConsentD6Test {
     void loginResolution() {
         AiConsentController c = new AiConsentController(service);
         MockHttpServletRequest r = req("/api/ai/consent", staff(7), APP_UA);
-        ResponseEntity<Map<String, Object>> ok = c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 1, "loginId", 999)), r);
+        ResponseEntity<Map<String, Object>> ok = c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 2, "loginId", 999)), r);
         assertThat(ok.getStatusCode().value()).isEqualTo(200);
         assertThat(rows).containsKey(CID + "|7|SCAN").doesNotContainKey(CID + "|999|SCAN");
         assertThat(rows.get(CID + "|7|SCAN").getSource()).isEqualTo("IOS");
-        assertThat(c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 2)), req("/x", staff(7), APP_UA)).getStatusCode().value()).isEqualTo(409);
-        assertThat(c.agree(new HashMap<>(Map.of("type", "BOGUS", "version", 1)), req("/x", staff(7), APP_UA)).getStatusCode().value()).isEqualTo(400);
+        assertThat(c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 1)), req("/x", staff(7), APP_UA)).getStatusCode().value()).isEqualTo(409);   // the old notice version
+        assertThat(c.agree(new HashMap<>(Map.of("type", "BOGUS", "version", 2)), req("/x", staff(7), APP_UA)).getStatusCode().value()).isEqualTo(400);
 
         // session opened before loginId existed: resolved by its own client id + username
         MockHttpSession old = staff(8); old.removeAttribute(AiConsentService.SESSION_LOGIN_ID);
@@ -346,7 +346,7 @@ class AiConsentD6Test {
         MockHttpSession ntag = staff(12); ntag.setAttribute("ntagCredId", 3);
         MockHttpSession kid = member(13); kid.setAttribute("memberRole", "Child");
         for (MockHttpSession s : List.of(temp, ntag, kid)) assertThat(service.login(req("/x", s, APP_UA))).isEmpty();
-        assertThat(c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 1)), req("/x", kid, APP_UA)).getStatusCode().value()).isEqualTo(403);
+        assertThat(c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 2)), req("/x", kid, APP_UA)).getStatusCode().value()).isEqualTo(403);
     }
 
     @Test @DisplayName("Kids Portal sessions in the app get AI_CONSENT_UNAVAILABLE and never reach the controller")
@@ -469,8 +469,8 @@ class AiConsentD6Test {
     void controllerFlow() {
         AiConsentController c = new AiConsentController(service);
         MockHttpSession s = staff(5);
-        c.agree(new HashMap<>(Map.of("type", "VOICE", "version", 1)), req("/x", s, APP_UA));
-        c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 1)), req("/x", s, APP_UA));
+        c.agree(new HashMap<>(Map.of("type", "VOICE", "version", 2)), req("/x", s, APP_UA));
+        c.agree(new HashMap<>(Map.of("type", "SCAN", "version", 2)), req("/x", s, APP_UA));
         Map<String, Object> st = c.status(req("/x", s, APP_UA)).getBody();
         assertThat(st).containsEntry("app", true).containsEntry("available", true);
         @SuppressWarnings("unchecked") List<Map<String, Object>> n = (List<Map<String, Object>>) st.get("notices");
@@ -553,7 +553,7 @@ class AiConsentD6Test {
         String bi = Files.readString(st.resolve("bank-import.html"));
         assertThat(bi.indexOf("CGP_aiConsent.ensure('SCAN')")).as("asks before the upload").isPositive()
                 .isLessThan(bi.indexOf("fetch('/api/bank-import/scan',"));
-        assertThat(bi).contains("are read by ChurchGeniusPro only — they are never sent to OpenAI").contains("Nothing was uploaded or sent to OpenAI.");
+        assertThat(bi).contains("are read by Church Genius Pro only — they are never sent to OpenAI").contains("Nothing was uploaded or sent to OpenAI.");
 
         // picker opens only after the server stored the answer (no click inside the Agree tap)
         String js = Files.readString(st.resolve("ai-consent.js"));
