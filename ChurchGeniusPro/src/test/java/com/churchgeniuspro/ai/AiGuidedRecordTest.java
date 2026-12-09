@@ -155,7 +155,7 @@ class AiGuidedRecordTest {
         Map<String, Object> m = svc.handle(r, CID, "add an income");
         assertThat(m.get("intent")).isEqualTo("guided.ask");
         assertThat(m.get("asking")).isEqualTo("contributor");
-        assertThat(m.get("choices")).isEqualTo(List.of("Anonymous", "Loose Offering"));
+        assertThat(m.get("choices")).isEqualTo(List.of("Anonymous", "Loose Offering", "No Contributor"));   // 2026-12-08: blank contributor allowed
         assertThat(m.get("missing")).isEqualTo(List.of("contributor", "amount", "fund", "date", "method"));
         m = say(r, "Mark");
         assertThat(m.get("asking")).isEqualTo("contributor");

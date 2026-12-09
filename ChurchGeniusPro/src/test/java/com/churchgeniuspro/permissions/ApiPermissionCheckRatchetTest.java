@@ -111,6 +111,7 @@ class ApiPermissionCheckRatchetTest {
         Map.entry("controller/DonationSettingsController.java", 1),
         Map.entry("controller/AiDataSearchController.java", 2),    // POST /api/ai-search/data + POST /api/ai-search/confirm (AI feature gate, Phase E 2026-10-22)
         Map.entry("controller/VoiceCommandController.java", 1),    // POST /api/ai-assist
+        Map.entry("service/AiSavedQuestionService.java", 1),       // saved questions of the Genius Assistant: the same AI Assistant feature gate as the assistant itself (2026-12-08)
         Map.entry("controller/AiPeopleFilterController.java", 1),  // /api/ai-search/filter + saved-lists share one gate() — AI Assistant feature gate (AI Phase 1, 2026-11-04)
         Map.entry("controller/AiWritingController.java", 1),       // /api/ai/write + /api/ai/forms share one gate() — AI Assistant feature gate (AI Phase 3, 2026-11-04)
         Map.entry("ai/action/AiFinanceTools.java", 2),              // create_income / create_expense mirror POST /api/income|expense's accounting.*.edit guard (guided AI Search, 2026-11-08)

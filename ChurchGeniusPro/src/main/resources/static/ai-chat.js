@@ -195,6 +195,33 @@
       '.ga-submit{height:42px;border-radius:12px;border:none;background:var(--ga-plum);color:#fff;font-weight:700;font-size:14px;padding:0 16px;cursor:pointer;flex-shrink:0;}',
       '.ga-submit:hover:not(:disabled){background:var(--ga-plum-d);}',
       '.ga-submit:disabled{opacity:.55;cursor:default;}',
+      /* 2026-12-08: buttons under the message box (docked panel, tablet overlay, phone sheet); beside it in full screen / page mode */
+      '.ga-actions{display:flex;gap:8px;align-items:flex-end;flex-shrink:0;}',
+      '.ga-sq-btn{width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:5px;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-composer{flex-direction:column;align-items:stretch;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-input{min-height:76px;max-height:180px;width:100%;flex:none;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-actions{flex-wrap:wrap;align-items:center;gap:6px;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-conv{width:42px;padding:0;justify-content:center;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-conv .ga-conv-t{display:none;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-sq-btn{padding:0 8px;font-size:13.5px;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-sq-btn .ga-conv-t{display:inline;}',
+      'html:not(.ga-full) .ga-panel:not(.ga-page) .ga-actions .ga-submit{margin-left:auto;}',
+      /* saved questions */
+      '.ga-saved{border-top:1px solid var(--ga-line);background:#fff;max-height:46%;overflow:auto;padding:10px 12px;flex-shrink:0;}',
+      '.ga-saved[hidden]{display:none;}',
+      'html.ga-full .ga-saved{padding-left:max(16px, calc((100% - 1100px) / 2));padding-right:max(16px, calc((100% - 1100px) / 2));}',
+      '.ga-sq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13px;font-weight:700;color:var(--ga-plum);}',
+      '.ga-sq-x{border:none;background:none;font-size:15px;cursor:pointer;color:#5c5360;min-width:32px;min-height:32px;}',
+      '.ga-sq-empty{font-size:13px;color:#6c5560;padding:6px 0;}',
+      '.ga-sq-row{display:flex;gap:6px;align-items:flex-start;padding:6px 0;border-top:1px solid #f1e9ee;}',
+      '.ga-sq-use{flex:1;min-width:0;text-align:left;border:none;background:none;font:inherit;font-size:13.5px;color:#26232b;cursor:pointer;padding:6px 4px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;}',
+      '.ga-sq-use:hover{background:#f7f1f4;}',
+      '.ga-sq-act{border:1px solid var(--ga-line);background:#fff;border-radius:8px;font-size:12px;padding:6px 9px;cursor:pointer;color:#3b3340;flex-shrink:0;min-height:32px;}',
+      '.ga-sq-act.ga-sq-del{color:#a3261d;}',
+      '.ga-sq-edit{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}',
+      '.ga-sq-edit textarea{width:100%;min-height:64px;border:1.5px solid #dccdd5;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;box-sizing:border-box;resize:vertical;}',
+      '.ga-sq-edit div{display:flex;gap:6px;justify-content:flex-end;}',
+      '.ga-sq-msg{font-size:12px;color:#a3261d;margin-top:4px;}',
       '.ga-hint{font-size:12px;color:#6c5560;padding:6px 14px;background:#fff;border-top:1px solid var(--ga-line);}',
       '.ga-hint[hidden]{display:none;}',
       /* welcome */
@@ -261,12 +288,21 @@
       + '<button type="button" class="ga-pill" id="gaPill" hidden>↓ New message</button>'
       + '<div class="ga-draft" id="gaDraft" hidden><span class="ga-dot" aria-hidden="true"></span><span id="gaDraftText">Draft — not saved yet</span><button type="button" id="gaDraftCancel">Cancel</button></div>'
       + '<div class="ga-hint" id="gaHint" role="status" hidden></div>'
+      + '<div class="ga-saved" id="gaSaved" role="dialog" aria-label="Saved questions" hidden></div>'
       + '<form class="ga-composer" id="gaForm" autocomplete="off">'
       + '<textarea class="ga-input" id="gaInput" rows="1" placeholder="Ask anything…" aria-label="Message to Genius Assistant"></textarea>'
+      // 2026-12-08: the buttons are one group. In the docked panel and on phones they sit in a row UNDER the
+      // message box (so the box gets the full width); in full screen and page mode they stay beside it.
+      + '<div class="ga-actions">'
       + '<button type="button" class="ga-mic" id="gaMic" title="Speak your request" aria-label="Speak your request">🎤</button>'
       + '<button type="button" class="ga-mic ga-conv" id="gaConv" title="Converse mode — talk back and forth; replies are spoken" aria-label="Converse mode" aria-pressed="false">'
       + '<span aria-hidden="true">🗣</span><span class="ga-conv-t">Converse</span></button>'
+      + '<button type="button" class="ga-mic ga-sq-btn" id="gaSavedBtn" title="Saved questions — use one again" aria-label="Saved questions" aria-haspopup="true" aria-expanded="false">'
+      + '<span aria-hidden="true">📑</span><span class="ga-conv-t">Saved</span></button>'
+      + '<button type="button" class="ga-mic ga-sq-btn" id="gaSaveBtn" title="Save what is in the message box to use again" aria-label="Save this question">'
+      + '<span aria-hidden="true">💾</span><span class="ga-conv-t">Save</span></button>'
       + '<button type="submit" class="ga-submit" id="gaSubmit">Submit</button>'
+      + '</div>'
       + '</form>';
     if (pageMode) { host.appendChild(panel); document.documentElement.classList.add('ga-pagemode', 'ga-open'); }
     else {
@@ -283,7 +319,7 @@
       });
       makeFabDraggable(fab);
     }
-    ['gaLog', 'gaInput', 'gaSubmit', 'gaMic', 'gaForm', 'gaStatus', 'gaDraft', 'gaDraftText', 'gaHint', 'gaPill', 'gaMenu', 'gaMenuBtn'].forEach(function (id) { el[id] = document.getElementById(id); });
+    ['gaLog', 'gaInput', 'gaSubmit', 'gaMic', 'gaForm', 'gaStatus', 'gaDraft', 'gaDraftText', 'gaHint', 'gaPill', 'gaMenu', 'gaMenuBtn', 'gaSaved', 'gaSavedBtn', 'gaSaveBtn'].forEach(function (id) { el[id] = document.getElementById(id); });
     el.panel = panel;
     wire();
   }
@@ -392,6 +428,7 @@
       setTimeout(syncMode, 60);
     });
     document.getElementById('gaNew').addEventListener('click', newConversation);
+    wireSaved();
     var cl = document.getElementById('gaClose'); if (cl) cl.addEventListener('click', close);
     var mn = document.getElementById('gaMin'); if (mn) mn.addEventListener('click', minimize);
     var fb = document.getElementById('gaFull'); if (fb) fb.addEventListener('click', function () { setFull(!st.full); });
@@ -503,6 +540,7 @@
     if (pageMode) return;
     st.full = !!on;
     document.documentElement.classList.toggle('ga-full', st.full && document.documentElement.classList.contains('ga-open'));
+    if (el.gaInput) autosize();                          // the message box is taller when the buttons sit under it
     var b = document.getElementById('gaFull');
     if (b) {
       b.setAttribute('aria-pressed', String(st.full));
@@ -825,7 +863,93 @@
   }
 
   /* ───────────────────────────── sending ───────────────────────────── */
-  function autosize() { var t = el.gaInput; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; }
+  /* The message box is taller where the buttons sit under it (docked panel, overlay, phone sheet). */
+  function stacked() { return !pageMode && !document.documentElement.classList.contains('ga-full'); }
+  function autosize() { var t = el.gaInput; t.style.height = 'auto'; t.style.height = Math.min(Math.max(t.scrollHeight, stacked() ? 76 : 0), stacked() ? 180 : 120) + 'px'; }
+
+  /* ───────────────────────────── saved questions (2026-12-08) ─────────────────────────────
+     A login keeps the wording of a question it asks often. Choosing one only puts the text back in the message
+     box — it is NOT sent — so "$500" can be changed to "$200" before Submit. Private to the login; kept on the
+     server (/api/ai-search/saved-questions). */
+  var SQ_URL = '/api/ai-search/saved-questions', sq = { list: [], editing: null, deleting: null, error: '' };
+  function sqCall(method, url, body) {
+    var o = { method: method, credentials: 'same-origin', headers: { 'Accept': 'application/json' } };
+    if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+    return fetch(url, o).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.error || 'That did not work. Please try again.');
+        return d;
+      });
+    });
+  }
+  function sqOpen(show) {
+    el.gaSaved.hidden = !show;
+    el.gaSavedBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    if (!show) { sq.editing = null; sq.deleting = null; sq.error = ''; }
+  }
+  function sqRender() {
+    var h = '<div class="ga-sq-head"><span>Saved questions</span><button type="button" class="ga-sq-x" data-sq="close" aria-label="Close saved questions">✕</button></div>';
+    if (!sq.list.length) h += '<div class="ga-sq-empty">Nothing saved yet. Type a question and press Save to keep it for next time.</div>';
+    sq.list.forEach(function (q) {
+      if (sq.editing === q.id) {
+        h += '<div class="ga-sq-row"><div class="ga-sq-edit"><textarea id="gaSqEdit" maxlength="1000" aria-label="Edit saved question">' + esc(q.question) + '</textarea>'
+          + '<div><button type="button" class="ga-sq-act" data-sq="cancel">Cancel</button><button type="button" class="ga-sq-act" data-sq="update" data-id="' + q.id + '">Save changes</button></div></div></div>';
+      } else if (sq.deleting === q.id) {
+        h += '<div class="ga-sq-row"><span class="ga-sq-use" style="cursor:default;">Delete “' + esc(q.question.length > 70 ? q.question.slice(0, 70) + '…' : q.question) + '”?</span>'
+          + '<button type="button" class="ga-sq-act" data-sq="cancel">No</button><button type="button" class="ga-sq-act ga-sq-del" data-sq="remove" data-id="' + q.id + '">Delete</button></div>';
+      } else {
+        h += '<div class="ga-sq-row"><button type="button" class="ga-sq-use" data-sq="use" data-id="' + q.id + '" title="Put this in the message box">' + esc(q.question) + '</button>'
+          + '<button type="button" class="ga-sq-act" data-sq="edit" data-id="' + q.id + '" aria-label="Edit this saved question">Edit</button>'
+          + '<button type="button" class="ga-sq-act ga-sq-del" data-sq="delete" data-id="' + q.id + '" aria-label="Delete this saved question">Delete</button></div>';
+      }
+    });
+    if (sq.error) h += '<div class="ga-sq-msg" role="alert">' + esc(sq.error) + '</div>';
+    el.gaSaved.innerHTML = h;
+    var ed = document.getElementById('gaSqEdit'); if (ed) { try { ed.focus(); } catch (e) {} }
+  }
+  function sqLoad() {
+    return sqCall('GET', SQ_URL).then(function (d) { sq.list = d.questions || []; sq.error = ''; sqRender(); })
+      .catch(function (e) { sq.list = []; sq.error = e.message; sqRender(); });
+  }
+  function sqFind(id) { for (var i = 0; i < sq.list.length; i++) if (String(sq.list[i].id) === String(id)) return sq.list[i]; return null; }
+  function wireSaved() {
+    if (!el.gaSaved || !el.gaSavedBtn || !el.gaSaveBtn) return;
+    el.gaSavedBtn.addEventListener('click', function () {
+      if (!el.gaSaved.hidden) { sqOpen(false); return; }
+      sqOpen(true); el.gaSaved.innerHTML = '<div class="ga-sq-empty">Loading…</div>'; sqLoad();
+    });
+    el.gaSaveBtn.addEventListener('click', function () {
+      var text = el.gaInput.value.trim();
+      if (!text) { flash('Type a question first, then press Save.'); try { el.gaInput.focus(); } catch (e) {} return; }
+      sqCall('POST', SQ_URL, { question: text })
+        .then(function () { flash('Saved. Find it under Saved.'); if (!el.gaSaved.hidden) sqLoad(); })
+        .catch(function (e) { flash(e.message); });
+    });
+    el.gaSaved.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-sq]'); if (!b) return;
+      var act = b.getAttribute('data-sq'), id = b.getAttribute('data-id'), q = id ? sqFind(id) : null;
+      if (act === 'close') { sqOpen(false); try { el.gaSavedBtn.focus(); } catch (x) {} return; }
+      if (act === 'cancel') { sq.editing = null; sq.deleting = null; sq.error = ''; sqRender(); return; }
+      if (!q) return;
+      if (act === 'use') {                                  // back into the message box, NOT sent — it can be changed first
+        sqOpen(false); el.gaInput.value = q.question; autosize();
+        try { el.gaInput.focus(); el.gaInput.setSelectionRange(q.question.length, q.question.length); } catch (x) {}
+      } else if (act === 'edit') { sq.editing = q.id; sq.deleting = null; sq.error = ''; sqRender(); }
+      else if (act === 'delete') { sq.deleting = q.id; sq.editing = null; sq.error = ''; sqRender(); }
+      else if (act === 'update') {
+        var ed = document.getElementById('gaSqEdit');
+        sqCall('PUT', SQ_URL + '/' + q.id, { question: ed ? ed.value : '' })
+          .then(function () { sq.editing = null; return sqLoad(); })
+          .catch(function (x) { sq.error = x.message; sqRender(); });
+      } else if (act === 'remove') {
+        sqCall('DELETE', SQ_URL + '/' + q.id)
+          .then(function () { sq.deleting = null; return sqLoad(); })
+          .catch(function (x) { sq.error = x.message; sqRender(); });
+      }
+    });
+    el.gaSaved.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); sqOpen(false); try { el.gaSavedBtn.focus(); } catch (x) {} } });
+  }
+
   function send(text) {
     text = String(text || '').trim();
     if (!text || !api) return false;

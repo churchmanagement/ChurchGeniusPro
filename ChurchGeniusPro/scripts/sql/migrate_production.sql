@@ -3269,3 +3269,17 @@ CREATE TABLE IF NOT EXISTS sms_inbox_message (
 );
 CREATE INDEX IF NOT EXISTS idx_sms_inbox_client_phone ON sms_inbox_message (app_client_id, phone_number, created_at);
 CREATE INDEX IF NOT EXISTS idx_sms_inbox_created ON sms_inbox_message (created_at);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-08  Genius Assistant: saved questions (private to each login).
+-- One NEW table. No existing table or row is changed.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS ai_saved_question (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100)  NOT NULL,
+    owner_key     VARCHAR(160)  NOT NULL,
+    question      VARCHAR(1000) NOT NULL,
+    created_at    TIMESTAMP     NOT NULL,
+    updated_at    TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_ai_saved_question_owner ON ai_saved_question (app_client_id, owner_key);

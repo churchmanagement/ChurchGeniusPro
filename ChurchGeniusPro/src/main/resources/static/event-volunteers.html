@@ -197,7 +197,18 @@
       .vol-table th:nth-child(4), .vol-table td:nth-child(4) { display:none; }
       .event-banner { flex-direction:column; gap:6px; }
     }
+    /* 2026-12-08: shown inside the "Volunteer Management" tab of Add / Edit Event (?embed=1) —
+       the same screen without the side menu, top bar, footer, assistant and the links that leave it. */
+    html.cgp-embed .sidebar, html.cgp-embed .topbar, html.cgp-embed #app-footer, html.cgp-embed .app-footer,
+    html.cgp-embed .btn-back, html.cgp-embed .ga-fab, html.cgp-embed .ga-panel, html.cgp-embed .ga-backdrop,
+    html.cgp-embed #aaHost, html.cgp-embed .cgp-skip, html.cgp-embed .bottom-nav, html.cgp-embed .page-header { display:none !important; }
+    html.cgp-embed .main-area { margin-left:0 !important; width:100% !important; }
+    html.cgp-embed .page-content { padding:6px 4px 16px !important; }
+    html.cgp-embed, html.cgp-embed body { background:#fff !important; }
   </style>
+  <script>
+    try { if (new URLSearchParams(window.location.search).get('embed') === '1' && window.self !== window.top) document.documentElement.classList.add('cgp-embed'); } catch (e) {}
+  </script>
 </head>
 <body>
 <div class="app">

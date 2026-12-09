@@ -287,7 +287,7 @@ public class AiGuidedRecordService {
                 if (NO.matcher(q).matches() || t.toLowerCase(Locale.ROOT).contains("another")) {
                     d.pendingGuest = null;
                     if (d.batch) { d.contributorPrompt = null; return advance(req, session, d); }
-                    return ask(session, d, "contributor", contributorQuestion(), List.of("Anonymous", "Loose Offering"));
+                    return ask(session, d, "contributor", contributorQuestion(), SINGLE_CONTRIBUTOR_CHOICES);
                 }
                 d.pendingGuest = null;
                 if (contributor(d, t)) return advance(req, session, d);
@@ -330,7 +330,8 @@ public class AiGuidedRecordService {
         if ("contributor".equals(asked) && d.kind == Kind.INCOME && d.memberId == null && d.guestName == null && d.pendingGuest == null && d.choiceIds == null) {
             // the answer is the name (anything else the reply carried — "$50", "today" — was taken above)
             String name = t.replaceAll("\\$\\s*\\d[\\d,]*(?:\\.\\d{1,2})?", " ").replaceAll("(?i)\\b(today|yesterday)\\b", " ").replaceAll("[,;]+", " ").replaceAll("\\s+", " ").trim();
-            filled |= contributor(d, name);
+            if (BLANK_CONTRIBUTOR.matcher(name.replaceAll("[.!]+$", "").trim()).matches()) { setNoContributor(d); filled = true; }
+            else filled |= contributor(d, name);
         }
         if (!filled && llmFallback) filled = llmFill(d, q, today, asked);
         // 2026-11-09: an answer to "What is the amount?" with no valid number is said to be invalid — never guessed
@@ -544,7 +545,7 @@ public class AiGuidedRecordService {
                     if (h == null) return false;
                     d.memberId = h.id(); d.contributorLabel = h.label(); d.guestName = null; d.noContributor = false; d.contributorPrompt = null;
                 } else if (picked.equalsIgnoreCase("Anonymous") || picked.equalsIgnoreCase("Loose Offering")) setGuest(d, picked);
-                else if (d.batch && picked.equalsIgnoreCase(NO_CONTRIBUTOR)) { d.noContributor = true; d.memberId = null; d.guestName = null; d.contributorLabel = "No contributor"; d.contributorPrompt = null; }
+                else if (picked.equalsIgnoreCase(NO_CONTRIBUTOR)) { d.noContributor = true; d.memberId = null; d.guestName = null; d.contributorLabel = "No contributor"; d.contributorPrompt = null; }
                 else if (d.batch && picked.equalsIgnoreCase(SELECT_MEMBER)) { d.contributorPrompt = "member"; }
                 else if (d.batch && picked.equalsIgnoreCase(ENTER_GUEST)) { d.contributorPrompt = "guest"; }
                 else return false;
@@ -662,7 +663,8 @@ public class AiGuidedRecordService {
     }
 
     private String contributorQuestion() {
-        return "Who is the income from? Give a member's name, or a guest name (Anonymous and Loose Offering are fine).";
+        return "Who is the income from? Give a member's name, or a guest name (Anonymous and Loose Offering are fine). "
+             + "Choose No Contributor to leave it blank.";
     }
 
     /**
@@ -718,7 +720,7 @@ public class AiGuidedRecordService {
                         m.put("question", "Who should be recorded as the contributor? You can type a member's name or a guest name, or choose one of these:");
                         return m;
                     }
-                    return ask(session, d, f, contributorQuestion(), List.of("Anonymous", "Loose Offering"));
+                    return ask(session, d, f, contributorQuestion(), SINGLE_CONTRIBUTOR_CHOICES);
                 }
                 case "category" -> {
                     List<String> names = labels(lookup.expenseCategories(d.clientId));
@@ -910,6 +912,18 @@ public class AiGuidedRecordService {
     // ── one item of a "several donations" conversation (2026-11-20) ────────────
 
     static final String NO_CONTRIBUTOR = "No Contributor", SELECT_MEMBER = "Select a Member", ENTER_GUEST = "Enter a Guest Name";
+
+    /** 2026-12-08: a single income may leave the contributor blank, as several incomes at once already could. */
+    static final List<String> SINGLE_CONTRIBUTOR_CHOICES = List.of("Anonymous", "Loose Offering", NO_CONTRIBUTOR);
+
+    /** A typed answer that means "leave the contributor blank". */
+    static final Pattern BLANK_CONTRIBUTOR = Pattern.compile(
+            "(?i)^(?:none|blank|empty|nobody|no one|no[- ]?contributor|leave (?:it |this |that |the contributor )?(?:blank|empty)|keep (?:it |this )?blank|skip|n/?a)$");
+
+    static void setNoContributor(Draft d) {
+        d.noContributor = true; d.memberId = null; d.guestName = null; d.pendingGuest = null;
+        d.contributorLabel = "No contributor"; d.contributorPrompt = null;
+    }
 
     /** "Last Sunday (Nov 15)" and "Today (Fri, Nov 20)"; on a Sunday, today comes first. */
     static List<String> dateChoices(LocalDate today) {

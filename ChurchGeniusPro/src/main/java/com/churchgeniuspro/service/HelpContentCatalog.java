@@ -391,6 +391,8 @@ public class HelpContentCatalog {
           + "It can navigate (\"Go to Payroll\"), answer data questions (\"What was the income last month?\"), give report totals for a period with a link to the pre-filled report, and create a one-time meeting after you confirm the draft. "
           + "Lists show the first 20 rows. Answers follow the same role, permission and plan rules as the pages. On Income, Expense and Meeting screens the AI can also fill the form from a sentence. "
           + "The conversation follows you from page to page in the same browser tab and is cleared when the tab closes or someone else signs in. "
+          + "Saved questions: press 💾 Save to keep what is in the message box (for example \"Record an income of $500 for Sunday offerings\"); press 📑 Saved to see your list, click one to put it back in the message box, change it if you like, then Submit. Edit and Delete are beside each saved question. They are private to your login (50 at most). "
+          + "When recording a single income you can choose No Contributor (or type \"leave blank\") to save it without a contributor. "
           + "Staff have the AI Assistant permission unless it is unticked; Member Portal logins need it ticked; Kids Portal logins never have it. Voice and Converse can be limited by the church's plan and need microphone access in a recent Chrome, Edge or Safari.",
             list("Type a question in the ✨ bar and press Enter.",
                  "Click 🎤 to speak, or 🗣 to have a conversation.",

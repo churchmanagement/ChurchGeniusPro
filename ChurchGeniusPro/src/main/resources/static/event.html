@@ -91,6 +91,9 @@
     .sub-section:last-child { margin-bottom: 0; }
     /* Phase 7 — step-by-step creation (event-wizard.js) */
     .wiz-hidden { display: none !important; }
+    /* 2026-12-08: buttons.css gives every .btn-save / .btn-clear "display:inline-flex !important", which beat the
+       hidden attribute and the wizard's inline display:none — Back, Next and Save all showed on every step. */
+    .action-bar button[hidden], .action-bar .wiz-off, #evVolTab[hidden], #evVolNeedSave[hidden], #evVolFrame[hidden] { display: none !important; }
     .wiz-bar { display: flex; gap: 6px; margin-bottom: 20px; }
     .wiz-bar[hidden], .wiz-review[hidden] { display: none; }
     .wiz-step { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; background: #f6f6f9; border: 1px solid #e3e4ec; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 600; color: #555a6e; cursor: pointer; text-align: left; }
@@ -718,6 +721,18 @@
           <!-- Phase 7: summary shown on the last step, before Save -->
           <div class="wiz-review" id="wizReview" hidden></div>
 
+          <!-- 2026-12-08: step 5, optional — the existing Volunteers screen for this event, shown in a tab.
+               Volunteers belong to a SAVED event, so a new event is saved first. event-wizard.js drives it. -->
+          <div class="vol-tab sub-section" id="evVolTab" hidden>
+            <div class="sub-section-title">Volunteer Management <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#6b6b6b;">— optional</span></div>
+            <div id="evVolNeedSave" hidden>
+              <p style="font-size:14px;color:#444;line-height:1.5;margin-bottom:12px;">Volunteers are added to a saved event. Save the event first, then choose roles and assign people here. You can also skip this and add volunteers later from the Events page.</p>
+              <button class="btn-save" type="button" id="evVolSaveFirst" onclick="CGP_eventWizard.saveThenVolunteers()">Save event and add volunteers</button>
+            </div>
+            <iframe id="evVolFrame" title="Volunteer Management for this event" hidden
+                    style="width:100%;height:72vh;min-height:520px;border:1px solid #eef0f8;border-radius:10px;background:#fff;"></iframe>
+          </div>
+
         </div><!-- /.form-card-body -->
         <div class="action-bar">
           <button class="wiz-toggle" id="wizToggle" type="button" onclick="CGP_eventWizard.toggle()" hidden>Show all on one page</button>
@@ -725,6 +740,7 @@
           <button class="btn-clear" id="wizBack" type="button" onclick="CGP_eventWizard.back()" hidden>← Back</button>
           <button class="btn-save" id="wizNext" type="button" onclick="CGP_eventWizard.next()" hidden>Next →</button>
           <button class="btn-save" id="saveBtn" type="button" onclick="saveEvent()">Save Event</button>
+          <button class="btn-clear" id="saveVolBtn" type="button" onclick="CGP_eventWizard.saveThenVolunteers()" hidden>Save and add volunteers</button>
         </div>
 
         <!-- Shown after an event is created. Reminders are a separate, deliberate
@@ -1889,6 +1905,7 @@
       });
       if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Event'; }
       if (d.id) {
+        window.CGP_eventSavedAt = Date.now();   // read by "Save and add volunteers" (event-wizard.js)
         const isNew = !editingId || editingId !== d.id;
         editingId = d.id;
         wizSync();          // saved: from here it is an edit, shown on one page
@@ -2114,6 +2131,20 @@ window.CGP_PAGE = { activePage: 'general/events', openSection: 'general', pageTi
 <script src="/session.js"></script>
 <script src="/ai-write.js"></script>
 <script src="/event-wizard.js"></script>
+<script>
+  /* 2026-12-08: may this login open the Volunteers screen (role, permission and plan)? Asked once, by loading
+     that screen's page; the wizard then offers the optional "Volunteers" tab. A read only. */
+  (function () {
+    try {
+      fetch('/event-volunteers?eventId=0&embed=1', { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (html) {
+          var ok = html.indexOf('Volunteer Management') !== -1 && html.indexOf('cgp-embed') !== -1;
+          if (ok && window.CGP_eventWizard && window.CGP_eventWizard.allowVolunteers) window.CGP_eventWizard.allowVolunteers(true);
+        }).catch(function () { /* the tab is simply not offered */ });
+    } catch (e) { /* not offered */ }
+  })();
+</script>
 <script>
   /* AI Phase 3 — describe-to-build (POST /api/ai/forms/draft). The draft is shown first; "Fill the form" copies the
      validated values into the fields and the questions (plain text) into the note; the user still saves. */

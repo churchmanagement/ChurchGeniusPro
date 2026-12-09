@@ -436,12 +436,13 @@ class AiGuidedBatchTest {
         // the single guided income is unchanged: its own questions, choices and button
         MockHttpServletRequest s = req("Accountant");
         Map<String, Object> m = records.handle(s, CID, "Add an income of $50 to Tithe by cash");
-        assertThat(ans(m)).isEqualTo("Who is the income from? Give a member's name, or a guest name (Anonymous and Loose Offering are fine).");
-        assertThat(choices(m)).containsExactly("Anonymous", "Loose Offering");
+        // 2026-12-08: a single income may now leave the contributor blank as well (owner request)
+        assertThat(ans(m)).isEqualTo("Who is the income from? Give a member's name, or a guest name (Anonymous and Loose Offering are fine). Choose No Contributor to leave it blank.");
+        assertThat(choices(m)).containsExactly("Anonymous", "Loose Offering", "No Contributor");
+        // 2026-12-08 (owner request): 'No Contributor' is accepted for a single income too — no member lookup, straight on
         m = records.handle(same(s), CID, "No Contributor");
-        assertThat(ans(m)).as("'No Contributor' is offered only in the several-donations conversation").contains("I couldn't find a member called");
-        m = records.handle(same(s), CID, "No, choose another name"); m = records.handle(same(s), CID, "Anonymous");
-        assertThat(ans(m)).isEqualTo("What date should I record? (for example today, yesterday or Nov 3)");
+        assertThat(ans(m)).as("a single income may leave the contributor blank").doesNotContain("I couldn't find a member called")
+                .isEqualTo("What date should I record? (for example today, yesterday or Nov 3)");
         assertThat(choices(m)).containsExactly("Today"); assertThat(m.get("dateInput")).isNull();
         m = records.handle(same(s), CID, "Today");
         assertThat(choices(m)).containsExactly("Add a reference number", "Add notes", "Skip and review");

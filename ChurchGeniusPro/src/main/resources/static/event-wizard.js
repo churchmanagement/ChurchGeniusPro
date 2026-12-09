@@ -24,6 +24,30 @@
   var current = 1;
   var copyOfName = null;
 
+  /* 2026-12-08 — step 5, "Volunteers" (optional). It is not a form step: it shows the existing Volunteers
+   * screen for this event in a tab. Offered only to logins that can open that screen (role, permission and
+   * plan are checked by event.html, which asks the server for that screen once). Volunteers belong to a SAVED event:
+   *   - new event  -> step 4 offers "Save and add volunteers"; the tab asks to save first;
+   *   - editing    -> two tabs, "Event details" and "Volunteers".                                  */
+  var VOL_STEP = 5;
+  var volAllowed = false;      // may this login open /event-volunteers?
+  var volOpen = false;         // the Volunteers tab is showing
+  var volFrameFor = null;      // event id the frame is loaded for
+  function currentEventId() {
+    try { return typeof editingId !== 'undefined' && editingId != null ? editingId : null; } catch (e) { return null; }
+  }
+  function showVolunteers(on) {
+    volOpen = !!on && volAllowed;
+    render();
+    if (volOpen) { var card = document.querySelector('.form-card'); if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' }); }
+  }
+  /** Saves the event through the ordinary saveEvent(), then opens the Volunteers tab if the save succeeded. */
+  async function saveThenVolunteers() {
+    var before = window.CGP_eventSavedAt || 0;
+    await saveEvent();
+    if ((window.CGP_eventSavedAt || 0) > before && currentEventId() != null) showVolunteers(true);
+  }
+
   function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -68,6 +92,15 @@
   }
 
   function go(n) {
+    if (n === VOL_STEP) {                                  // optional tab, not a form step
+      if (!volAllowed) return;
+      var stop = firstBlocked(STEPS.length + 1);
+      if (stop && !isEditing()) { volOpen = false; current = stop; render(); showFeedback(stepProblem(stop), 'error'); return; }
+      showFeedback('', '');
+      showVolunteers(true);
+      return;
+    }
+    volOpen = false;
     if (n > current) {
       var blocked = firstBlocked(n);
       if (blocked) {
@@ -116,30 +149,57 @@
     var on = active();
     var bar = $('wizBar'), review = $('wizReview');
     var back = $('wizBack'), next = $('wizNext'), save = $('saveBtn'), toggle = $('wizToggle');
+    var editing = isEditing(), vol = volOpen && volAllowed;
+    var eid = currentEventId();
     document.querySelectorAll('[data-wiz-step]').forEach(function (sec) {
       var n = parseInt(sec.getAttribute('data-wiz-step'), 10);
-      sec.classList.toggle('wiz-hidden', on && n !== current);
+      sec.classList.toggle('wiz-hidden', vol || (on && n !== current));
     });
+    // The Volunteers tab: the existing screen for this event, or "save first" for an event not saved yet.
+    var volTab = $('evVolTab'), volFrame = $('evVolFrame'), volNeed = $('evVolNeedSave');
+    if (volTab) {
+      volTab.hidden = !vol;
+      if (vol) {
+        if (volNeed) volNeed.hidden = eid != null;
+        if (volFrame) {
+          volFrame.hidden = eid == null;
+          if (eid != null && volFrameFor !== eid) { volFrameFor = eid; volFrame.src = '/event-volunteers?eventId=' + encodeURIComponent(eid) + '&embed=1'; }
+        }
+      }
+    }
+    if (eid == null) volFrameFor = null;
     if (bar) {
-      bar.hidden = !on;
+      // New event: the four steps (+ Volunteers). Editing: two tabs, only when Volunteers is available.
+      var showBar = on || (editing && volAllowed);
+      bar.hidden = !showBar;
       if (on) {
         bar.innerHTML = STEPS.map(function (s) {
-          var cls = 'wiz-step' + (s.n === current ? ' is-current' : (s.n < current ? ' is-done' : ''));
+          var cur = !vol && s.n === current;
+          var cls = 'wiz-step' + (cur ? ' is-current' : (s.n < current || vol ? ' is-done' : ''));
           return '<button type="button" class="' + cls + '" onclick="CGP_eventWizard.go(' + s.n + ')"' +
-            (s.n === current ? ' aria-current="step"' : '') + '>' +
-            '<span class="wiz-num">' + (s.n < current ? '✓' : s.n) + '</span>' +
+            (cur ? ' aria-current="step"' : '') + '>' +
+            '<span class="wiz-num">' + (s.n < current || vol ? '✓' : s.n) + '</span>' +
             '<span class="wiz-lbl">' + s.label + '</span></button>';
-        }).join('');
+        }).join('') + (volAllowed ? volStepHtml(vol) : '');
+      } else if (showBar) {
+        bar.innerHTML = '<button type="button" class="wiz-step' + (vol ? ' is-done' : ' is-current') + '" onclick="CGP_eventWizard.details()"' + (vol ? '' : ' aria-current="step"') + '>'
+          + '<span class="wiz-num">✎</span><span class="wiz-lbl">Event details</span></button>' + volStepHtml(vol);
       }
     }
     var last = current === STEPS.length;
     if (review) {
-      review.hidden = !(on && last);
-      if (on && last) review.innerHTML = summaryHtml();
+      review.hidden = !(on && last) || vol;
+      if (on && last && !vol) review.innerHTML = summaryHtml();
     }
-    if (back) back.hidden = !on || current === 1;
-    if (next) next.hidden = !on || last;
-    if (save) save.style.display = (on && !last) ? 'none' : '';
+    if (back) back.hidden = !on || current === 1 || vol;
+    if (next) next.hidden = !on || last || vol;
+    if (save) {
+      var hideSave = vol || (on && !last);
+      save.style.display = hideSave ? 'none' : '';
+      save.classList.toggle('wiz-off', hideSave);          // buttons.css forces display with !important; the class wins
+    }
+    var saveVol = $('saveVolBtn');
+    if (saveVol) saveVol.hidden = !(volAllowed && !vol && !editing && (!on || last));   // new event, ready to save: save and go on to volunteers
     if (toggle) {
       toggle.hidden = isEditing();
       toggle.textContent = prefOff() ? 'Use step-by-step' : 'Show all on one page';
@@ -148,16 +208,23 @@
     if (title) title.textContent = isEditing() ? 'Edit Event' : (copyOfName ? 'Duplicate Event' : 'Add Event');
   }
 
+  function volStepHtml(vol) {
+    return '<button type="button" class="wiz-step' + (vol ? ' is-current' : '') + '" onclick="CGP_eventWizard.go(' + VOL_STEP + ')"' + (vol ? ' aria-current="step"' : '')
+      + ' title="Optional — choose roles and assign volunteers for this event">'
+      + '<span class="wiz-num">' + VOL_STEP + '</span><span class="wiz-lbl">Volunteers <span style="font-weight:400;opacity:.8;">(optional)</span></span></button>';
+  }
+
   /** Called by event.html whenever the form changes between new / edit. */
   function sync(opts) {
     if (opts && opts.reset) { current = 1; copyOfName = null; }
+    volOpen = false;                       // a different event, or a fresh form: start on the details
     if (isEditing()) copyOfName = null;
     render();
   }
 
   function togglePref() {
     setPref(!prefOff());
-    current = 1;
+    current = 1; volOpen = false;
     render();
   }
 
@@ -204,6 +271,9 @@
 
   window.CGP_eventWizard = { go: go, next: function () { go(current + 1); }, back: function () { go(current - 1); },
                              sync: sync, toggle: togglePref, startCopy: startCopy, stepProblem: stepProblem,
+                             details: function () { showVolunteers(false); }, saveThenVolunteers: saveThenVolunteers,
+                             volunteers: function () { return { allowed: volAllowed, open: volOpen }; },
+                             allowVolunteers: function (on) { volAllowed = !!on; if (!volAllowed) volOpen = false; render(); },
                              current: function () { return current; }, active: active };
 
   render();
