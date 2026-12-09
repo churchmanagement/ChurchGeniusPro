@@ -46,6 +46,27 @@
   if (z === 1) return;
   document.documentElement.style.zoom = String(z);
 
+  // 2026-12-08 fix: not every browser enlarges vh / vw under CSS zoom. Where it does not, dividing
+  // them made every full-height page stop at about three-quarters of the window. So measure first:
+  // a 100vh box against a box pinned to the top and bottom of the window. Only when the 100vh box
+  // comes out taller is the correction below needed.
+  function vhGrowsWithZoom() {
+    try {
+      var host = document.body || document.documentElement;
+      var pinned = document.createElement('div'), tall = document.createElement('div');
+      pinned.style.cssText = 'position:fixed;top:0;bottom:0;left:0;width:1px;visibility:hidden;pointer-events:none;';
+      tall.style.cssText = 'position:fixed;top:0;left:0;width:1px;visibility:hidden;pointer-events:none;';
+      tall.style.height = '100vh';
+      host.appendChild(pinned); host.appendChild(tall);
+      var a = pinned.getBoundingClientRect().height, b = tall.getBoundingClientRect().height;
+      host.removeChild(pinned); host.removeChild(tall);
+      if (!(a > 0) || !(b > 0)) return true;          // cannot tell: keep the behaviour this shipped with
+      return b > a * 1.05;
+    } catch (e) { return true; }
+  }
+  window.CGP_vhGrowsWithZoom = vhGrowsWithZoom;
+  if (!vhGrowsWithZoom()) return;
+
   var UNIT = /(\d*\.?\d+)(dvh|svh|lvh|vh|vw)\b/g;
   // Each rule is rewritten once: the browser simplifies calc(90vh / 1.3) to a plain
   // vh number, so a second pass could not tell it had already been divided.
