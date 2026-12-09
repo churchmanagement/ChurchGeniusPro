@@ -446,6 +446,17 @@ public class DemoAccessService {
             log.warn("DemoAccessService: could not read soft-deleted tenants — {}", e.getMessage());
         }
 
+        // The church ACCOUNT behind each login (2026-12-08): a login's own window can read
+        // "ACTIVE" while the church's subscription has ended, and sign-in refuses it. Read-only;
+        // if it cannot be read the rows are simply returned without the account fields.
+        Map<String, com.churchgeniuspro.util.AccountStanding> accounts = new HashMap<>();
+        try {
+            accounts = com.churchgeniuspro.util.AccountStanding.load(jdbc, DEMO_PREFIX, TRIAL_PREFIX);
+        } catch (Exception e) {
+            log.warn("DemoAccessService: could not read account standing — {}", e.getMessage());
+        }
+        java.time.LocalDate today = com.churchgeniuspro.util.AppClock.today();
+
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> r : allDemoLogins()) {
             Integer signupId = r.get("signup_id") == null ? null
@@ -470,6 +481,12 @@ public class DemoAccessService {
             // shipped; it is created on first sign-in, so report it as such rather
             // than implying it is unrestricted.
             row.put("status",     w == null ? "PENDING" : w.getStatus());
+            com.churchgeniuspro.util.AccountStanding account = accounts.get(tenant);
+            com.churchgeniuspro.util.AccountStanding.describe(row, account, today);
+            row.put("effectiveStatus", com.churchgeniuspro.util.AccountStanding.effectiveStatus(
+                    w == null ? "PENDING" : w.getStatus(), account, today));
+            java.time.LocalDate realEnd = com.churchgeniuspro.util.AccountStanding.effectiveEnd(w == null ? null : w.getEndDate(), account);
+            row.put("effectiveEndDate", realEnd == null ? null : realEnd.toString());
             row.put("agreementAccepted", w != null && w.isAgreementAccepted());
             row.put("agreementAcceptedAt",
                     w == null || w.getAgreementAcceptedAt() == null ? null

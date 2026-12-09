@@ -319,8 +319,26 @@ public class TrialRegistrationLinkService {
         List<TrialRegistrationLink> rows = deleted
                 ? repo.findByDeletedAtIsNotNullOrderByIdDesc()
                 : repo.findByDeletedAtIsNullOrderByIdDesc();
-        return rows.stream().map(this::toRow).toList();
+        // The account each used link created (2026-12-08): its real subscription end date and
+        // state, so "USED · 60-day trial" is not mistaken for the account's standing. Read-only.
+        java.util.Map<String, com.churchgeniuspro.util.AccountStanding> accounts = new java.util.HashMap<>();
+        try {
+            if (jdbc != null) accounts = com.churchgeniuspro.util.AccountStanding.load(jdbc, "TRIAL-");
+        } catch (Exception e) { /* rows are returned without the account fields */ }
+        java.time.LocalDate today = com.churchgeniuspro.util.AppClock.today();
+        List<Map<String, Object>> out = new java.util.ArrayList<>();
+        for (TrialRegistrationLink link : rows) {
+            Map<String, Object> m = new LinkedHashMap<>(toRow(link));
+            if (link.getUsedClientId() != null)
+                com.churchgeniuspro.util.AccountStanding.describe(m, accounts.get(link.getUsedClientId()), today);
+            out.add(m);
+        }
+        return out;
     }
+
+    /** Optional, field-injected so every existing construction site is unchanged. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public Map<String, Object> toRow(TrialRegistrationLink link) {
         Map<String, Object> m = new LinkedHashMap<>();

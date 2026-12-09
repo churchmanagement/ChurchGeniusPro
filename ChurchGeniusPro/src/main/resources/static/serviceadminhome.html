@@ -5223,6 +5223,37 @@
     return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
   }
+  /* The church ACCOUNT behind a login (2026-12-08). A login's own window can say ACTIVE while the
+     church's subscription has ended and sign-in refuses it; these show what is really true. */
+  var DR_ACCOUNT_WORD = { EXPIRED: 'expired', INACTIVE: 'inactive', DELETED: 'deleted' };
+  function drAccountLine(r) {
+    if (!r.accountState) return '';
+    var ok = r.accountState === 'ACTIVE';
+    var text = 'Church account: ' + (ok ? 'active' : DR_ACCOUNT_WORD[r.accountState] || r.accountState.toLowerCase())
+      + (r.accountEndDate ? (r.accountState === 'EXPIRED' ? ' on ' : ' · ends ') + r.accountEndDate : ' · no end date');
+    return '<span title="The subscription on the church account (Registered Clients). Every login in this church stops working when it ends, whatever the login rows say." '
+      + 'style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;'
+      + (ok ? 'background:#e8f5e9;color:#2e7d32;' : 'background:#ffebee;color:#c62828;') + '">' + drEsc(text) + '</span>'
+      + (ok ? '' : '<span style="font-size:11px;color:#a3261d;">No login in this church can sign in. Change the end date or status under Registered Clients.</span>');
+  }
+  function drRealStatus(r) {
+    var eff = r.effectiveStatus || r.status;
+    if (eff && eff.indexOf('CHURCH_') === 0) {
+      var word = DR_ACCOUNT_WORD[eff.substring(7)] || 'not active';
+      return '<span title="This login\'s own access is ' + drEsc(String(r.status || '').toLowerCase()) + ', but the church account is ' + word + ', so it cannot sign in." '
+        + 'style="background:#ffebee;color:#c62828;font-size:10px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;">CANNOT SIGN IN · church ' + word
+        + (eff === 'CHURCH_EXPIRED' && r.accountEndDate ? ' ' + drEsc(r.accountEndDate) : '') + '</span>';
+    }
+    return drBadge(r.status);
+  }
+  function drRealEnd(r) {
+    var real = r.effectiveEndDate || r.endDate;
+    if (!real) return '—';
+    if (r.endDate && real !== r.endDate)
+      return '<b>' + drEsc(real) + '</b><div style="font-size:10px;color:#6b6b6b;" title="The login\'s own window runs longer than the church account.">login window to ' + drEsc(r.endDate) + '</div>';
+    return drEsc(real);
+  }
+
   function drBadge(status) {
     var map = { ACTIVE:  ['#e8f5e9','#2e7d32'], EXPIRED: ['#ffebee','#c62828'],
                 BLOCKED: ['#fff3e0','#e65100'], PENDING: ['#eceff1','#546e7a'] };
@@ -5277,6 +5308,7 @@
       var rows = byClient[cid], first = rows[0];
       var head = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px;">'
         + '<span style="font-size:13px;font-weight:700;color:#333;">' + drEsc(cid) + '</span>'
+        + drAccountLine(first)
         + drToggle(first.allowSms, 'SMS') + drToggle(first.allowEmail, 'Email')
         + '<span style="font-size:11px;color:#6b6b6b;">Reminders: ' + drEsc(first.reminderDays || '10,5,1') + ' days before</span>'
         + '<button class="btn-primary" style="font-size:10px;padding:3px 9px;background:#f0f0f0;color:#444;" '
@@ -5342,8 +5374,8 @@
                              td(drEsc(r.role)), td(drEsc(r.memberName)),
                              td('<code>' + drEsc(r.username) + '</code>'),
                              td('<code>' + drEsc(r.password) + '</code>'),
-                             td(drEsc(r.startDate || '—')), td(drEsc(r.endDate || '—')),
-                             td(drBadge(r.status)), td(acts)].join('') + '</tr>';
+                             td(drEsc(r.startDate || '—')), td(drRealEnd(r)),
+                             td(drRealStatus(r)), td(acts)].join('') + '</tr>';
           }).join('')
         + '</tbody></table></div>';
     }).join('');
@@ -5460,7 +5492,12 @@
 
   async function drReset(accessId) {
     var r = DR_ROLES.filter(function(x){ return x.accessId === accessId; })[0] || {};
-    if (!confirm('Reset the login for ' + (r.role || 'this role') + ' (' + (r.username || '') + ')?\n\n'
+    var acctWarn = (r.accountState && r.accountState !== 'ACTIVE')
+      ? 'WARNING: the church account is ' + (DR_ACCOUNT_WORD[r.accountState] || 'not active')
+        + (r.accountEndDate ? ' (end date ' + r.accountEndDate + ')' : '') + '.\n'
+        + 'A reset alone will NOT let this login sign in. Change the church account under Registered Clients as well.\n\n'
+      : '';
+    if (!confirm(acctWarn + 'Reset the login for ' + (r.role || 'this role') + ' (' + (r.username || '') + ')?\n\n'
       + 'A new username and password are issued and access runs ' + TRIAL_DAYS + ' days from today.\n'
       + 'The role, member name and Client ID stay the same.\n\n'
       + 'Demo DATA is not changed — it belongs to the whole tenant and is shared with its other roles.')) return;
@@ -6541,6 +6578,12 @@
               ? '<div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">'
                 + '<code style="font-size:11px;background:#f4eef1;padding:1px 6px;border-radius:4px;">'
                 + esc(x.usedClientId) + '</code>'
+                + (x.accountState
+                    ? '<span title="The subscription on the account this link created (Registered Clients)." style="font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px;'
+                      + (x.accountState === 'ACTIVE' ? 'background:#e8f5e9;color:#2e7d32;' : 'background:#ffebee;color:#c62828;') + '">Account '
+                      + esc(({ ACTIVE: 'active', EXPIRED: 'expired', INACTIVE: 'inactive', DELETED: 'deleted' })[x.accountState] || x.accountState)
+                      + (x.accountEndDate ? (x.accountState === 'EXPIRED' ? ' on ' : ' · ends ') + esc(x.accountEndDate) : '') + '</span>'
+                    : '')
                 + (TL_DELETED_VIEW ? '' : trialAiVoiceButtons(x.usedClientId))
                 + '</div>'
               : '';
