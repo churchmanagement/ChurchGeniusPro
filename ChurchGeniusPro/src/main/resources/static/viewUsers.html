@@ -1783,6 +1783,7 @@
         { key: 'general.emailsettings', label: 'Email Settings', standalone: true },
         { key: 'general.reminders',     label: 'Reminders',      standalone: true },
         { key: 'general.textinbox',     label: 'Text inbox',     standalone: true },
+        { key: 'general.outreach',      label: 'Outreach & Missions', standalone: true },
       ]
     },
     // ── 9. Activity Corner ───────────────────────────────────────────────────
@@ -1899,7 +1900,7 @@
 
   /* ── Keys on by default for Admin and SuperAdmin only (2026-12-08, Text inbox).
        Mirrored server-side by RolePermissionDefaults.ADMIN_DEFAULT_KEYS. ── */
-  const ADMIN_DEFAULT_KEYS = ['general.textinbox'];
+  const ADMIN_DEFAULT_KEYS = ['general.textinbox', 'general.outreach'];
   function adminDefaultOff(role, key) {
     return ADMIN_DEFAULT_KEYS.includes(key) && role !== 'Admin' && role !== 'SuperAdmin';
   }

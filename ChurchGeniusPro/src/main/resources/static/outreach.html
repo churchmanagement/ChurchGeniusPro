@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <script src="/cgp-api.js"></script>
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#673147" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <title>Outreach &amp; Missions — Church Genius Pro</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{height:100%;}
+    button{cursor:pointer;font-family:inherit;border:none;background:none;}   /* the side menu's buttons rely on this reset, as on every other page */
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f6fa;color:#333;}
+    .om-title{font-size:22px;font-weight:700;color:#673147;}
+    .om-sub{font-size:13px;color:#6b6b6b;margin:4px 0 14px;max-width:820px;line-height:1.45;}
+    .om-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:2px solid #eadfe5;}
+    .om-tab{min-height:44px;padding:10px 16px;font-size:14px;font-weight:600;color:#6b6b6b;border-radius:8px 8px 0 0;border:2px solid transparent;border-bottom:none;margin-bottom:-2px;}
+    .om-tab:hover{color:#673147;background:#fbf6f8;}
+    .om-tab[aria-selected="true"]{color:#673147;background:#fff;border-color:#eadfe5;}
+    .om-tab:focus-visible,.om-btn:focus-visible,.om-link:focus-visible{outline:2px solid #673147;outline-offset:2px;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:16px 18px;margin-bottom:16px;}
+    .om-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;}
+    .om-bar .grow{flex:1;}
+    .om-field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:#555;}
+    .om-field input,.om-field select,.om-field textarea{min-height:42px;padding:8px 10px;border:1.5px solid #dcdce3;border-radius:7px;font-size:14px;font-family:inherit;color:#222;background:#fff;font-weight:400;}
+    .om-field textarea{min-height:70px;resize:vertical;}
+    .om-field input:focus,.om-field select:focus,.om-field textarea:focus{border-color:#673147;box-shadow:0 0 0 3px rgba(103,49,71,.1);outline:none;}
+    .om-field small{font-weight:400;color:#6b6b6b;font-size:12px;line-height:1.35;}
+    .om-btn{min-height:42px;padding:9px 18px;border-radius:7px;font-size:14px;font-weight:600;border:1.5px solid #673147;background:#673147;color:#fff;}
+    .om-btn.ghost{background:#fff;color:#673147;}
+    .om-btn.small{min-height:36px;padding:6px 12px;font-size:13px;}
+    .om-btn:disabled{opacity:.55;cursor:default;}
+    .om-link{color:#673147;font-weight:600;font-size:13px;padding:6px 8px;min-height:36px;border-radius:6px;}
+    .om-link:hover{background:#fbf6f8;}
+    .om-link.danger{color:#b3261e;}
+    .om-chips{display:flex;gap:6px;flex-wrap:wrap;}
+    .om-chip{min-height:36px;padding:6px 12px;border-radius:18px;border:1.5px solid #dcdce3;background:#fff;font-size:13px;font-weight:600;color:#555;}
+    .om-chip:hover{border-color:#673147;color:#673147;}
+    .om-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;}
+    .om-stat{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:14px 16px;}
+    .om-stat b{display:block;font-size:24px;color:#673147;line-height:1.15;}
+    .om-stat span{font-size:12.5px;color:#6b6b6b;font-weight:600;}
+    .om-h{font-size:15px;font-weight:700;color:#673147;margin-bottom:10px;}
+    .om-tablewrap{overflow-x:auto;}
+    table.om{width:100%;border-collapse:collapse;font-size:14px;}
+    table.om th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:#6b6b6b;padding:8px 10px;border-bottom:2px solid #eee;white-space:nowrap;}
+    table.om td{padding:9px 10px;border-bottom:1px solid #f1f1f4;vertical-align:top;}
+    table.om td.num,table.om th.num{text-align:right;white-space:nowrap;}
+    table.om tr.total td{font-weight:700;border-top:2px solid #eee;border-bottom:none;}
+    .om-empty{font-size:14px;color:#6b6b6b;padding:18px 8px;text-align:center;line-height:1.5;}
+    .om-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;background:#f1ecef;color:#673147;white-space:nowrap;}
+    .om-tag.off{background:#eee;color:#666;}
+    .om-tag.low{background:#fdecea;color:#b3261e;}
+    .om-tag.in{background:#e8f5e9;color:#1b5e20;}
+    .om-tag.out{background:#fff3e0;color:#8a4b00;}
+    .om-note{font-size:13px;color:#5b4a00;background:#fff8e6;border:1px solid #f0dca8;border-radius:8px;padding:10px 12px;line-height:1.45;}
+    .om-privacy{font-size:13px;color:#1f4d2e;background:#eef7f0;border:1px solid #cfe3d5;border-radius:8px;padding:10px 12px;line-height:1.45;margin-bottom:14px;}
+    .om-prog{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin:8px 0 4px;}
+    .om-prog i{display:block;height:100%;background:#673147;border-radius:6px;}
+    .om-trip-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;}
+    .om-trip-name{font-size:16px;font-weight:700;color:#333;}
+    .om-muted{font-size:13px;color:#6b6b6b;}
+    .om-modal{position:fixed;inset:0;background:rgba(30,20,26,.5);display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:2000;overflow:auto;}
+    .om-modal.open{display:flex;}
+    .om-dialog{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:100%;max-width:620px;padding:20px 22px;}
+    .om-dialog h2{font-size:18px;color:#673147;margin-bottom:12px;}
+    .om-form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;}
+    .om-form .wide{grid-column:1 / -1;}
+    .om-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap;}
+    .om-err{color:#b3261e;font-size:13px;font-weight:600;margin-top:10px;min-height:18px;}
+    @media (max-width:640px){ .om-form{grid-template-columns:1fr;} .om-tab{padding:10px 11px;font-size:13px;} table.om{font-size:13px;} }
+    @media print{
+      .sidebar,.topbar,.app-footer,.om-tabs,.om-bar,.om-noprint,#cgp-ai-dock,.ga-dock{display:none !important;}
+      body{background:#fff;} .card,.om-stat{box-shadow:none;border:1px solid #ddd;} .main-area,.page-content{overflow:visible !important;height:auto !important;}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <h1 class="om-title">Outreach &amp; Missions</h1>
+      <p class="om-sub">Record what your church gives and does: programs, distributions, missions partners, mission trips and pantry stock. This page keeps counts and amounts only &mdash; never the names or personal details of the people you help.</p>
+
+      <div class="om-tabs" role="tablist" aria-label="Outreach and Missions">
+        <button type="button" class="om-tab" role="tab" data-tab="impact" aria-selected="true">Impact Report</button>
+        <button type="button" class="om-tab" role="tab" data-tab="dist" aria-selected="false">Distributions</button>
+        <button type="button" class="om-tab" role="tab" data-tab="programs" aria-selected="false">Programs</button>
+        <button type="button" class="om-tab" role="tab" data-tab="missions" aria-selected="false">Missions</button>
+        <button type="button" class="om-tab" role="tab" data-tab="trips" aria-selected="false">Mission Trips</button>
+        <button type="button" class="om-tab" role="tab" data-tab="stock" aria-selected="false">Pantry Stock</button>
+      </div>
+
+      <!-- Impact report -->
+      <section id="tab-impact" role="tabpanel">
+        <div class="om-bar">
+          <label class="om-field">From<input type="date" id="imFrom"></label>
+          <label class="om-field">To<input type="date" id="imTo"></label>
+          <div class="om-chips" id="imQuick">
+            <button type="button" class="om-chip" data-q="month">This month</button>
+            <button type="button" class="om-chip" data-q="lastmonth">Last month</button>
+            <button type="button" class="om-chip" data-q="year">This year</button>
+            <button type="button" class="om-chip" data-q="lastyear">Last year</button>
+          </div>
+          <span class="grow"></span>
+          <button type="button" class="om-btn ghost" id="imPrint">Print</button>
+          <button type="button" class="om-btn ghost" id="imCsv">Download</button>
+        </div>
+        <div id="imPeriod" class="om-muted" style="margin-bottom:10px;"></div>
+        <div class="om-stats" id="imStats"></div>
+        <div class="card"><div class="om-h">By program</div><div class="om-tablewrap" id="imPrograms"></div></div>
+        <div class="card"><div class="om-h">By what was given</div><div class="om-tablewrap" id="imCategories"></div></div>
+        <div class="card"><div class="om-h">By month</div><div class="om-tablewrap" id="imMonths"></div></div>
+        <div class="card"><div class="om-h">Missions support sent</div><div class="om-tablewrap" id="imPartners"></div></div>
+      </section>
+
+      <!-- Distributions -->
+      <section id="tab-dist" role="tabpanel" hidden>
+        <div class="om-bar">
+          <label class="om-field">Program<select id="dsProgram"><option value="">All programs</option></select></label>
+          <label class="om-field">From<input type="date" id="dsFrom"></label>
+          <label class="om-field">To<input type="date" id="dsTo"></label>
+          <span class="grow"></span>
+          <button type="button" class="om-btn" id="dsAdd">Record a distribution</button>
+        </div>
+        <div class="card"><div class="om-tablewrap" id="dsList"></div></div>
+      </section>
+
+      <!-- Programs -->
+      <section id="tab-programs" role="tabpanel" hidden>
+        <div class="om-bar"><span class="grow"></span><button type="button" class="om-btn" id="pgAdd">Add program</button></div>
+        <div class="card"><div class="om-tablewrap" id="pgList"></div></div>
+      </section>
+
+      <!-- Missions partners -->
+      <section id="tab-missions" role="tabpanel" hidden>
+        <div class="om-bar"><span class="grow"></span>
+          <button type="button" class="om-btn ghost" id="msPay">Record support sent</button>
+          <button type="button" class="om-btn" id="msAdd">Add partner</button></div>
+        <div class="card"><div class="om-h">Missionaries and partners</div><div class="om-tablewrap" id="msList"></div></div>
+        <div class="card"><div class="om-h">Support sent</div><div class="om-tablewrap" id="msPayments"></div></div>
+      </section>
+
+      <!-- Mission trips -->
+      <section id="tab-trips" role="tabpanel" hidden>
+        <div class="om-bar"><span class="grow"></span><button type="button" class="om-btn" id="tpAdd">Add trip</button></div>
+        <div id="tpList"></div>
+      </section>
+
+      <!-- Pantry stock -->
+      <section id="tab-stock" role="tabpanel" hidden>
+        <div class="om-bar"><span class="grow"></span>
+          <button type="button" class="om-btn ghost" id="stIn">Goods in</button>
+          <button type="button" class="om-btn ghost" id="stOut">Goods out</button>
+          <button type="button" class="om-btn" id="stAdd">Add item</button></div>
+        <div class="card"><div class="om-h">On the shelf</div><div class="om-tablewrap" id="stItems"></div></div>
+        <div class="card"><div class="om-h">Recent goods in and out</div><div class="om-tablewrap" id="stMoves"></div></div>
+      </section>
+    </main>
+    <footer id="app-footer" class="app-footer"></footer>
+  </div>
+</div>
+
+<div class="om-modal" id="omModal" role="dialog" aria-modal="true" aria-labelledby="omModalTitle">
+  <div class="om-dialog">
+    <h2 id="omModalTitle"></h2>
+    <div id="omModalBody"></div>
+    <div class="om-err" id="omModalErr" role="alert"></div>
+    <div class="om-actions" id="omModalActions"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var OPT = { programTypes: {}, categories: {}, partnerTypes: {}, today: new Date().toISOString().slice(0, 10) };
+  var PROGRAMS = [], PARTNERS = [], STOCK = { items: [], moves: [] }, IMPACT = null, lastFocus = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function money(v) { var n = Number(v || 0); return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }); }
+  function num(v) { return v == null || v === '' ? '' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function day(iso) { if (!iso) return ''; var p = String(iso).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function fail(e, msg) { if (window.CGP_showError) window.CGP_showError(e, msg); else console.error(msg, e); }
+  function api(url, method, body) {
+    var o = { cache: 'no-store' };
+    if (method) { o.method = method; }
+    if (body) { o.headers = { 'Content-Type': 'application/json' }; o.body = JSON.stringify(body); }
+    return window.CGP_api(url, o);
+  }
+  function table(cols, rows, emptyText) {
+    if (!rows.length) return '<div class="om-empty">' + emptyText + '</div>';
+    return '<table class="om"><thead><tr>' + cols.map(function (c) { return '<th' + (c.num ? ' class="num"' : '') + ' scope="col">' + c.label + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + rows.map(function (r) { return '<tr' + (r.__total ? ' class="total"' : '') + '>' + cols.map(function (c) { return '<td' + (c.num ? ' class="num"' : '') + '>' + c.cell(r) + '</td>'; }).join('') + '</tr>'; }).join('')
+      + '</tbody></table>';
+  }
+
+  /* ── Modal form ─────────────────────────────────────────────────────── */
+  // fields: [{ id, label, type: text|number|date|select|textarea|note, options, value, wide, hint, max, step, min }]
+  function openForm(title, fields, saveLabel, onSave, intro) {
+    lastFocus = document.activeElement;
+    $('omModalTitle').textContent = title;
+    $('omModalErr').textContent = '';
+    $('omModalBody').innerHTML = (intro || '') + '<div class="om-form">' + fields.map(function (f) {
+      if (f.type === 'note') return '<div class="wide om-note">' + f.label + '</div>';
+      var attrs = ' id="f_' + f.id + '"' + (f.max ? ' maxlength="' + f.max + '"' : '');
+      var ctl;
+      if (f.type === 'select') {
+        ctl = '<select' + attrs + '>' + f.options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(f.value == null ? '' : f.value) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+      } else if (f.type === 'textarea') {
+        ctl = '<textarea' + attrs + '>' + esc(f.value) + '</textarea>';
+      } else {
+        ctl = '<input type="' + (f.type || 'text') + '"' + attrs + (f.type === 'number' ? ' min="' + (f.min == null ? 0 : f.min) + '" step="' + (f.step || 'any') + '" inputmode="decimal"' : '')
+            + ' value="' + esc(f.value == null ? '' : f.value) + '">';
+      }
+      return '<label class="om-field' + (f.wide ? ' wide' : '') + '">' + esc(f.label) + ctl + (f.hint ? '<small>' + f.hint + '</small>' : '') + '</label>';
+    }).join('') + '</div>';
+    $('omModalActions').innerHTML = '<button type="button" class="om-btn ghost" id="omCancel">Cancel</button><button type="button" class="om-btn" id="omSave">' + esc(saveLabel) + '</button>';
+    $('omCancel').onclick = closeModal;
+    $('omSave').onclick = function () {
+      var v = {};
+      fields.forEach(function (f) { if (f.type !== 'note') { var el = $('f_' + f.id); v[f.id] = el ? el.value.trim() : ''; } });
+      submit(function () { return onSave(v); });
+    };
+    $('omModal').classList.add('open');
+    var first = $('omModalBody').querySelector('input,select,textarea'); if (first) first.focus();
+  }
+  function submit(run, extra) {
+    var btn = $('omSave'); if (btn) btn.disabled = true;
+    $('omModalErr').textContent = '';
+    Promise.resolve().then(run).then(function () { closeModal(); }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      if (extra && extra(e)) return;
+      $('omModalErr').textContent = (e && e.message) || 'That could not be saved.';
+    });
+  }
+  function confirmBox(title, text, yesLabel, onYes) {
+    lastFocus = document.activeElement;
+    $('omModalTitle').textContent = title;
+    $('omModalErr').textContent = '';
+    $('omModalBody').innerHTML = '<p style="font-size:14px;line-height:1.5;">' + text + '</p>';
+    $('omModalActions').innerHTML = '<button type="button" class="om-btn ghost" id="omCancel">Cancel</button><button type="button" class="om-btn" id="omSave">' + esc(yesLabel) + '</button>';
+    $('omCancel').onclick = closeModal;
+    $('omSave').onclick = function () { submit(onYes); };
+    $('omModal').classList.add('open'); $('omSave').focus();
+  }
+  function closeModal() { $('omModal').classList.remove('open'); if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } }
+  $('omModal').addEventListener('mousedown', function (e) { if (e.target === this) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('omModal').classList.contains('open')) closeModal(); });
+
+  /* ── Tabs ───────────────────────────────────────────────────────────── */
+  var LOADERS = { impact: loadImpact, dist: loadDistributions, programs: loadPrograms, missions: loadMissions, trips: loadTrips, stock: loadStock };
+  function showTab(name) {
+    document.querySelectorAll('.om-tab').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+    Object.keys(LOADERS).forEach(function (k) { $('tab-' + k).hidden = k !== name; });
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    LOADERS[name]();
+  }
+  document.querySelector('.om-tabs').addEventListener('click', function (e) { var t = e.target.closest('.om-tab'); if (t) showTab(t.getAttribute('data-tab')); });
+
+  /* ── Impact report ──────────────────────────────────────────────────── */
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function today() { var p = OPT.today.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function quick(q) {
+    var t = today(), f, to = t;
+    if (q === 'month') f = new Date(t.getFullYear(), t.getMonth(), 1);
+    else if (q === 'lastmonth') { f = new Date(t.getFullYear(), t.getMonth() - 1, 1); to = new Date(t.getFullYear(), t.getMonth(), 0); }
+    else if (q === 'lastyear') { f = new Date(t.getFullYear() - 1, 0, 1); to = new Date(t.getFullYear() - 1, 11, 31); }
+    else f = new Date(t.getFullYear(), 0, 1);
+    $('imFrom').value = iso(f); $('imTo').value = iso(to);
+    loadImpact();
+  }
+  var SUM_COLS = [
+    { label: 'Distributions', num: true, cell: function (r) { return num(r.records); } },
+    { label: 'Households', num: true, cell: function (r) { return num(r.households); } },
+    { label: 'Individuals', num: true, cell: function (r) { return num(r.individuals); } },
+    { label: 'Value', num: true, cell: function (r) { return money(r.value); } },
+    { label: 'Volunteer hours', num: true, cell: function (r) { return num(r.volunteerHours); } }
+  ];
+  function loadImpact() {
+    var q = '?from=' + encodeURIComponent($('imFrom').value) + '&to=' + encodeURIComponent($('imTo').value);
+    return api('/api/outreach/impact' + q).then(function (d) {
+      IMPACT = d;
+      var t = d.totals;
+      $('imPeriod').textContent = day(d.from) + ' to ' + day(d.to);
+      $('imStats').innerHTML = [[num(t.households) || '0', 'Households served'], [num(t.individuals) || '0', 'Individuals served'], [money(t.value), 'Value given'],
+        [num(t.records) || '0', 'Distributions'], [num(t.volunteerHours) || '0', 'Volunteer hours'], [money(d.missionsSent), 'Sent to missions']]
+        .map(function (s) { return '<div class="om-stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('');
+      var totalRow = Object.assign({ __total: true, program: 'Total', categoryLabel: 'Total', month: 'Total' }, t);
+      $('imPrograms').innerHTML = table([{ label: 'Program', cell: function (r) { return esc(r.program) + (r.typeLabel && r.typeLabel !== r.program ? ' <span class="om-muted">· ' + esc(r.typeLabel) + '</span>' : ''); } }].concat(SUM_COLS),
+        d.byProgram.length ? d.byProgram.concat([totalRow]) : [], 'Nothing is recorded for this period yet. Record a distribution on the Distributions tab.');
+      $('imCategories').innerHTML = table([{ label: 'What was given', cell: function (r) { return esc(r.categoryLabel); } }].concat(SUM_COLS), d.byCategory, 'Nothing is recorded for this period.');
+      $('imMonths').innerHTML = table([{ label: 'Month', cell: function (r) { return esc(monthName(r.month)); } }].concat(SUM_COLS), d.byMonth, 'Nothing is recorded for this period.');
+      $('imPartners').innerHTML = table([{ label: 'Partner', cell: function (r) { return esc(r.partner); } }, { label: 'Sent', num: true, cell: function (r) { return money(r.sent); } }],
+        d.byPartner.length ? d.byPartner.concat([{ __total: true, partner: 'Total', sent: d.missionsSent }]) : [], 'No missions support is recorded for this period.');
+    }).catch(function (e) { fail(e, 'Could not load the impact report'); });
+  }
+  function monthName(m) { if (!/^\d{4}-\d{2}$/.test(m)) return m; var p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); }
+  function csvCell(v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  function downloadCsv() {
+    if (!IMPACT) return;
+    var d = IMPACT, lines = [];
+    function row() { lines.push(Array.prototype.map.call(arguments, csvCell).join(',')); }
+    function sums(r) { return [r.records, r.households, r.individuals, r.value, r.volunteerHours]; }
+    row('Outreach & Missions impact report'); row('From', d.from, 'To', d.to); row();
+    row('By program', 'Distributions', 'Households', 'Individuals', 'Value', 'Volunteer hours');
+    d.byProgram.forEach(function (r) { row.apply(null, [r.program].concat(sums(r))); });
+    row.apply(null, ['Total'].concat(sums(d.totals))); row();
+    row('By what was given', 'Distributions', 'Households', 'Individuals', 'Value', 'Volunteer hours');
+    d.byCategory.forEach(function (r) { row.apply(null, [r.categoryLabel].concat(sums(r))); }); row();
+    row('By month', 'Distributions', 'Households', 'Individuals', 'Value', 'Volunteer hours');
+    d.byMonth.forEach(function (r) { row.apply(null, [r.month].concat(sums(r))); }); row();
+    row('Missions support sent', 'Amount');
+    d.byPartner.forEach(function (r) { row(r.partner, r.sent); }); row('Total', d.missionsSent);
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'outreach-impact-' + d.from + '-to-' + d.to + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $('imQuick').addEventListener('click', function (e) { var b = e.target.closest('.om-chip'); if (b) quick(b.getAttribute('data-q')); });
+  $('imFrom').onchange = loadImpact; $('imTo').onchange = loadImpact;
+  $('imPrint').onclick = function () { window.print(); };
+  $('imCsv').onclick = downloadCsv;
+
+  /* ── Programs ───────────────────────────────────────────────────────── */
+  function pairs(map) { return Object.keys(map).map(function (k) { return [k, map[k]]; }); }
+  function refreshPrograms() {
+    return api('/api/outreach/programs').then(function (list) {
+      PROGRAMS = list || [];
+      var sel = $('dsProgram'), cur = sel.value;
+      sel.innerHTML = '<option value="">All programs</option>' + PROGRAMS.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + (p.active ? '' : ' (off)') + '</option>'; }).join('');
+      sel.value = cur;
+      return PROGRAMS;
+    });
+  }
+  function loadPrograms() {
+    return refreshPrograms().then(function () {
+      $('pgList').innerHTML = table([
+        { label: 'Program', cell: function (p) { return '<b>' + esc(p.name) + '</b>' + (p.description ? '<div class="om-muted">' + esc(p.description) + '</div>' : ''); } },
+        { label: 'Kind', cell: function (p) { return '<span class="om-tag">' + esc(p.typeLabel) + '</span>'; } },
+        { label: 'Fund', cell: function (p) { return esc(p.fundName || ''); } },
+        { label: 'Waiting period', cell: function (p) { return p.repeatDays ? p.repeatDays + ' days' : '<span class="om-muted">None</span>'; } },
+        { label: 'Records', num: true, cell: function (p) { return num(p.distributions) || '0'; } },
+        { label: 'Status', cell: function (p) { return p.active ? '<span class="om-tag in">On</span>' : '<span class="om-tag off">Off</span>'; } },
+        { label: '', cell: function (p) { return '<button type="button" class="om-link" data-edit-program="' + p.id + '">Edit</button><button type="button" class="om-link danger" data-del-program="' + p.id + '">Remove</button>'; } }
+      ], PROGRAMS, 'No programs yet. Add the things your church runs &mdash; a food pantry, benevolence, a prison or recovery ministry &mdash; then record what each one gives.');
+    }).catch(function (e) { fail(e, 'Could not load the programs'); });
+  }
+  function programForm(p) {
+    p = p || {};
+    openForm(p.id ? 'Edit program' : 'Add program', [
+      { id: 'name', label: 'Program name', value: p.name, max: 150, wide: true },
+      { id: 'type', label: 'Kind of program', type: 'select', options: pairs(OPT.programTypes), value: p.type || 'FOOD_PANTRY' },
+      { id: 'fundName', label: 'Fund (optional)', value: p.fundName, max: 150, hint: 'The fund this program is paid from, for your own reference.' },
+      { id: 'repeatDays', label: 'Waiting period in days (optional)', type: 'number', step: '1', min: 1, value: p.repeatDays, hint: 'Warn when the same reference label is helped again sooner than this.' },
+      { id: 'active', label: 'Status', type: 'select', options: [['true', 'On'], ['false', 'Off']], value: p.id ? String(p.active) : 'true' },
+      { id: 'description', label: 'Description (optional)', type: 'textarea', value: p.description, max: 500, wide: true }
+    ], 'Save', function (v) {
+      return api('/api/outreach/programs', 'POST', { id: p.id || null, name: v.name, type: v.type, fundName: v.fundName, repeatDays: v.repeatDays, description: v.description, active: v.active === 'true' }).then(loadPrograms);
+    });
+  }
+  $('pgAdd').onclick = function () { programForm(null); };
+  $('pgList').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-edit-program]'), del = e.target.closest('[data-del-program]');
+    if (ed) programForm(PROGRAMS.filter(function (p) { return String(p.id) === ed.getAttribute('data-edit-program'); })[0]);
+    if (del) {
+      var p = PROGRAMS.filter(function (x) { return String(x.id) === del.getAttribute('data-del-program'); })[0];
+      confirmBox('Remove program', 'Remove <b>' + esc(p.name) + '</b>? ' + (p.distributions ? 'It has ' + p.distributions + ' record(s), so it will be switched off and kept for past reports.' : 'It has no records and will be deleted.'),
+        'Remove', function () { return api('/api/outreach/programs/' + p.id, 'DELETE').then(loadPrograms); });
+    }
+  });
+
+  /* ── Distributions ──────────────────────────────────────────────────── */
+  var DIST = [];
+  function loadDistributions() {
+    return refreshPrograms().then(function () {
+      var q = '?from=' + encodeURIComponent($('dsFrom').value) + '&to=' + encodeURIComponent($('dsTo').value) + ($('dsProgram').value ? '&programId=' + $('dsProgram').value : '');
+      return api('/api/outreach/distributions' + q);
+    }).then(function (list) {
+      DIST = list || [];
+      $('dsList').innerHTML = table([
+        { label: 'Date', cell: function (d) { return esc(day(d.date)); } },
+        { label: 'Program', cell: function (d) { return esc(d.program); } },
+        { label: 'What was given', cell: function (d) { return '<span class="om-tag">' + esc(d.categoryLabel) + '</span> ' + esc(d.item || '') + (d.reference ? '<div class="om-muted">Ref: ' + esc(d.reference) + '</div>' : ''); } },
+        { label: 'Quantity', num: true, cell: function (d) { return d.quantity == null ? '' : num(d.quantity) + (d.unit ? ' ' + esc(d.unit) : ''); } },
+        { label: 'Value', num: true, cell: function (d) { return d.value == null ? '' : money(d.value); } },
+        { label: 'Households', num: true, cell: function (d) { return num(d.households); } },
+        { label: 'Individuals', num: true, cell: function (d) { return num(d.individuals); } },
+        { label: 'Volunteers', num: true, cell: function (d) { return (d.volunteers == null ? '' : num(d.volunteers)) + (d.volunteerHours != null ? ' <span class="om-muted">(' + num(d.volunteerHours) + ' h)</span>' : ''); } },
+        { label: '', cell: function (d) { return '<button type="button" class="om-link" data-edit-dist="' + d.id + '">Edit</button><button type="button" class="om-link danger" data-del-dist="' + d.id + '">Remove</button>'; } }
+      ], DIST, PROGRAMS.length ? 'No distributions in this period. Click &ldquo;Record a distribution&rdquo; to add one.' : 'Add a program on the Programs tab first, then record what it gives here.');
+    }).catch(function (e) { fail(e, 'Could not load the distributions'); });
+  }
+  function distForm(d) {
+    d = d || {};
+    var open = PROGRAMS.filter(function (p) { return p.active || p.id === d.programId; });
+    if (!open.length) { showTab('programs'); programForm(null); return; }
+    api('/api/outreach/stock').then(function (s) { STOCK = s; }).catch(function () {}).then(function () {
+      var stockOpts = [['', 'Not from the pantry shelf']].concat(STOCK.items.filter(function (i) { return i.active || i.id === d.stockItemId; })
+        .map(function (i) { return [i.id, i.name + ' (' + num(i.onHand) + (i.unit ? ' ' + i.unit : '') + ' on hand)']; }));
+      var fields = [
+        { id: 'programId', label: 'Program', type: 'select', options: open.map(function (p) { return [p.id, p.name]; }), value: d.programId || ($('dsProgram').value || open[0].id) },
+        { id: 'date', label: 'Date', type: 'date', value: d.date || OPT.today },
+        { id: 'category', label: 'What was given', type: 'select', options: pairs(OPT.categories), value: d.category || 'FOOD' },
+        { id: 'item', label: 'Description (optional)', value: d.item, max: 200, hint: 'For example &ldquo;Grocery boxes&rdquo; or &ldquo;Utility bill help&rdquo;.' },
+        { id: 'quantity', label: 'Quantity (optional)', type: 'number', value: d.quantity },
+        { id: 'unit', label: 'Unit (optional)', value: d.unit, max: 30, hint: 'boxes, bags, nights, visits&hellip;' },
+        { id: 'value', label: 'Value in dollars (optional)', type: 'number', step: '0.01', value: d.value },
+        { id: 'households', label: 'Households served', type: 'number', step: '1', value: d.households },
+        { id: 'individuals', label: 'Individuals served (optional)', type: 'number', step: '1', value: d.individuals },
+        { id: 'volunteers', label: 'Volunteers (optional)', type: 'number', step: '1', value: d.volunteers },
+        { id: 'volunteerHours', label: 'Volunteer hours (optional)', type: 'number', value: d.volunteerHours },
+        { id: 'reference', label: 'Reference label (optional)', value: d.reference, max: 60, hint: 'Your own case number or code from your paper file. Never a name.' }
+      ];
+      if (stockOpts.length > 1) fields.push({ id: 'stockItemId', label: 'Take from pantry stock (optional)', type: 'select', options: stockOpts, value: d.stockItemId || '', wide: true, hint: 'The quantity above is taken off the shelf.' });
+      var confirmRepeat = false;
+      openForm(d.id ? 'Edit distribution' : 'Record a distribution', fields, 'Save', null,
+        '<div class="om-privacy"><b>Counts only.</b> Please do not type names, addresses, health or other personal details of the people you help anywhere on this form.</div>');
+      $('omSave').onclick = function () {
+        var v = {}; fields.forEach(function (f) { var el = $('f_' + f.id); v[f.id] = el ? el.value.trim() : ''; });
+        v.id = d.id || null; v.confirmRepeat = confirmRepeat;
+        submit(function () { return api('/api/outreach/distributions', 'POST', v).then(function () { loadDistributions(); }); }, function (e) {
+          if (e && e.status === 409 && e.body && e.body.repeat) {
+            confirmRepeat = true;
+            $('omModalErr').textContent = e.body.error + ' Click “Save anyway” if this help is approved.';
+            $('omSave').textContent = 'Save anyway';
+            return true;
+          }
+          return false;
+        });
+      };
+    });
+  }
+  $('dsAdd').onclick = function () { refreshPrograms().then(function () { distForm(null); }); };
+  $('dsProgram').onchange = loadDistributions; $('dsFrom').onchange = loadDistributions; $('dsTo').onchange = loadDistributions;
+  $('dsList').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-edit-dist]'), del = e.target.closest('[data-del-dist]');
+    if (ed) distForm(DIST.filter(function (d) { return String(d.id) === ed.getAttribute('data-edit-dist'); })[0]);
+    if (del) {
+      var id = del.getAttribute('data-del-dist');
+      confirmBox('Remove distribution', 'Remove this record? If it took goods from the pantry shelf, they are put back.', 'Remove',
+        function () { return api('/api/outreach/distributions/' + id, 'DELETE').then(function () { loadDistributions(); }); });
+    }
+  });
+
+  /* ── Missions partners ──────────────────────────────────────────────── */
+  var PAYMENTS = [];
+  function loadMissions() {
+    return Promise.all([api('/api/outreach/partners'), api('/api/outreach/support')]).then(function (r) {
+      PARTNERS = r[0] || []; PAYMENTS = r[1] || [];
+      $('msList').innerHTML = table([
+        { label: 'Name', cell: function (p) { return '<b>' + esc(p.name) + '</b>' + (p.note ? '<div class="om-muted">' + esc(p.note) + '</div>' : ''); } },
+        { label: 'Kind', cell: function (p) { return '<span class="om-tag">' + esc(p.typeLabel) + '</span>'; } },
+        { label: 'Serving in', cell: function (p) { return esc(p.region || ''); } },
+        { label: 'Monthly commitment', num: true, cell: function (p) { return p.monthlyCommitment == null ? '' : money(p.monthlyCommitment); } },
+        { label: 'Sent this year', num: true, cell: function (p) { return money(p.sentThisYear); } },
+        { label: 'Sent in total', num: true, cell: function (p) { return money(p.sentTotal); } },
+        { label: 'Last sent', cell: function (p) { return esc(day(p.lastSent)); } },
+        { label: 'Status', cell: function (p) { return p.active ? '<span class="om-tag in">Active</span>' : '<span class="om-tag off">Ended</span>'; } },
+        { label: '', cell: function (p) { return '<button type="button" class="om-link" data-edit-partner="' + p.id + '">Edit</button><button type="button" class="om-link danger" data-del-partner="' + p.id + '">Remove</button>'; } }
+      ], PARTNERS, 'No partners yet. Add the missionaries and organizations your church supports.');
+      $('msPayments').innerHTML = table([
+        { label: 'Date', cell: function (s) { return esc(day(s.date)); } },
+        { label: 'Partner', cell: function (s) { return esc(s.partner); } },
+        { label: 'Amount', num: true, cell: function (s) { return money(s.amount); } },
+        { label: 'Note', cell: function (s) { return esc(s.note || ''); } },
+        { label: '', cell: function (s) { return '<button type="button" class="om-link danger" data-del-support="' + s.id + '">Remove</button>'; } }
+      ], PAYMENTS, 'No support payments recorded yet.');
+    }).catch(function (e) { fail(e, 'Could not load the missions partners'); });
+  }
+  function partnerForm(p) {
+    p = p || {};
+    openForm(p.id ? 'Edit partner' : 'Add partner', [
+      { id: 'name', label: 'Name', value: p.name, max: 200, wide: true },
+      { id: 'type', label: 'Kind', type: 'select', options: pairs(OPT.partnerTypes), value: p.type || 'MISSIONARY' },
+      { id: 'region', label: 'Serving in (optional)', value: p.region, max: 150 },
+      { id: 'monthlyCommitment', label: 'Monthly commitment (optional)', type: 'number', step: '0.01', value: p.monthlyCommitment },
+      { id: 'startDate', label: 'Supported since (optional)', type: 'date', value: p.startDate },
+      { id: 'active', label: 'Status', type: 'select', options: [['true', 'Active'], ['false', 'Ended']], value: p.id ? String(p.active) : 'true' },
+      { id: 'note', label: 'Note (optional)', type: 'textarea', value: p.note, max: 500, wide: true }
+    ], 'Save', function (v) { v.id = p.id || null; v.active = v.active === 'true'; return api('/api/outreach/partners', 'POST', v).then(loadMissions); });
+  }
+  function supportForm() {
+    var act = PARTNERS.filter(function (p) { return p.active; });
+    if (!act.length) { partnerForm(null); return; }
+    openForm('Record support sent', [
+      { id: 'partnerId', label: 'Partner', type: 'select', options: act.map(function (p) { return [p.id, p.name]; }), value: act[0].id, wide: true },
+      { id: 'date', label: 'Date sent', type: 'date', value: OPT.today },
+      { id: 'amount', label: 'Amount', type: 'number', step: '0.01', value: '' },
+      { id: 'note', label: 'Note (optional)', value: '', max: 200, wide: true },
+      { type: 'note', label: 'This is a record for the outreach report. It does not create an Expense entry.' }
+    ], 'Save', function (v) { return api('/api/outreach/support', 'POST', v).then(loadMissions); });
+  }
+  $('msAdd').onclick = function () { partnerForm(null); };
+  $('msPay').onclick = supportForm;
+  $('tab-missions').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-edit-partner]'), del = e.target.closest('[data-del-partner]'), ds = e.target.closest('[data-del-support]');
+    if (ed) partnerForm(PARTNERS.filter(function (p) { return String(p.id) === ed.getAttribute('data-edit-partner'); })[0]);
+    if (del) {
+      var p = PARTNERS.filter(function (x) { return String(x.id) === del.getAttribute('data-del-partner'); })[0];
+      confirmBox('Remove partner', 'Remove <b>' + esc(p.name) + '</b>? ' + (Number(p.sentTotal) > 0 ? 'Support has been recorded, so the partner will be marked as ended and kept for past reports.' : 'Nothing has been recorded, so it will be deleted.'),
+        'Remove', function () { return api('/api/outreach/partners/' + p.id, 'DELETE').then(loadMissions); });
+    }
+    if (ds) { var sid = ds.getAttribute('data-del-support'); confirmBox('Remove payment', 'Remove this support payment from the record?', 'Remove', function () { return api('/api/outreach/support/' + sid, 'DELETE').then(loadMissions); }); }
+  });
+
+  /* ── Mission trips ──────────────────────────────────────────────────── */
+  var TRIPS = [];
+  function loadTrips() {
+    return api('/api/outreach/trips').then(function (list) {
+      TRIPS = list || [];
+      $('tpList').innerHTML = TRIPS.length ? TRIPS.map(function (t) {
+        var pct = t.percent == null ? null : Math.min(100, t.percent);
+        var dates = t.startDate ? day(t.startDate) + (t.endDate ? ' to ' + day(t.endDate) : '') : '';
+        return '<div class="card"><div class="om-trip-head"><div><div class="om-trip-name">' + esc(t.name) + '</div>'
+          + '<div class="om-muted">' + esc([t.destination, dates].filter(Boolean).join(' · ')) + '</div>' + (t.note ? '<div class="om-muted" style="margin-top:4px;">' + esc(t.note) + '</div>' : '') + '</div>'
+          + '<div class="om-noprint"><button type="button" class="om-link" data-add-member="' + t.id + '">Add team member</button><button type="button" class="om-link" data-edit-trip="' + t.id + '">Edit</button><button type="button" class="om-link danger" data-del-trip="' + t.id + '">Remove</button></div></div>'
+          + (pct == null ? '<div class="om-muted" style="margin-top:8px;">' + money(t.raised) + ' raised. No goal set.</div>'
+              : '<div class="om-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Fundraising progress"><i style="width:' + pct + '%"></i></div><div class="om-muted">' + money(t.raised) + ' raised of ' + money(t.goal) + ' (' + t.percent + '%)</div>')
+          + '<div class="om-tablewrap" style="margin-top:10px;">' + table([
+              { label: 'Team member', cell: function (m) { return esc(m.name); } },
+              { label: 'Goal', num: true, cell: function (m) { return m.goal == null ? '' : money(m.goal); } },
+              { label: 'Raised', num: true, cell: function (m) { return money(m.raised); } },
+              { label: '', cell: function (m) { return '<button type="button" class="om-link" data-edit-member="' + t.id + ':' + m.id + '">Edit</button><button type="button" class="om-link danger" data-del-member="' + t.id + ':' + m.id + '">Remove</button>'; } }
+            ], t.team, 'No team members yet.') + '</div></div>';
+      }).join('') : '<div class="card"><div class="om-empty">No mission trips yet. Add a trip to track its team and fundraising.</div></div>';
+    }).catch(function (e) { fail(e, 'Could not load the mission trips'); });
+  }
+  function tripForm(t) {
+    t = t || {};
+    openForm(t.id ? 'Edit trip' : 'Add trip', [
+      { id: 'name', label: 'Trip name', value: t.name, max: 200, wide: true },
+      { id: 'destination', label: 'Destination (optional)', value: t.destination, max: 200, wide: true },
+      { id: 'startDate', label: 'Starts (optional)', type: 'date', value: t.startDate },
+      { id: 'endDate', label: 'Ends (optional)', type: 'date', value: t.endDate },
+      { id: 'goalAmount', label: 'Fundraising goal (optional)', type: 'number', step: '0.01', value: t.goalAmount, hint: 'Leave empty to add up the team members&rsquo; goals.' },
+      { id: 'note', label: 'Note (optional)', type: 'textarea', value: t.note, max: 500, wide: true }
+    ], 'Save', function (v) { v.id = t.id || null; return api('/api/outreach/trips', 'POST', v).then(loadTrips); });
+  }
+  function memberForm(tripId, m) {
+    m = m || {};
+    openForm(m.id ? 'Edit team member' : 'Add team member', [
+      { id: 'name', label: 'Name', value: m.name, max: 150, wide: true },
+      { id: 'goal', label: 'Fundraising goal (optional)', type: 'number', step: '0.01', value: m.goal },
+      { id: 'raised', label: 'Raised so far', type: 'number', step: '0.01', value: m.raised }
+    ], 'Save', function (v) { v.id = m.id || null; return api('/api/outreach/trips/' + tripId + '/team', 'POST', v).then(loadTrips); });
+  }
+  $('tpAdd').onclick = function () { tripForm(null); };
+  $('tpList').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var trip = function (id) { return TRIPS.filter(function (t) { return String(t.id) === String(id); })[0]; };
+    if (b.hasAttribute('data-add-member')) memberForm(b.getAttribute('data-add-member'), null);
+    if (b.hasAttribute('data-edit-trip')) tripForm(trip(b.getAttribute('data-edit-trip')));
+    if (b.hasAttribute('data-del-trip')) { var t = trip(b.getAttribute('data-del-trip')); confirmBox('Remove trip', 'Remove <b>' + esc(t.name) + '</b> and its team list?', 'Remove', function () { return api('/api/outreach/trips/' + t.id, 'DELETE').then(loadTrips); }); }
+    if (b.hasAttribute('data-edit-member')) { var k = b.getAttribute('data-edit-member').split(':'); memberForm(k[0], trip(k[0]).team.filter(function (m) { return String(m.id) === k[1]; })[0]); }
+    if (b.hasAttribute('data-del-member')) { var d = b.getAttribute('data-del-member').split(':'); confirmBox('Remove team member', 'Remove this team member from the trip?', 'Remove', function () { return api('/api/outreach/trips/' + d[0] + '/team/' + d[1], 'DELETE').then(loadTrips); }); }
+  });
+
+  /* ── Pantry stock ───────────────────────────────────────────────────── */
+  function loadStock() {
+    return api('/api/outreach/stock').then(function (s) {
+      STOCK = s || { items: [], moves: [] };
+      $('stItems').innerHTML = table([
+        { label: 'Item', cell: function (i) { return '<b>' + esc(i.name) + '</b>'; } },
+        { label: 'On hand', num: true, cell: function (i) { return num(i.onHand) + (i.unit ? ' ' + esc(i.unit) : ''); } },
+        { label: 'Running low at', num: true, cell: function (i) { return i.lowLevel == null ? '' : num(i.lowLevel); } },
+        { label: 'Status', cell: function (i) { return !i.active ? '<span class="om-tag off">Off</span>' : (i.low ? '<span class="om-tag low">Running low</span>' : '<span class="om-tag in">OK</span>'); } },
+        { label: '', cell: function (i) { return '<button type="button" class="om-link" data-edit-item="' + i.id + '">Edit</button><button type="button" class="om-link danger" data-del-item="' + i.id + '">Remove</button>'; } }
+      ], STOCK.items, 'No pantry items yet. Add the goods you keep on the shelf, then record goods in and goods out.');
+      $('stMoves').innerHTML = table([
+        { label: 'Date', cell: function (m) { return esc(day(m.date)); } },
+        { label: 'Item', cell: function (m) { return esc(m.item); } },
+        { label: '', cell: function (m) { return m.direction === 'IN' ? '<span class="om-tag in">In</span>' : '<span class="om-tag out">Out</span>'; } },
+        { label: 'Quantity', num: true, cell: function (m) { return num(m.quantity); } },
+        { label: 'Source or note', cell: function (m) { return esc(m.source || '') + (m.fromDistribution ? ' <span class="om-muted">(distribution)</span>' : ''); } },
+        { label: '', cell: function (m) { return m.fromDistribution ? '' : '<button type="button" class="om-link danger" data-del-move="' + m.id + '">Remove</button>'; } }
+      ], STOCK.moves, 'Nothing has come in or gone out yet.');
+    }).catch(function (e) { fail(e, 'Could not load the pantry stock'); });
+  }
+  function itemForm(i) {
+    i = i || {};
+    openForm(i.id ? 'Edit item' : 'Add item', [
+      { id: 'name', label: 'Item name', value: i.name, max: 150, wide: true },
+      { id: 'unit', label: 'Unit (optional)', value: i.unit, max: 30, hint: 'cans, boxes, bags&hellip;' },
+      { id: 'lowLevel', label: 'Running low at (optional)', type: 'number', value: i.lowLevel },
+      { id: 'active', label: 'Status', type: 'select', options: [['true', 'On'], ['false', 'Off']], value: i.id ? String(i.active) : 'true' }
+    ], 'Save', function (v) { v.id = i.id || null; v.active = v.active === 'true'; return api('/api/outreach/stock/items', 'POST', v).then(loadStock); });
+  }
+  function moveForm(dir) {
+    var act = STOCK.items.filter(function (i) { return i.active; });
+    if (!act.length) { itemForm(null); return; }
+    openForm(dir === 'IN' ? 'Goods in' : 'Goods out', [
+      { id: 'itemId', label: 'Item', type: 'select', options: act.map(function (i) { return [i.id, i.name + ' (' + num(i.onHand) + ' on hand)']; }), value: act[0].id, wide: true },
+      { id: 'date', label: 'Date', type: 'date', value: OPT.today },
+      { id: 'quantity', label: 'Quantity', type: 'number', value: '' },
+      { id: 'source', label: dir === 'IN' ? 'Where it came from (optional)' : 'Where it went (optional)', value: '', max: 200, wide: true, hint: dir === 'IN' ? 'For example &ldquo;Harvest food drive&rdquo;.' : 'For example &ldquo;Expired, discarded&rdquo;. To record goods given to households, use Distributions.' }
+    ], 'Save', function (v) { v.direction = dir; return api('/api/outreach/stock/moves', 'POST', v).then(loadStock); });
+  }
+  $('stAdd').onclick = function () { itemForm(null); };
+  $('stIn').onclick = function () { moveForm('IN'); };
+  $('stOut').onclick = function () { moveForm('OUT'); };
+  $('tab-stock').addEventListener('click', function (e) {
+    var ed = e.target.closest('[data-edit-item]'), del = e.target.closest('[data-del-item]'), dm = e.target.closest('[data-del-move]');
+    if (ed) itemForm(STOCK.items.filter(function (i) { return String(i.id) === ed.getAttribute('data-edit-item'); })[0]);
+    if (del) { var id = del.getAttribute('data-del-item'); confirmBox('Remove item', 'Remove this item? An item with goods in or out is switched off and kept.', 'Remove', function () { return api('/api/outreach/stock/items/' + id, 'DELETE').then(loadStock); }); }
+    if (dm) { var mid = dm.getAttribute('data-del-move'); confirmBox('Remove entry', 'Remove this goods in / out entry?', 'Remove', function () { return api('/api/outreach/stock/moves/' + mid, 'DELETE').then(loadStock); }); }
+  });
+
+  /* ── Start ──────────────────────────────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', function () {
+    api('/api/outreach/options').then(function (o) {
+      OPT = o;
+      var t = today(), first = iso(new Date(t.getFullYear(), 0, 1));
+      $('imFrom').value = first; $('imTo').value = OPT.today; $('dsFrom').value = first; $('dsTo').value = OPT.today;
+      var start = (location.hash || '').replace('#', '');
+      showTab(LOADERS[start] ? start : 'impact');
+    }).catch(function (e) { fail(e, 'Could not open Outreach & Missions'); });
+  });
+})();
+</script>
+<script>
+window.CGP_PAGE = { activePage: 'general/outreach', pageTitle: 'Outreach & Missions', openSection: 'general' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

@@ -79,6 +79,7 @@
     'general.emailsettings': 'Email Settings: the name and reply address the church\'s e-mails use.',
     'general.reminders': 'Reminders: birthday, anniversary, event and one-time reminders.',
     'general.textinbox': 'Text inbox: read and answer texts people send to the church\'s own number. Only for churches that have their own texting number.',
+    'general.outreach': 'Outreach & Missions: outreach programs, what each gave out, missions partners, mission trips, pantry stock and the impact report. No personal details about the people helped are kept.',
 
     'activity': 'The Activity Corner menu.',
     'activity.guessit': 'Guess It: host and run the Guess It game.',

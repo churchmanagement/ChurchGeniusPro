@@ -197,6 +197,11 @@ public class SessionController {
         // has its own number and this login may use the inbox.
         navAccess = new java.util.LinkedHashMap<>(navAccess);
         navAccess.put("/textInbox", textInbox);
+        // Outreach & Missions link (2026-12-13): the same rule its page route applies.
+        boolean outreach = false;
+        try { outreach = com.churchgeniuspro.outreach.OutreachAccess.clientId(request) != null; }
+        catch (Exception ignored) { /* no link */ }
+        navAccess.put("/outreach", outreach);
         res.put("navAccess", navAccess);
 
         return ResponseEntity.ok(res);

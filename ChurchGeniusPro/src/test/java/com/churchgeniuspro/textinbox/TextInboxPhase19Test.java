@@ -97,7 +97,7 @@ class TextInboxPhase19Test {
             assertThat(RolePermissionDefaults.map(r)).containsEntry(TextInboxAccess.KEY, false).containsEntry("general.reminders", true);
         String page = Files.readString(Paths.get("src/main/resources/static/viewUsers.html"));
         assertThat(page).contains("{ key: 'general.textinbox',     label: 'Text inbox',     standalone: true }")
-                .contains("const ADMIN_DEFAULT_KEYS = ['general.textinbox'];")
+                .contains("const ADMIN_DEFAULT_KEYS = ['general.textinbox', 'general.outreach'];")   // 2026-12-13: Outreach & Missions joined the list
                 .contains("if (isOptInKey(key) || adminDefaultOff(role, key)) {");
     }
 

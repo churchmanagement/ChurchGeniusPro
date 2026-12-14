@@ -3283,3 +3283,130 @@ CREATE TABLE IF NOT EXISTS ai_saved_question (
     updated_at    TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_ai_saved_question_owner ON ai_saved_question (app_client_id, owner_key);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-13  Outreach & Missions: programs, distributions, missions partners,
+-- mission trips and pantry stock. Eight NEW tables. No existing table or row is
+-- changed. No table holds a recipient's name or any personal detail of a person
+-- helped: people served are counts.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS outreach_program (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    program_type  VARCHAR(30)  NOT NULL,
+    name          VARCHAR(150) NOT NULL,
+    description   VARCHAR(500),
+    fund_name     VARCHAR(150),
+    repeat_days   INTEGER,
+    active        BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_by    VARCHAR(150),
+    created_at    TIMESTAMP    NOT NULL,
+    updated_at    TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_outreach_program_client ON outreach_program (app_client_id);
+CREATE TABLE IF NOT EXISTS outreach_distribution (
+    id              BIGSERIAL PRIMARY KEY,
+    app_client_id   VARCHAR(100) NOT NULL,
+    program_id      BIGINT       NOT NULL,
+    given_on        DATE         NOT NULL,
+    category        VARCHAR(30)  NOT NULL,
+    item            VARCHAR(200),
+    quantity        NUMERIC(12,2),
+    unit            VARCHAR(30),
+    amount_value    NUMERIC(12,2),
+    households      INTEGER,
+    individuals     INTEGER,
+    volunteers      INTEGER,
+    volunteer_hours NUMERIC(8,2),
+    reference_label VARCHAR(60),                     -- the church's own label for its paper file; never a name
+    stock_item_id   BIGINT,
+    created_by      VARCHAR(150),
+    created_at      TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_outreach_distribution_client_date ON outreach_distribution (app_client_id, given_on);
+CREATE INDEX IF NOT EXISTS idx_outreach_distribution_program ON outreach_distribution (app_client_id, program_id, given_on);
+CREATE TABLE IF NOT EXISTS missions_partner (
+    id                 BIGSERIAL PRIMARY KEY,
+    app_client_id      VARCHAR(100) NOT NULL,
+    partner_type       VARCHAR(30)  NOT NULL,
+    name               VARCHAR(200) NOT NULL,
+    region             VARCHAR(150),
+    monthly_commitment NUMERIC(12,2),
+    start_date         DATE,
+    note               VARCHAR(500),
+    active             BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_by         VARCHAR(150),
+    created_at         TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_missions_partner_client ON missions_partner (app_client_id);
+CREATE TABLE IF NOT EXISTS missions_support (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100)  NOT NULL,
+    partner_id    BIGINT        NOT NULL,
+    sent_on       DATE          NOT NULL,
+    amount        NUMERIC(12,2) NOT NULL,
+    note          VARCHAR(200),
+    created_by    VARCHAR(150),
+    created_at    TIMESTAMP     NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_missions_support_client_date ON missions_support (app_client_id, sent_on);
+CREATE TABLE IF NOT EXISTS mission_trip (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    name          VARCHAR(200) NOT NULL,
+    destination   VARCHAR(200),
+    start_date    DATE,
+    end_date      DATE,
+    goal_amount   NUMERIC(12,2),
+    note          VARCHAR(500),
+    created_by    VARCHAR(150),
+    created_at    TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mission_trip_client ON mission_trip (app_client_id);
+CREATE TABLE IF NOT EXISTS mission_trip_participant (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    trip_id       BIGINT       NOT NULL,
+    name          VARCHAR(150) NOT NULL,
+    goal_amount   NUMERIC(12,2),
+    raised_amount NUMERIC(12,2),
+    created_at    TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mission_trip_participant_trip ON mission_trip_participant (app_client_id, trip_id);
+CREATE TABLE IF NOT EXISTS outreach_stock_item (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    name          VARCHAR(150) NOT NULL,
+    unit          VARCHAR(30),
+    low_level     NUMERIC(12,2),
+    active        BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at    TIMESTAMP    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_outreach_stock_item_client ON outreach_stock_item (app_client_id);
+CREATE TABLE IF NOT EXISTS outreach_stock_move (
+    id              BIGSERIAL PRIMARY KEY,
+    app_client_id   VARCHAR(100)  NOT NULL,
+    item_id         BIGINT        NOT NULL,
+    moved_on        DATE          NOT NULL,
+    direction       VARCHAR(3)    NOT NULL,          -- IN | OUT
+    quantity        NUMERIC(12,2) NOT NULL,
+    source          VARCHAR(200),
+    distribution_id BIGINT,
+    created_by      VARCHAR(150),
+    created_at      TIMESTAMP     NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_outreach_stock_move_client_item ON outreach_stock_move (app_client_id, item_id);
+CREATE INDEX IF NOT EXISTS idx_outreach_stock_move_distribution ON outreach_stock_move (app_client_id, distribution_id);
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-13  Side menu: sections and items a staff login chose to hide for
+-- itself. One NEW table. Permissions are not changed by it.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS user_nav_hidden (
+    id         BIGSERIAL PRIMARY KEY,
+    client_id  VARCHAR(100) NOT NULL,
+    user_ref   VARCHAR(200) NOT NULL,
+    item_id    VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP    NOT NULL,
+    CONSTRAINT uq_user_nav_hidden UNIQUE (client_id, user_ref, item_id)
+);

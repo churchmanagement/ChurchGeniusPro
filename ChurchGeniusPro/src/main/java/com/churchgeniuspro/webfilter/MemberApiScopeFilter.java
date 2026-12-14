@@ -55,7 +55,8 @@ public class MemberApiScopeFilter implements Filter {
             "/api/ai/consent",                                  // D6: the person's own AI data-sharing consent
             "/api/ai-search", "/api/ai-assist", "/api/voice/command", "/api/voice/status", "/api/voice/features",
             "/api/openai-usage/status", "/api/demo/product-tour", "/api/demo/trial-agreement",
-            "/api/trial-tips", "/api/logo");
+            "/api/trial-tips", "/api/logo",
+            "/api/nav-hidden");                                 // shared shell.js asks; a member session is answered enabled:false and can save nothing (2026-12-13)
 
     /** Exact paths (no sub-paths) the portal calls. */
     static final List<String> MEMBER_EXACT = List.of(

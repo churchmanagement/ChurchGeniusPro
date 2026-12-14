@@ -51,11 +51,12 @@ public final class RolePermissionDefaults {
     }
 
     /**
-     * Keys that are on by default for Admin and SuperAdmin only (2026-12-08, Text inbox), whatever
+     * Keys that are on by default for Admin and SuperAdmin only (2026-12-08, Text inbox; 2026-12-13,
+     * Outreach &amp; Missions), whatever
      * section they sit in: every other role needs the box ticked. Mirrored by ADMIN_DEFAULT_KEYS in
      * viewUsers.html.
      */
-    public static final java.util.Set<String> ADMIN_DEFAULT_KEYS = java.util.Set.of("general.textinbox");
+    public static final java.util.Set<String> ADMIN_DEFAULT_KEYS = java.util.Set.of("general.textinbox", "general.outreach");
 
     private static boolean adminDefaultOff(String role, String key) {
         return ADMIN_DEFAULT_KEYS.contains(key) && !"Admin".equals(role) && !"SuperAdmin".equals(role);

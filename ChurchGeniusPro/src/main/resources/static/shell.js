@@ -280,6 +280,8 @@ window.CGP_memberNameHtml = function (first, last, nick) {
         { id: 'general/attendance',   label: 'Attendance',   icon: '&#x1F4CA;', href: '/attendance'  },
         { id: 'general/events',       label: 'Events',       icon: '&#x1F389;', href: '/events'      },
         { id: 'general/kids-ministry',label: 'Ministry',     icon: '&#x26EA;',  href: '/ministry'    },
+        // Outreach & Missions (2026-12-13): hidden unless the login may open it (navAccess) — on for Admin and SuperAdmin, others when ticked.
+        { id: 'general/outreach',     label: 'Outreach & Missions', icon: '&#x1F91D;', href: '/outreach' },
         // { id: 'general/volunteers', label: 'Volunteers', icon: '&#x1F91D;', href: '/volunteers' }, // volunteer management is now inside each Event
         { id: 'general/notify-email', label: 'Compose Email',icon: '&#x2709;&#xFE0F;', href: '/notifyEmail' },
         // Text inbox (2026-12-08): hidden unless the church has its own texting number and the login may use it (navAccess).
@@ -422,10 +424,11 @@ window.CGP_memberNameHtml = function (first, last, nick) {
       var isOpen      = openMenus.has(item.id);
       var sectionActive = activePage && activePage.indexOf(item.id + '/') === 0 ? ' active' : '';
 
-      html += '<div class="nav-item">' +
+      html += '<div class="nav-item" data-nav-id="' + item.id + '">' +
         '<button class="nav-item-btn' + sectionActive + '" onclick="onNavClick(\'' + item.id + '\', true)">' +
           '<span class="nav-icon">' + item.icon + '</span>' +
           '<span class="nav-label">' + item.label + '</span>' +
+          navHideBtn(item.id, item.label, true) +
           '<span class="nav-arrow' + (isOpen ? ' open' : '') + '" id="arrow-' + item.id + '">&#x276F;</span>' +
         '</button>' +
         '<div class="nav-submenu' + (isOpen ? ' open' : '') + '" id="sub-' + item.id + '">';
@@ -462,6 +465,7 @@ window.CGP_memberNameHtml = function (first, last, nick) {
           '<span class="sub-icon">' + (child.icon || '&#x2022;') + '</span>' +
           '<span class="nav-sub-text">' + child.label + '</span>' +
           favStar +
+          navHideBtn(child.id, child.label, false) +
         '</button>';
       });
 
@@ -712,8 +716,143 @@ window.CGP_memberNameHtml = function (first, last, nick) {
     renderFavoritesSection();
     updateFavStars();
     if (window.CGP_initInlineFavorites) window.CGP_initInlineFavorites();
+    navHideSync();   // personal hide / show of menu sections and items (2026-12-13)
   }
   window.CGP_syncFavUI = CGP_syncFavUI;
+
+  /* ── Hide / show menu sections and items (2026-12-13) ─────────────────────
+   * A Staff Portal login can hide a whole section (its header and everything in
+   * it) or single items inside a section, and show them again at any time from
+   * "Customize menu" at the foot of the menu. It is a personal display choice,
+   * saved per login on the server (/api/nav-hidden) so it follows the person to
+   * another device.
+   *
+   * It is NOT a permission: roles, the Permissions screen and the plan decide
+   * what the menu may contain exactly as before (session.js, inline
+   * style.display), and a hidden page still opens by its address. This code only
+   * ever ADDS the class cgp-nav-hid (display:none) to something already in the
+   * menu, so it can never reveal an item those rules removed. The server answers
+   * enabled:false for Member Portal, Kids Portal, temporary and NTAG sessions,
+   * and nothing is drawn for them. */
+  var NAV_HIDE = { enabled: false, ids: [], edit: false, loaded: false };
+  var NAV_EYE_OFF = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.5 6.6C3.7 8.4 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  var NAV_EYE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+  function navHideBtn(id, label, isSection) {
+    return '<span class="nav-hide-btn" role="button" tabindex="-1" data-hide-id="' + favAttr(id) + '" data-hide-label="' + favAttr(label) + '"' +
+      ' data-hide-section="' + (isSection ? '1' : '0') + '"></span>';
+  }
+  function navHideKey() {
+    var who = '';
+    try { who = (localStorage.getItem('username') || '') + '|' + (localStorage.getItem('clientId') || ''); } catch (e) {}
+    return 'CGP_NAV_HIDDEN:' + who;
+  }
+  function navHideIs(id) { return NAV_HIDE.ids.indexOf(id) !== -1; }
+  function navHideSet(data) {
+    NAV_HIDE.enabled = !!(data && data.enabled);
+    NAV_HIDE.ids = (data && Array.isArray(data.hidden)) ? data.hidden.slice() : [];
+    NAV_HIDE.loaded = true;
+    if (!NAV_HIDE.enabled) NAV_HIDE.edit = false;
+    try { localStorage.setItem(navHideKey(), JSON.stringify({ enabled: NAV_HIDE.enabled, hidden: NAV_HIDE.ids })); } catch (e) {}
+    navHideSync();
+  }
+  function navHideLoad() {
+    if (!document.getElementById('sidebarNav')) return;
+    // Last known answer first, so a hidden section does not flash on every page load.
+    try {
+      var cached = JSON.parse(localStorage.getItem(navHideKey()) || 'null');
+      if (cached && cached.enabled && Array.isArray(cached.hidden)) { NAV_HIDE.enabled = true; NAV_HIDE.ids = cached.hidden; navHideSync(); }
+    } catch (e) {}
+    fetch('/api/nav-hidden', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) navHideSet(d); })
+      .catch(function () {});
+  }
+  function navHideSave(body) {
+    return fetch('/api/nav-hidden', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) navHideSet(d); })
+      .catch(function () {});
+  }
+  function navHideToggle(id) {
+    if (!NAV_HIDE.enabled || !id) return;
+    var hide = !navHideIs(id);
+    // Show the result at once; the server's answer then confirms it.
+    NAV_HIDE.ids = hide ? NAV_HIDE.ids.concat([id]) : NAV_HIDE.ids.filter(function (x) { return x !== id; });
+    navHideSync();
+    navHideSave({ itemId: id, hidden: hide });
+  }
+  window.CGP_navHideToggle = navHideToggle;
+  window.CGP_navHiddenIds = function () { return NAV_HIDE.ids.slice(); };
+
+  function navHideSync() {
+    var navEl = document.getElementById('sidebarNav');
+    if (!navEl) return;
+    var on = NAV_HIDE.enabled && !!navEl.querySelector('.nav-item[data-nav-id] .nav-sub-btn[data-fav-id]');
+    navEl.classList.toggle('cgp-nav-can-hide', on);
+    navEl.classList.toggle('cgp-nav-edit', on && NAV_HIDE.edit);
+    var count = 0;
+    function mark(el, id, isSection) {
+      var hidden = on && navHideIs(id);
+      // Outside "Customize menu" a hidden thing is removed; inside it, it is shown dimmed so it can be brought back.
+      el.classList.toggle('cgp-nav-hid', hidden && !NAV_HIDE.edit);
+      el.classList.toggle('cgp-nav-dim', hidden && NAV_HIDE.edit);
+      // Counted only when the menu would otherwise show it to this login.
+      if (hidden && el.style.display !== 'none') count++;
+      var ctl = isSection ? el.querySelector(':scope > .nav-item-btn .nav-hide-btn') : el.querySelector('.nav-hide-btn');
+      if (ctl) {
+        var label = ctl.getAttribute('data-hide-label') || '';
+        var text = (hidden ? 'Show ' : 'Hide ') + label + (isSection ? ' section' : '') + (hidden ? ' in the menu' : ' from the menu');
+        ctl.innerHTML = hidden ? NAV_EYE : NAV_EYE_OFF;
+        ctl.title = text; ctl.setAttribute('aria-label', text); ctl.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+        ctl.tabIndex = (on && NAV_HIDE.edit) ? 0 : -1;
+      }
+    }
+    navEl.querySelectorAll('.nav-item[data-nav-id]').forEach(function (sec) {
+      mark(sec, sec.getAttribute('data-nav-id'), true);
+      sec.querySelectorAll('.nav-sub-btn[data-fav-id]').forEach(function (btn) { mark(btn, btn.getAttribute('data-fav-id'), false); });
+    });
+
+    var row = document.getElementById('navCustomizeItem');
+    if (!on) { if (row) row.remove(); return; }
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'nav-item nav-customize';
+      row.id = 'navCustomizeItem';
+      row.innerHTML = '<button type="button" class="nav-customize-btn" id="navCustomizeBtn"></button>' +
+        '<button type="button" class="nav-customize-all" id="navCustomizeAll">Show all</button>' +
+        '<div class="nav-customize-help" id="navCustomizeHelp">Click the eye beside a section or an item to hide it or show it. This changes only your own menu.</div>';
+      row.querySelector('#navCustomizeBtn').addEventListener('click', function () { NAV_HIDE.edit = !NAV_HIDE.edit; navHideSync(); });
+      row.querySelector('#navCustomizeAll').addEventListener('click', function () { NAV_HIDE.ids = []; navHideSync(); navHideSave({ showAll: true }); });
+    }
+    if (navEl.lastChild !== row) navEl.appendChild(row);   // always last, whatever order the role gives the sections
+    row.style.display = '';                               // the role filters hide what they do not know
+    var btn = row.querySelector('#navCustomizeBtn');
+    btn.innerHTML = '<span class="nav-icon">' + (NAV_HIDE.edit ? '&#x2714;' : '&#x2699;') + '</span><span class="nav-label">' + (NAV_HIDE.edit ? 'Done' : 'Customize menu') + '</span>' +
+      (count && !NAV_HIDE.edit ? '<span class="nav-hidden-count">' + count + ' hidden</span>' : '');
+    btn.setAttribute('aria-pressed', NAV_HIDE.edit ? 'true' : 'false');
+    btn.title = NAV_HIDE.edit ? 'Finish customizing the menu' : 'Hide or show menu sections and items';
+    row.querySelector('#navCustomizeAll').style.display = (NAV_HIDE.edit && NAV_HIDE.ids.length) ? '' : 'none';
+    row.querySelector('#navCustomizeHelp').style.display = NAV_HIDE.edit ? '' : 'none';
+  }
+  // One listener for every eye, in the capture phase so the click never reaches the menu button under it.
+  function navHideBind() {
+    var navEl = document.getElementById('sidebarNav');
+    if (!navEl || navEl.__navHideBound) return;
+    navEl.__navHideBound = true;
+    navEl.addEventListener('click', function (e) {
+      var ctl = e.target.closest && e.target.closest('.nav-hide-btn');
+      if (!ctl) return;
+      e.stopPropagation(); e.preventDefault();
+      navHideToggle(ctl.getAttribute('data-hide-id'));
+    }, true);
+    navEl.addEventListener('keydown', function (e) {
+      var ctl = e.target.closest && e.target.closest('.nav-hide-btn');
+      if (!ctl || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.stopPropagation(); e.preventDefault();
+      navHideToggle(ctl.getAttribute('data-hide-id'));
+    }, true);
+  }
 
   // ── Generic favorites API ───────────────────────────────────────────────
   // pageId/label/href/icon/perm. Works for any favoritable thing — a nav
@@ -938,6 +1077,8 @@ window.CGP_memberNameHtml = function (first, last, nick) {
     injectFooter();
     CGP_renderNav();
     loadFavorites();
+    navHideBind();
+    navHideLoad();
 
     // Sync brand name from localStorage immediately (before session.js fetch)
     var cn = localStorage.getItem('churchName');

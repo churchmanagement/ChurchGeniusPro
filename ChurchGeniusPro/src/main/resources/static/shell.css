@@ -48,6 +48,36 @@
 /* Touch devices have no hover — keep stars discoverable so items can still be added */
 @media (hover: none) { .fav-star { opacity: .5; } }
 
+/* ── Hide / show menu sections and items (2026-12-13) ── */
+.nav-hide-btn { display: none; flex: 0 0 auto; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 5px;
+                color: rgba(255,255,255,.7); cursor: pointer; transition: color .15s, background .15s; }
+/* The eye takes no room until it is wanted, so long menu labels keep their full width. */
+.cgp-nav-can-hide .nav-item-btn:hover .nav-hide-btn, .cgp-nav-can-hide .nav-sub-btn:hover .nav-hide-btn,
+.cgp-nav-can-hide .nav-hide-btn:focus-visible, .cgp-nav-edit .nav-hide-btn { display: inline-flex; }
+.nav-item-btn .nav-hide-btn { margin: -4px 0 -4px auto; }
+.nav-sub-btn .nav-hide-btn { margin: -4px 0 -4px 2px; }
+.nav-hide-btn:hover, .nav-hide-btn:focus-visible { color: #fff; background: rgba(0,0,0,.22); outline: none; }
+.nav-hide-btn:focus-visible { box-shadow: 0 0 0 2px #f0c674; }
+.cgp-nav-hid { display: none !important; }
+.cgp-nav-dim > .nav-item-btn .nav-icon, .cgp-nav-dim > .nav-item-btn .nav-label, .cgp-nav-dim > .nav-item-btn .nav-arrow, .cgp-nav-dim > .nav-submenu,
+.nav-sub-btn.cgp-nav-dim .sub-icon, .nav-sub-btn.cgp-nav-dim .nav-sub-text { opacity: .42; }
+.cgp-nav-dim .nav-hide-btn { opacity: 1; color: #ffd54a; }
+/* Touch screens have no hover: the eyes are offered inside "Customize menu" only. */
+@media (hover: none) {
+  .cgp-nav-can-hide .nav-item-btn:hover .nav-hide-btn, .cgp-nav-can-hide .nav-sub-btn:hover .nav-hide-btn { display: none; }
+  .cgp-nav-can-hide.cgp-nav-edit .nav-hide-btn { display: inline-flex; }
+}
+.nav-customize { margin-top: 10px; padding: 8px 12px 14px; border-top: 1px solid rgba(255,255,255,.14); }
+.nav-customize-btn { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 8px; border-radius: 7px; color: rgba(255,255,255,.8); font-size: 12.5px; font-weight: 600; text-align: left; }
+.nav-customize-btn:hover { background: rgba(0,0,0,.15); color: #fff; }
+.nav-customize-btn .nav-label { flex: 1 1 auto; text-transform: none; letter-spacing: 0; }
+.nav-customize-btn:focus-visible, .nav-customize-all:focus-visible { outline: 2px solid #f0c674; outline-offset: -2px; }
+.cgp-nav-edit .nav-customize-btn { background: rgba(0,0,0,.28); color: #fff; }
+.nav-hidden-count { flex: 0 0 auto; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.28); color: #ffd54a; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.nav-customize-all { margin: 6px 0 0 8px; min-height: 32px; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.4); color: #fff; font-size: 12px; font-weight: 600; }
+.nav-customize-all:hover { background: rgba(0,0,0,.2); }
+.nav-customize-help { padding: 8px 8px 0; color: rgba(255,255,255,.72); font-size: 12px; line-height: 1.4; }
+
 /* ── Main area ── */
 .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 

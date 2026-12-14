@@ -559,6 +559,27 @@ public class HelpContentCatalog {
             "1.2", list("v1.2 — WhatsApp turned off for now; page hidden.", "v1.1 — Field-by-field steps; WhatsApp sending currently paused.", "v1.0 — Initial release."),
             list("whatsapp","twilio","account sid","auth token","sender phone")).roles("Church"));
 
+        // roles: SuperAdmin,Admin (others when ticked) — Outreach & Missions, 2026-12-13
+        add(new HelpArticle("outreach_missions", "Ministry", "Outreach & Missions", "general.outreach", true,
+            "Record what your outreach programs give out, the missionaries you support, mission trips and pantry stock, and print an impact report.",
+            "Outreach & Missions (General → Outreach & Missions) is on for Admin and SuperAdmin; other roles need the Outreach & Missions box ticked on the Permissions screen. "
+          + "It records the ministry, not the person helped: there is nowhere to enter a recipient's name, address, health, addiction, criminal record, income or ID, and people served are entered as counts. "
+          + "Programs are the things your church runs — Food Pantry, Benevolence, Clothing Closet, Housing Help, Prison Ministry, Recovery Ministry, Community Outreach. "
+          + "A distribution is one thing a program gave or did on one day: what was given, how much, its dollar value, households and individuals served, and volunteers and their hours. "
+          + "To avoid helping the same household twice too soon, give the program a waiting period and type your own reference label (for example the case number on your paper file) on each distribution; the page warns when that label was helped inside the waiting period. "
+          + "Missions lists the missionaries and partners you support and each amount sent. Mission Trips shows each trip's team and fundraising progress. Pantry Stock shows what is on the shelf: goods in, goods out, and items running low. "
+          + "The Impact Report adds everything up for any period and can be printed or downloaded as a spreadsheet file. Amounts here are for the report only; they do not create Income or Expense entries.",
+            list("Open General → Outreach & Missions.",
+                 "On Programs, click Add program and choose its kind.",
+                 "On Distributions, click Record a distribution, choose the program and date, and enter what was given and how many households were served.",
+                 "On Impact Report, choose the dates to see the totals, then Print or Download."),
+            list("Problem: Outreach & Missions is not in the menu — Fix: ask your church administrator to tick Outreach & Missions for your login on the Permissions screen.",
+                 "Problem: \"Reference … was already helped\" — Fix: the label was used inside the program's waiting period; choose Save anyway if the help is approved.",
+                 "Problem: a pantry entry cannot be removed — Fix: it belongs to a distribution; change or remove the distribution instead.",
+                 "Problem: a program cannot be deleted — Fix: programs with records are switched off instead, so past reports stay correct."),
+            "1.0", list("v1.0 — Initial release."),
+            list("outreach","missions","food pantry","benevolence","mission trip","missionary","pantry stock","impact report","households served","prison ministry","recovery ministry","housing help","clothing closet")).roles("SuperAdmin,Admin"));
+
         // roles: SuperAdmin,Admin (others when ticked) — two-way texting, 2026-12-08
         add(new HelpArticle("text_inbox", "Communication", "Text Inbox (two-way texting)", "general.textinbox", true,
             "Read and answer the texts people send to your church's own texting number.",

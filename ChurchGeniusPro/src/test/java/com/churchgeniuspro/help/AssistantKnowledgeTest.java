@@ -55,6 +55,7 @@ class AssistantKnowledgeTest {
         MENU_TO_ARTICLE.put("/guessIt", "guess_it");             MENU_TO_ARTICLE.put("/temporaryAccess", "temporary_access");
         MENU_TO_ARTICLE.put("/emailSettings", "email_settings");  MENU_TO_ARTICLE.put("/kidsMinistry", "check_in_child");
         MENU_TO_ARTICLE.put("/textInbox", "text_inbox");
+        MENU_TO_ARTICLE.put("/outreach", "outreach_missions");
         MENU_TO_ARTICLE.put("/worshipPlanning", "worship_planning"); MENU_TO_ARTICLE.put("/prayerRequest", "prayer");
     }
 

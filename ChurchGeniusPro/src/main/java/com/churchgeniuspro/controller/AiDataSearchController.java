@@ -59,6 +59,10 @@ public class AiDataSearchController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.churchgeniuspro.ai.guided.AiGuidedTaxService taxReports;
 
+    /** 2026-12-13: read-only answers about Outreach &amp; Missions. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.churchgeniuspro.outreach.AiOutreachAnswerService outreach;
+
     @org.springframework.beans.factory.annotation.Autowired
     public AiDataSearchController(AiDataSearchService service, com.churchgeniuspro.service.AiMeetingCreateService meetingCreate) {
         this.service = service;
@@ -121,6 +125,12 @@ public class AiDataSearchController {
                     || com.churchgeniuspro.ai.guided.AiGuidedBatchService.hasDraft(hs))) {
                 Map<String, Object> bt = batch.handle(request, clientId, question);
                 if (bt != null) return ResponseEntity.ok(audited(request, bt));
+            }
+            // 2026-12-13 — Outreach & Missions figures ("How many households did the food pantry serve in November?").
+            // Read-only, and only when no other conversation is waiting for an answer.
+            if (outreach != null) {
+                Map<String, Object> oa = outreach.handle(request, question, com.churchgeniuspro.ai.guided.GuidedDrafts.anyOpen(hs), com.churchgeniuspro.util.AppClock.today());
+                if (oa != null) return ResponseEntity.ok(audited(request, oa));
             }
             // A new start request of one conversation drops every other conversation's open draft (GuidedDrafts).
             if (emails != null && com.churchgeniuspro.ai.guided.AiGuidedEmailService.isStartRequest(question)) {
