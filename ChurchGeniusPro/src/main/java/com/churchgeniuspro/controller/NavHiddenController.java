@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  *
  * <ul>
  *   <li>{@code GET  /api/nav-hidden} — {@code {enabled, hidden:[ids]}}</li>
- *   <li>{@code POST /api/nav-hidden} — {@code {itemId, hidden:true|false}} or {@code {showAll:true}}</li>
+ *   <li>{@code POST /api/nav-hidden} — {@code {set:[ids]}} (the whole list), {@code {itemId, hidden:true|false}} or {@code {showAll:true}}</li>
  * </ul>
  */
 @RestController
@@ -93,6 +93,24 @@ public class NavHiddenController {
         List<UserNavHidden> rows = repo.findByClientIdAndUserRefOrderByIdAsc(clientId, ref);
         if (body != null && Boolean.TRUE.equals(body.get("showAll"))) {
             repo.deleteAll(rows);
+            return ResponseEntity.ok(answer(clientId, ref));
+        }
+        // {set:[ids]} — the whole list as it should now be. What the menu sends: repeating it is harmless.
+        if (body != null && body.get("set") instanceof List<?> wanted) {
+            java.util.LinkedHashSet<String> ids = new java.util.LinkedHashSet<>();
+            for (Object o : wanted) {
+                String id = o == null ? "" : o.toString().trim();
+                if (!ITEM_ID.matcher(id).matches()) return ResponseEntity.badRequest().body(Map.of("error", "That menu item is not valid."));
+                ids.add(id);
+            }
+            if (ids.size() > MAX) return ResponseEntity.badRequest().body(Map.of("error", "Too many hidden menu items."));
+            for (UserNavHidden r : rows) if (!ids.remove(r.getItemId())) repo.delete(r);   // no longer hidden
+            for (String id : ids) {                                                        // newly hidden
+                UserNavHidden h = new UserNavHidden();
+                h.setClientId(clientId); h.setUserRef(ref); h.setItemId(id); h.setCreatedAt(LocalDateTime.now());
+                repo.save(h);
+            }
+            repo.flush();
             return ResponseEntity.ok(answer(clientId, ref));
         }
         Object raw = body == null ? null : body.get("itemId");

@@ -366,6 +366,36 @@ class OutreachMissionsTest {
     }
 
     @Test
+    @DisplayName("the whole list can be sent at once: it replaces that login's list and nobody else's, and repeating it changes nothing")
+    void navHiddenSet() {
+        UserNavHiddenRepository repo = mock(UserNavHiddenRepository.class);
+        java.util.Map<String, List<UserNavHidden>> store = new java.util.HashMap<>();
+        when(repo.findByClientIdAndUserRefOrderByIdAsc(anyString(), anyString())).thenAnswer(i -> new ArrayList<>(store.getOrDefault(i.getArgument(0) + "|" + i.getArgument(1), List.of())));
+        when(repo.save(any())).thenAnswer(i -> { UserNavHidden h = i.getArgument(0); store.computeIfAbsent(h.getClientId() + "|" + h.getUserRef(), k -> new ArrayList<>()).add(h); return h; });
+        org.mockito.Mockito.doAnswer(i -> { UserNavHidden h = i.getArgument(0); store.get(h.getClientId() + "|" + h.getUserRef()).remove(h); return null; }).when(repo).delete(any());
+        NavHiddenController c = new NavHiddenController(repo);
+        MockHttpServletRequest ann = session("Admin", null, Map.of());
+        MockHttpServletRequest amy = session("Admin", null, Map.of("username", "amy"));     // same church, same role, another login
+
+        assertThat(c.save(ann, Map.of("set", List.of("admin", "general/events"))).getBody().toString()).contains("hidden=[admin, general/events]");
+        assertThat(c.save(ann, Map.of("set", List.of("admin", "general/events"))).getBody().toString()).contains("hidden=[admin, general/events]");   // again: no duplicates
+        assertThat(store.get("C1|user:ann")).hasSize(2);
+        assertThat(c.list(amy).getBody().toString()).contains("hidden=[]");                  // Amy's menu is untouched
+        c.save(amy, Map.of("set", List.of("more")));
+        assertThat(c.save(ann, Map.of("set", List.of("general/events", "accounting", "accounting"))).getBody().toString()).contains("hidden=[general/events, accounting]");
+        assertThat(c.save(ann, Map.of("set", List.of())).getBody().toString()).contains("hidden=[]");                                                  // show all
+        assertThat(store.get("C1|user:amy")).extracting(UserNavHidden::getItemId).containsExactly("more");
+        // One bad id refuses the whole request and changes nothing.
+        c.save(ann, Map.of("set", List.of("admin")));
+        assertThat(c.save(ann, Map.of("set", List.of("general", "<script>"))).getStatusCode().value()).isEqualTo(400);
+        assertThat(store.get("C1|user:ann")).extracting(UserNavHidden::getItemId).containsExactly("admin");
+        List<String> tooMany = new ArrayList<>();
+        for (int i = 0; i < 201; i++) tooMany.add("general/x" + i);
+        assertThat(c.save(ann, Map.of("set", tooMany)).getStatusCode().value()).isEqualTo(400);
+        assertThat(c.save(session("Admin", null, Map.of("memberId", 7)), Map.of("set", List.of("admin"))).getStatusCode().value()).isEqualTo(403);
+    }
+
+    @Test
     @DisplayName("hiding is display only: no page route, permission check or API reads it, and the menu code only ever adds a hiding class")
     void navHiddenIsNotAPermission() throws IOException {
         try (var files = Files.walk(Paths.get("src/main/java"))) {
@@ -376,13 +406,15 @@ class OutreachMissionsTest {
         }
         String shell = read("src/main/resources/static/shell.js");
         String code = shell.substring(shell.indexOf("/* ── Hide / show menu sections and items"), shell.indexOf("// ── Generic favorites API"));
-        // Items are hidden with a class; the only inline display this code sets is on its own row and its two controls.
-        assertThat(code).contains("el.classList.toggle('cgp-nav-hid', hidden && !NAV_HIDE.edit);");
+        // Items are hidden with a class; the only inline display this code sets is on its own row.
+        assertThat(code).contains("sec.el.classList.toggle('cgp-nav-hid', secHidden);").contains("it.el.classList.toggle('cgp-nav-hid', itHidden);");
         Matcher m = Pattern.compile("(\\w[\\w.#'()]*)\\.style\\.display\\s*=").matcher(code);
         List<String> targets = new ArrayList<>();
         while (m.find()) targets.add(m.group(1));
-        assertThat(targets).containsExactly("row", "row.querySelector('#navCustomizeAll')", "row.querySelector('#navCustomizeHelp')");
+        assertThat(targets).containsExactly("row");
         assertThat(code).doesNotContain("removeAttribute('style')").doesNotContain(".hidden = false");
+        // Hidden means gone: nothing is drawn greyed-out-but-clickable any more.
+        assertThat(code).doesNotContain("classList.toggle('cgp-nav-dim'").doesNotContain("classList.add('cgp-nav-dim'");
         String css = read("src/main/resources/static/shell.css");
         assertThat(css).contains(".cgp-nav-hid { display: none !important; }");
         // Nothing in the stylesheet can force a hidden-by-permission item back on screen.

@@ -574,6 +574,7 @@ window.CGP_memberNameHtml = function (first, last, nick) {
     if (btn) {
       // Nav-item favorite: visible only when its source nav item is visible.
       if (btn.style.display === 'none') return false;
+      if (navHideCovers(pageId)) return false;   // hidden by this login's own Customize menu (2026-12-13)
       var sec = btn.closest('.nav-item');
       if (sec && sec.style.display === 'none') return false;
       return true;
@@ -722,10 +723,12 @@ window.CGP_memberNameHtml = function (first, last, nick) {
 
   /* ── Hide / show menu sections and items (2026-12-13) ─────────────────────
    * A Staff Portal login can hide a whole section (its header and everything in
-   * it) or single items inside a section, and show them again at any time from
-   * "Customize menu" at the foot of the menu. It is a personal display choice,
-   * saved per login on the server (/api/nav-hidden) so it follows the person to
-   * another device.
+   * it) or single items inside a section, and bring them back from "Customize
+   * menu" at the foot of the menu, which lists everything that login has hidden.
+   * It is a personal display choice, saved PER LOGIN on the server
+   * (/api/nav-hidden: church + that login's own username) so it follows the
+   * person to another device and never touches anyone else's menu, whatever
+   * their role.
    *
    * It is NOT a permission: roles, the Permissions screen and the plan decide
    * what the menu may contain exactly as before (session.js, inline
@@ -733,14 +736,20 @@ window.CGP_memberNameHtml = function (first, last, nick) {
    * ever ADDS the class cgp-nav-hid (display:none) to something already in the
    * menu, so it can never reveal an item those rules removed. The server answers
    * enabled:false for Member Portal, Kids Portal, temporary and NTAG sessions,
-   * and nothing is drawn for them. */
-  var NAV_HIDE = { enabled: false, ids: [], edit: false, loaded: false };
+   * and nothing is drawn for them.
+   *
+   * A hidden thing is GONE from the menu on every page — never greyed out and
+   * never clickable. The only place it appears is the Customize menu list.
+   * (Until 2026-12-13 22:30 the list did not exist: Customize mode showed hidden
+   * things dimmed in place, still clickable, and only the small eye — not the
+   * name — brought them back.) */
+  var NAV_HIDE = { enabled: false, ids: [], open: false, loaded: false, rev: 0, saving: null, queued: false };
   var NAV_EYE_OFF = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.5 6.6C3.7 8.4 2 12 2 12s4 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-  var NAV_EYE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var NAV_DIRTY_MS = 15000;   // how long an unconfirmed choice in this browser is trusted over the server's answer
 
   function navHideBtn(id, label, isSection) {
     return '<span class="nav-hide-btn" role="button" tabindex="-1" data-hide-id="' + favAttr(id) + '" data-hide-label="' + favAttr(label) + '"' +
-      ' data-hide-section="' + (isSection ? '1' : '0') + '"></span>';
+      ' data-hide-section="' + (isSection ? '1' : '0') + '">' + NAV_EYE_OFF + '</span>';
   }
   function navHideKey() {
     var who = '';
@@ -748,70 +757,185 @@ window.CGP_memberNameHtml = function (first, last, nick) {
     return 'CGP_NAV_HIDDEN:' + who;
   }
   function navHideIs(id) { return NAV_HIDE.ids.indexOf(id) !== -1; }
-  function navHideSet(data) {
-    NAV_HIDE.enabled = !!(data && data.enabled);
-    NAV_HIDE.ids = (data && Array.isArray(data.hidden)) ? data.hidden.slice() : [];
+  /** True when this login has hidden the item itself or the section it sits in. */
+  function navHideCovers(pageId) {
+    if (!NAV_HIDE.enabled || !pageId) return false;
+    var id = String(pageId);
+    return navHideIs(id) || (id.indexOf('/') > 0 && navHideIs(id.split('/')[0]));
+  }
+  function navHideCache(dirty) {
+    try { localStorage.setItem(navHideKey(), JSON.stringify({ enabled: NAV_HIDE.enabled, hidden: NAV_HIDE.ids, dirtyAt: dirty ? Date.now() : 0 })); } catch (e) {}
+  }
+  function navHideRedraw() { if (window.CGP_syncFavUI) window.CGP_syncFavUI(); else navHideSync(); }
+
+  /** The server's answer. Ignored when the person has changed something since the request was sent. */
+  function navHideAccept(data, rev) {
+    if (!data || rev !== NAV_HIDE.rev) return;
+    NAV_HIDE.enabled = !!data.enabled;
+    NAV_HIDE.ids = Array.isArray(data.hidden) ? data.hidden.slice() : [];
     NAV_HIDE.loaded = true;
-    if (!NAV_HIDE.enabled) NAV_HIDE.edit = false;
-    try { localStorage.setItem(navHideKey(), JSON.stringify({ enabled: NAV_HIDE.enabled, hidden: NAV_HIDE.ids })); } catch (e) {}
-    navHideSync();
+    if (!NAV_HIDE.enabled) NAV_HIDE.open = false;
+    navHideCache(false);
+    navHideRedraw();
+  }
+  function navHideFetch() {
+    var rev = NAV_HIDE.rev;
+    return fetch('/api/nav-hidden', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (!NAV_HIDE.saving) navHideAccept(d, rev); })
+      .catch(function () {});
   }
   function navHideLoad() {
     if (!document.getElementById('sidebarNav')) return;
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(navHideKey()) || 'null'); } catch (e) {}
     // Last known answer first, so a hidden section does not flash on every page load.
-    try {
-      var cached = JSON.parse(localStorage.getItem(navHideKey()) || 'null');
-      if (cached && cached.enabled && Array.isArray(cached.hidden)) { NAV_HIDE.enabled = true; NAV_HIDE.ids = cached.hidden; navHideSync(); }
-    } catch (e) {}
-    fetch('/api/nav-hidden', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+    if (cached && cached.enabled && Array.isArray(cached.hidden)) { NAV_HIDE.enabled = true; NAV_HIDE.ids = cached.hidden.slice(); navHideSync(); }
+    // A choice made a moment ago on the previous page may not have reached the server before that
+    // page was left. Send it again (the whole list, so repeating it is harmless) instead of
+    // letting the server's older answer undo it.
+    if (cached && cached.enabled && cached.dirtyAt && Date.now() - cached.dirtyAt < NAV_DIRTY_MS) navHideSave();
+    else navHideFetch();
+  }
+  /** Saves the whole list. One request at a time; a change made meanwhile is sent when it returns. */
+  function navHideSave() {
+    if (NAV_HIDE.saving) { NAV_HIDE.queued = true; return NAV_HIDE.saving; }
+    var rev = NAV_HIDE.rev;
+    NAV_HIDE.saving = fetch('/api/nav-hidden', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                                                  body: JSON.stringify({ set: NAV_HIDE.ids }) })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) navHideSet(d); })
-      .catch(function () {});
+      .catch(function () { return null; })
+      .then(function (d) {
+        NAV_HIDE.saving = null;
+        if (NAV_HIDE.queued) { NAV_HIDE.queued = false; navHideSave(); return; }
+        if (d) navHideAccept(d, rev);
+        else navHideFetch();   // the save was refused or lost: show what the server really holds
+      });
+    return NAV_HIDE.saving;
   }
-  function navHideSave(body) {
-    return fetch('/api/nav-hidden', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) navHideSet(d); })
-      .catch(function () {});
+  /** Applies a new list at once on this page, tells this browser's other tabs, then saves it. */
+  function navHideCommit(ids) {
+    if (!NAV_HIDE.enabled) return;
+    NAV_HIDE.ids = ids.filter(function (x, i) { return x && ids.indexOf(x) === i; });
+    NAV_HIDE.rev++;
+    navHideCache(true);
+    navHideRedraw();
+    navHideSave();
   }
-  function navHideToggle(id) {
-    if (!NAV_HIDE.enabled || !id) return;
-    var hide = !navHideIs(id);
-    // Show the result at once; the server's answer then confirms it.
-    NAV_HIDE.ids = hide ? NAV_HIDE.ids.concat([id]) : NAV_HIDE.ids.filter(function (x) { return x !== id; });
-    navHideSync();
-    navHideSave({ itemId: id, hidden: hide });
-  }
-  window.CGP_navHideToggle = navHideToggle;
   window.CGP_navHiddenIds = function () { return NAV_HIDE.ids.slice(); };
 
+  // ── What is in the menu, as roles and permissions left it ──
+  function navHideShown(el) { return !!el && el.style.display !== 'none'; }
+  function navHideSections() {
+    var navEl = document.getElementById('sidebarNav'), out = [];
+    if (!navEl) return out;
+    navEl.querySelectorAll('.nav-item[data-nav-id]').forEach(function (sec) {
+      var ctl = sec.querySelector(':scope > .nav-item-btn .nav-hide-btn'), iconEl = sec.querySelector(':scope > .nav-item-btn .nav-icon');
+      var items = [];
+      sec.querySelectorAll('.nav-sub-btn[data-fav-id]').forEach(function (btn) {
+        var c = btn.querySelector('.nav-hide-btn');
+        items.push({ id: btn.getAttribute('data-fav-id'), el: btn, label: c ? c.getAttribute('data-hide-label') : '', allowed: navHideShown(btn) });
+      });
+      out.push({ id: sec.getAttribute('data-nav-id'), el: sec, label: ctl ? ctl.getAttribute('data-hide-label') : '', icon: iconEl ? iconEl.innerHTML : '',
+                 allowed: navHideShown(sec), items: items });
+    });
+    return out;
+  }
+  function navHideTitle(s) { return String(s || '').toLowerCase().replace(/(^|[\s&\/-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+
+  // ── Actions ──
+  function navHideAskHide(id) {
+    if (!NAV_HIDE.enabled || !id || navHideIs(id)) return;
+    var sec = navHideSections().filter(function (s) { return s.id === id; })[0];
+    if (!sec) { navHideCommit(NAV_HIDE.ids.concat([id])); return; }             // a single item: hidden at once
+    var n = sec.items.filter(function (i) { return i.allowed; }).length, name = navHideTitle(sec.label);
+    navHideConfirm('Hide ' + name + '?',
+      'The ' + name + ' section and ' + (n === 1 ? 'its 1 item' : 'all ' + n + ' of its items') + ' will be removed from your menu on every page. ' +
+      'Only your own menu changes: your access stays the same, and nobody else is affected. You can bring it back at any time from Customize menu at the foot of the menu.',
+      'Hide section').then(function (yes) { if (yes) navHideCommit(NAV_HIDE.ids.concat([id])); });
+  }
+  function navHideShowItem(id) { navHideCommit(NAV_HIDE.ids.filter(function (x) { return x !== id; })); }
+  function navHideShowSection(id) {
+    var sec = navHideSections().filter(function (s) { return s.id === id; })[0];
+    var inside = sec ? sec.items.map(function (i) { return i.id; }).filter(navHideIs) : [];
+    var name = navHideTitle(sec ? sec.label : id);
+    navHideConfirm('Show ' + name + ' again?',
+      'The ' + name + ' section goes back to its usual place in your menu' +
+      (inside.length ? ', together with the ' + (inside.length === 1 ? '1 item' : inside.length + ' items') + ' in it that you had hidden separately.' : ' with all of its items.'),
+      'Show section').then(function (yes) {
+        if (yes) navHideCommit(NAV_HIDE.ids.filter(function (x) { return x !== id && inside.indexOf(x) === -1; }));
+      });
+  }
+  function navHideShowAll() {
+    navHideConfirm('Show everything again?', 'Every section and item you have hidden goes back into your menu.', 'Show all')
+      .then(function (yes) { if (yes) navHideCommit([]); });
+  }
+
+  /** A small yes / no box. Resolves true only when the person presses the confirming button. */
+  function navHideConfirm(title, text, yesLabel) {
+    return new Promise(function (resolve) {
+      var old = document.getElementById('cgpNavConfirm'); if (old) old.remove();
+      var back = document.activeElement;
+      var box = document.createElement('div');
+      box.id = 'cgpNavConfirm'; box.className = 'cgp-nav-confirm';
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cgpNavConfirmTitle');
+      box.innerHTML = '<div class="cgp-nav-confirm-box"><h2 id="cgpNavConfirmTitle"></h2><p></p>' +
+        '<div class="cgp-nav-confirm-actions"><button type="button" class="cgp-nav-confirm-no">Cancel</button><button type="button" class="cgp-nav-confirm-yes"></button></div></div>';
+      box.querySelector('h2').textContent = title;
+      box.querySelector('p').textContent = text;
+      var yes = box.querySelector('.cgp-nav-confirm-yes'), no = box.querySelector('.cgp-nav-confirm-no');
+      yes.textContent = yesLabel;
+      function done(answer) {
+        document.removeEventListener('keydown', onKey, true);
+        box.remove();
+        if (back && back.focus && document.contains(back)) { try { back.focus(); } catch (e) {} }
+        resolve(answer);
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+        else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === yes ? no : yes).focus(); }   // keep the keyboard inside the box
+      }
+      yes.addEventListener('click', function () { done(true); });
+      no.addEventListener('click', function () { done(false); });
+      box.addEventListener('mousedown', function (e) { if (e.target === box) done(false); });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(box);
+      no.focus();   // the safe answer is the one under Enter
+    });
+  }
+
+  // ── Drawing ──
   function navHideSync() {
     var navEl = document.getElementById('sidebarNav');
     if (!navEl) return;
-    var on = NAV_HIDE.enabled && !!navEl.querySelector('.nav-item[data-nav-id] .nav-sub-btn[data-fav-id]');
+    var sections = navHideSections();
+    var on = NAV_HIDE.enabled && sections.some(function (s) { return s.items.length > 0; });
     navEl.classList.toggle('cgp-nav-can-hide', on);
-    navEl.classList.toggle('cgp-nav-edit', on && NAV_HIDE.edit);
-    var count = 0;
-    function mark(el, id, isSection) {
-      var hidden = on && navHideIs(id);
-      // Outside "Customize menu" a hidden thing is removed; inside it, it is shown dimmed so it can be brought back.
-      el.classList.toggle('cgp-nav-hid', hidden && !NAV_HIDE.edit);
-      el.classList.toggle('cgp-nav-dim', hidden && NAV_HIDE.edit);
-      // Counted only when the menu would otherwise show it to this login.
-      if (hidden && el.style.display !== 'none') count++;
+    navEl.classList.toggle('cgp-nav-edit', on && NAV_HIDE.open);
+    var hiddenSections = [], hiddenItems = [];
+    function eye(el, label, isSection) {
       var ctl = isSection ? el.querySelector(':scope > .nav-item-btn .nav-hide-btn') : el.querySelector('.nav-hide-btn');
-      if (ctl) {
-        var label = ctl.getAttribute('data-hide-label') || '';
-        var text = (hidden ? 'Show ' : 'Hide ') + label + (isSection ? ' section' : '') + (hidden ? ' in the menu' : ' from the menu');
-        ctl.innerHTML = hidden ? NAV_EYE : NAV_EYE_OFF;
-        ctl.title = text; ctl.setAttribute('aria-label', text); ctl.setAttribute('aria-pressed', hidden ? 'true' : 'false');
-        ctl.tabIndex = (on && NAV_HIDE.edit) ? 0 : -1;
-      }
+      if (!ctl) return;
+      var text = 'Hide ' + navHideTitle(label) + (isSection ? ' section' : '') + ' from your menu';
+      ctl.title = text; ctl.setAttribute('aria-label', text);
+      ctl.tabIndex = (on && NAV_HIDE.open) ? 0 : -1;
     }
-    navEl.querySelectorAll('.nav-item[data-nav-id]').forEach(function (sec) {
-      mark(sec, sec.getAttribute('data-nav-id'), true);
-      sec.querySelectorAll('.nav-sub-btn[data-fav-id]').forEach(function (btn) { mark(btn, btn.getAttribute('data-fav-id'), false); });
+    sections.forEach(function (sec) {
+      var secHidden = on && navHideIs(sec.id);
+      sec.el.classList.toggle('cgp-nav-hid', secHidden);
+      sec.el.classList.remove('cgp-nav-dim');
+      eye(sec.el, sec.label, true);
+      // Listed only when the menu would otherwise show it to this login.
+      if (secHidden && sec.allowed) hiddenSections.push(sec);
+      sec.items.forEach(function (it) {
+        var itHidden = on && navHideIs(it.id);
+        it.el.classList.toggle('cgp-nav-hid', itHidden);
+        it.el.classList.remove('cgp-nav-dim');
+        eye(it.el, it.label, false);
+        if (itHidden && it.allowed && sec.allowed) hiddenItems.push({ item: it, section: sec, sectionHidden: secHidden });
+      });
     });
+    var count = hiddenSections.length + hiddenItems.length;
 
     var row = document.getElementById('navCustomizeItem');
     if (!on) { if (row) row.remove(); return; }
@@ -819,21 +943,53 @@ window.CGP_memberNameHtml = function (first, last, nick) {
       row = document.createElement('div');
       row.className = 'nav-item nav-customize';
       row.id = 'navCustomizeItem';
-      row.innerHTML = '<button type="button" class="nav-customize-btn" id="navCustomizeBtn"></button>' +
-        '<button type="button" class="nav-customize-all" id="navCustomizeAll">Show all</button>' +
-        '<div class="nav-customize-help" id="navCustomizeHelp">Click the eye beside a section or an item to hide it or show it. This changes only your own menu.</div>';
-      row.querySelector('#navCustomizeBtn').addEventListener('click', function () { NAV_HIDE.edit = !NAV_HIDE.edit; navHideSync(); });
-      row.querySelector('#navCustomizeAll').addEventListener('click', function () { NAV_HIDE.ids = []; navHideSync(); navHideSave({ showAll: true }); });
+      row.innerHTML = '<button type="button" class="nav-customize-btn" id="navCustomizeBtn" aria-controls="navCustomizePanel"></button><div class="nav-cz-panel" id="navCustomizePanel"></div>';
+      row.querySelector('#navCustomizeBtn').addEventListener('click', function () {
+        NAV_HIDE.open = !NAV_HIDE.open; navHideSync();
+        if (NAV_HIDE.open) { try { row.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+      });
+      row.querySelector('#navCustomizePanel').addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('button'); if (!b) return;
+        if (b.hasAttribute('data-show-section')) navHideShowSection(b.getAttribute('data-show-section'));
+        else if (b.hasAttribute('data-show-item')) navHideShowItem(b.getAttribute('data-show-item'));
+        else if (b.hasAttribute('data-show-all')) navHideShowAll();
+        else if (b.hasAttribute('data-cz-done')) { NAV_HIDE.open = false; navHideSync(); var cb = document.getElementById('navCustomizeBtn'); if (cb) cb.focus(); }
+      });
     }
     if (navEl.lastChild !== row) navEl.appendChild(row);   // always last, whatever order the role gives the sections
     row.style.display = '';                               // the role filters hide what they do not know
     var btn = row.querySelector('#navCustomizeBtn');
-    btn.innerHTML = '<span class="nav-icon">' + (NAV_HIDE.edit ? '&#x2714;' : '&#x2699;') + '</span><span class="nav-label">' + (NAV_HIDE.edit ? 'Done' : 'Customize menu') + '</span>' +
-      (count && !NAV_HIDE.edit ? '<span class="nav-hidden-count">' + count + ' hidden</span>' : '');
-    btn.setAttribute('aria-pressed', NAV_HIDE.edit ? 'true' : 'false');
-    btn.title = NAV_HIDE.edit ? 'Finish customizing the menu' : 'Hide or show menu sections and items';
-    row.querySelector('#navCustomizeAll').style.display = (NAV_HIDE.edit && NAV_HIDE.ids.length) ? '' : 'none';
-    row.querySelector('#navCustomizeHelp').style.display = NAV_HIDE.edit ? '' : 'none';
+    btn.innerHTML = '<span class="nav-icon">&#x2699;</span><span class="nav-label">Customize menu</span>' +
+      (count ? '<span class="nav-hidden-count">' + count + ' hidden</span>' : '') + '<span class="nav-cz-caret" aria-hidden="true">' + (NAV_HIDE.open ? '&#x25B4;' : '&#x25BE;') + '</span>';
+    btn.setAttribute('aria-expanded', NAV_HIDE.open ? 'true' : 'false');
+    btn.title = 'Hide or show sections and items in your own menu';
+
+    var panel = row.querySelector('#navCustomizePanel');
+    panel.hidden = !NAV_HIDE.open;
+    if (!NAV_HIDE.open) { panel.innerHTML = ''; return; }
+    var html = '<div class="nav-cz-title">Hidden from your menu</div>';
+    if (!count) html += '<div class="nav-cz-empty">Nothing is hidden.</div>';
+    if (hiddenSections.length) {
+      html += '<div class="nav-cz-group">Sections</div>';
+      hiddenSections.forEach(function (sec) {
+        var n = sec.items.filter(function (i) { return i.allowed; }).length;
+        html += '<div class="nav-cz-row"><span class="nav-cz-name"><span class="nav-cz-icon" aria-hidden="true">' + sec.icon + '</span><b>' + favAttr(navHideTitle(sec.label)) + '</b>' +
+          '<small>whole section, ' + n + (n === 1 ? ' item' : ' items') + '</small></span>' +
+          '<button type="button" class="nav-cz-show" data-show-section="' + favAttr(sec.id) + '" aria-label="Show the ' + favAttr(navHideTitle(sec.label)) + ' section again">Show</button></div>';
+      });
+    }
+    if (hiddenItems.length) {
+      html += '<div class="nav-cz-group">Single items</div>';
+      hiddenItems.forEach(function (h) {
+        html += '<div class="nav-cz-row"><span class="nav-cz-name"><b>' + favAttr(h.item.label) + '</b>' +
+          '<small>in ' + favAttr(navHideTitle(h.section.label)) + (h.sectionHidden ? ' (section also hidden)' : '') + '</small></span>' +
+          '<button type="button" class="nav-cz-show" data-show-item="' + favAttr(h.item.id) + '" aria-label="Show ' + favAttr(h.item.label) + ' again">Show</button></div>';
+      });
+    }
+    html += '<div class="nav-cz-actions">' + (count > 1 ? '<button type="button" class="nav-cz-all" data-show-all="1">Show all</button>' : '') +
+      '<button type="button" class="nav-cz-done" data-cz-done="1">Done</button></div>' +
+      '<div class="nav-cz-help">To hide something, click the eye beside a section or an item in the menu above. This changes only your own menu, not your permissions.</div>';
+    panel.innerHTML = html;
   }
   // One listener for every eye, in the capture phase so the click never reaches the menu button under it.
   function navHideBind() {
@@ -844,14 +1000,31 @@ window.CGP_memberNameHtml = function (first, last, nick) {
       var ctl = e.target.closest && e.target.closest('.nav-hide-btn');
       if (!ctl) return;
       e.stopPropagation(); e.preventDefault();
-      navHideToggle(ctl.getAttribute('data-hide-id'));
+      navHideAskHide(ctl.getAttribute('data-hide-id'));
     }, true);
     navEl.addEventListener('keydown', function (e) {
       var ctl = e.target.closest && e.target.closest('.nav-hide-btn');
       if (!ctl || (e.key !== 'Enter' && e.key !== ' ')) return;
       e.stopPropagation(); e.preventDefault();
-      navHideToggle(ctl.getAttribute('data-hide-id'));
+      navHideAskHide(ctl.getAttribute('data-hide-id'));
     }, true);
+    // The same login in another tab of this browser: follow its choice at once.
+    window.addEventListener('storage', function (e) {
+      if (e.key !== navHideKey() || !e.newValue || NAV_HIDE.saving) return;
+      try {
+        var d = JSON.parse(e.newValue);
+        if (d && d.enabled && Array.isArray(d.hidden)) { NAV_HIDE.enabled = true; NAV_HIDE.ids = d.hidden.slice(); NAV_HIDE.rev++; navHideRedraw(); }
+      } catch (err) {}
+    });
+    // Coming back to a page that was left open (or after a change on another device): ask again.
+    var lastAsk = Date.now();
+    function again() {
+      if (document.visibilityState === 'hidden' || NAV_HIDE.saving || Date.now() - lastAsk < 5000) return;
+      lastAsk = Date.now(); navHideFetch();
+    }
+    document.addEventListener('visibilitychange', again);
+    window.addEventListener('focus', again);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { lastAsk = 0; again(); } });   // Back / Forward from the browser's page cache
   }
 
   // ── Generic favorites API ───────────────────────────────────────────────

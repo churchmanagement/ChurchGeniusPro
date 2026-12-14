@@ -279,5 +279,16 @@ class OutreachMissionsIT {
         assertThat(nav.list(ann).getBody().toString()).contains("hidden=[]");
         assertThat(nav.list(amy).getBody().toString()).contains("hidden=[more/ticketing]");            // someone else's list is untouched
         assertThat(jdbc.queryForObject("select count(*) from user_nav_hidden where client_id = ?", Integer.class, A)).isEqualTo(1);
+        // The whole list at once (what the menu sends): replaces Ann's list only, and sending it twice leaves one row each.
+        nav.save(ann, Map.of("set", List.of("admin", "general/events")));
+        nav.save(ann, Map.of("set", List.of("admin", "general/events")));
+        assertThat(nav.list(ann).getBody().toString()).contains("hidden=[admin, general/events]");
+        nav.save(ann, Map.of("set", List.of("general/events", "more")));
+        assertThat(jdbc.queryForList("select item_id from user_nav_hidden where client_id = ? and user_ref = 'user:ann' order by item_id", String.class, A))
+                .containsExactly("general/events", "more");
+        assertThat(nav.list(amy).getBody().toString()).contains("hidden=[more/ticketing]");            // same church, another login: untouched
+        assertThat(nav.list(annB).getBody().toString()).contains("hidden=[]");                         // same username in another church: untouched
+        nav.save(ann, Map.of("set", List.of()));
+        assertThat(jdbc.queryForObject("select count(*) from user_nav_hidden where client_id = ?", Integer.class, A)).isEqualTo(1);
     }
 }
