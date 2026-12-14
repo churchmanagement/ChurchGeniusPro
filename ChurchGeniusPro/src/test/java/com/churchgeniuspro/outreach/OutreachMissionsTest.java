@@ -258,6 +258,27 @@ class OutreachMissionsTest {
         assertThat(read("src/main/java/com/churchgeniuspro/controller/AiDataSearchController.java")).contains("outreach.handle(request, question");
     }
 
+    @Test
+    @DisplayName("Permissions screen: ticked by default for Admin and SuperAdmin, offered but unticked for other staff — also for logins saved before the box existed")
+    void permissionScreenDefaults() throws IOException {
+        // Never-saved logins: the role defaults.
+        assertThat(RolePermissionDefaults.map("Admin")).containsEntry("general.outreach", true);
+        assertThat(RolePermissionDefaults.map("SuperAdmin")).containsEntry("general.outreach", true);
+        for (String r : List.of("User", "Accountant", "Limited")) assertThat(RolePermissionDefaults.map(r)).containsEntry("general.outreach", false);
+        // Logins saved before the box existed: the server rule the screen now mirrors.
+        String oldMap = "{\"general\":true,\"general.reminders\":true}";
+        assertThat(OutreachAccess.allowed(false, "Admin", oldMap)).isTrue();
+        assertThat(OutreachAccess.allowed(false, "SuperAdmin", oldMap)).isTrue();
+        assertThat(OutreachAccess.allowed(false, "User", oldMap)).isFalse();
+        assertThat(OutreachAccess.allowed(false, "Admin", "{\"general\":false}")).isFalse();
+        String users = read("src/main/resources/static/viewUsers.html");
+        assertThat(users).contains("fillAdminDefaultKeys(_permMap, role, _permIsMember);")
+                .contains("if (Object.prototype.hasOwnProperty.call(map, key)) return;      // a saved choice is kept as it is")
+                .contains("map[key] = adminRole && map[key.split('.')[0]] !== false;");
+        // It runs when the editor opens, before the tree is drawn.
+        assertThat(users.indexOf("fillAdminDefaultKeys(_permMap, role, _permIsMember);")).isLessThan(users.indexOf("renderPermTree();\n    document.getElementById('permModal').classList.add('open');"));
+    }
+
     // ---------------------------------------------------------------- Genius Assistant
 
     @Test

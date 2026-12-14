@@ -1905,6 +1905,21 @@
     return ADMIN_DEFAULT_KEYS.includes(key) && role !== 'Admin' && role !== 'SuperAdmin';
   }
 
+  /* Permissions saved before one of these boxes existed have no entry for it (2026-12-13). Show what
+     the server already does for such a login: ticked for Admin and SuperAdmin (unless the whole
+     General section is off), unticked for every other staff role. Without this the box showed
+     unticked for an Admin who in fact had the page, and the next Save switched it off. */
+  function fillAdminDefaultKeys(map, role, isMember) {
+    if (!map || isMember) return map;
+    const adminRole = role === 'Admin' || role === 'SuperAdmin';
+    ADMIN_DEFAULT_KEYS.forEach(key => {
+      if (Object.prototype.hasOwnProperty.call(map, key)) return;      // a saved choice is kept as it is
+      map[key] = adminRole && map[key.split('.')[0]] !== false;
+    });
+    return map;
+  }
+  window.CGP_fillAdminDefaultKeys = fillAdminDefaultKeys;   // for tests
+
   /* ── Build default permission map for a role ── */
   function getDefaultPermissions(role) {
     const prefixes = ROLE_DEFAULTS[role] || [];
@@ -2008,6 +2023,7 @@
 
     _permMap = saved || getDefaultPermissions(role || 'MemberPortal');
     fillOptInKeys(_permMap);
+    fillAdminDefaultKeys(_permMap, role, _permIsMember);
 
     // Hide noAutoLogout row for member portal users (session control doesn't apply)
     const noAutoLogoutRow = document.querySelector('#permModal [style*="padding:10px 18px"]') ||
