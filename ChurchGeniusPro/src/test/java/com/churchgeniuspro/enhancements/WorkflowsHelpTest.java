@@ -43,11 +43,22 @@ class WorkflowsHelpTest {
         assertThat(js).contains("function makeFabDraggable(fab)").contains("makeFabDraggable(fab);")
                 .contains("'pointerdown'").contains("'pointermove'").contains("'pointerup'").contains("'pointercancel'")
                 .contains("setPointerCapture").contains("fab.style.touchAction = 'none'")
-                .contains("localStorage.setItem(FAB_KEY").contains("env(safe-area-inset-bottom,0px)")
+                .contains("localStorage.setItem(fabKey()").contains("env(safe-area-inset-bottom,0px)")
                 .contains("window.addEventListener('resize', again)")
                 .contains("if (fab._dragged) { fab._dragged = false;")           // the end of a drag never opens the panel
-                .contains("fabReset(fab, true)");                                 // double-click / Shift+Home → default corner
-        // the default position is still the stylesheet's bottom-right corner
+                .contains("fabReset(fab, true)");                                 // double-click / Shift+Home → default spot
+        // phones, pages with no top bar and full top bars still use the stylesheet's bottom-right corner
         assertThat(js).contains(".ga-fab{position:fixed;right:18px;bottom:18px;");
+    }
+
+    @Test @DisplayName("2026-12-23: the launcher defaults to the top bar (left of Account Settings) and each login keeps its own spot")
+    void launcherDefaultsToTopBarAndIsSavedPerLogin() throws Exception {
+        String js = Files.readString(STATIC.resolve("ai-chat.js"));
+        assertThat(js).contains("function fabDefault(fab)").contains("document.querySelectorAll('.topbar-right')")
+                .contains("if (isPhone() || !fab.offsetWidth) return;")            // phones keep the corner
+                .contains("FAB_PREF_URL = '/api/ui-prefs/ga-fab'")                 // saved on the server per login
+                .contains("return 'ga.fabPos:' + who;")                            // browser copy keyed by login
+                .contains("localStorage.removeItem(FAB_LEGACY_KEY)")               // the old device-wide spot is dropped
+                .doesNotContain("localStorage.getItem(FAB_LEGACY_KEY)");
     }
 }

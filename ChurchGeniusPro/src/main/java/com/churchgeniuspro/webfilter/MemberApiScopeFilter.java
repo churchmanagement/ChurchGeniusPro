@@ -56,7 +56,8 @@ public class MemberApiScopeFilter implements Filter {
             "/api/ai-search", "/api/ai-assist", "/api/voice/command", "/api/voice/status", "/api/voice/features",
             "/api/openai-usage/status", "/api/demo/product-tour", "/api/demo/trial-agreement",
             "/api/trial-tips", "/api/logo",
-            "/api/nav-hidden");                                 // shared shell.js asks; a member session is answered enabled:false and can save nothing (2026-12-13)
+            "/api/nav-hidden",                                  // shared shell.js asks; a member session is answered enabled:false and can save nothing (2026-12-13)
+            "/api/ui-prefs");                                   // the member's own Genius launcher spot (ai-chat.js); church + login scoped in the controller (2026-12-23)
 
     /** Exact paths (no sub-paths) the portal calls. */
     static final List<String> MEMBER_EXACT = List.of(

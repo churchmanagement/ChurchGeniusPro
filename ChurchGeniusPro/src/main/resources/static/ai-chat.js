@@ -327,9 +327,66 @@
   /* ── The ✦ Genius launcher can be moved (2026-11-16) ─────────────────────────────────────────────────────────
      It sometimes sat on top of a page's own buttons. Drag it with the mouse or a finger (or Shift + arrow keys when
      it has focus) to any spot; it stays inside the visible screen, clear of the phone's notch / home bar, and the
-     spot is remembered on this device (as a share of the screen, so it survives rotation and other window sizes).
-     A short tap still opens the assistant. Double-click, or Shift + Home, puts it back in the bottom-right corner. */
-  var FAB_KEY = 'ga.fabPos', FAB_MARGIN = 8, FAB_DRAG_PX = 6;
+     spot is kept as a share of the screen, so it survives rotation and other window sizes.
+     A short tap still opens the assistant. Double-click, or Shift + Home, puts it back in its default spot.
+
+     2026-12-23: default spot and per-login memory.
+       • Default (nothing saved): in the top bar, just left of its first button (Account Settings when the login has
+         it, otherwise Admin Settings / the bell / Log out), centred on that button. Phones (≤ 767 px), pages with no
+         top bar, and top bars with no room left keep the old bottom-right corner (the stylesheet's .ga-fab rule).
+       • A dragged spot is saved for that login only: on the server (/api/ui-prefs/ga-fab, church + login, so it follows
+         the person to other devices) with a copy in this browser keyed by login, so it shows at once on page load.
+         The old shared key "ga.fabPos" (one spot for every login on the device) is no longer read.
+       • The open / enlarged / full-screen panel is not touched: the launcher only shows when the panel is closed or
+         minimized, and the class observer below puts it back in the saved or default spot each time it shows. */
+  var FAB_LEGACY_KEY = 'ga.fabPos', FAB_PREF_URL = '/api/ui-prefs/ga-fab', FAB_MARGIN = 8, FAB_DRAG_PX = 6, FAB_GAP = 12;
+  var fabSaved = null, fabServerOn = false, fabPostTimer = null;
+  function fabKey() {
+    var who = '';
+    try { who = (localStorage.getItem('username') || '') + '|' + (localStorage.getItem('clientId') || ''); } catch (e) {}
+    return 'ga.fabPos:' + who;
+  }
+  function fabValid(v) {
+    return !!(v && typeof v.fx === 'number' && typeof v.fy === 'number' && isFinite(v.fx) && isFinite(v.fy));
+  }
+  function fabCacheLoad() {
+    try { localStorage.removeItem(FAB_LEGACY_KEY); } catch (e) {}
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem(fabKey()) || 'null'); } catch (e) { v = null; }
+    fabSaved = fabValid(v) ? { fx: v.fx, fy: v.fy } : null;
+  }
+  function fabCacheWrite() {
+    try {
+      if (fabSaved) localStorage.setItem(fabKey(), JSON.stringify(fabSaved));
+      else localStorage.removeItem(fabKey());
+    } catch (e) {}
+  }
+  /** Sends the login's spot (or its removal) to the server, once the drag has settled. */
+  function fabPost() {
+    if (!fabServerOn) return;
+    clearTimeout(fabPostTimer);
+    fabPostTimer = setTimeout(function () {
+      try {
+        fetch(FAB_PREF_URL, { method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(fabSaved ? { fx: fabSaved.fx, fy: fabSaved.fy } : { clear: true }) }).catch(function () {});
+      } catch (e) {}
+    }, 400);
+  }
+  /** The server's answer for this login wins over the browser copy (it may have been moved on another device). */
+  function fabServerLoad(fab) {
+    try {
+      fetch(FAB_PREF_URL, { credentials: 'same-origin', headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.enabled) return;                     // not a login that keeps it on the server: the browser copy stays
+          fabServerOn = true;
+          if (fab.classList.contains('ga-fab-drag')) return; // being moved right now — that drag will be saved
+          fabSaved = fabValid(d.value) ? { fx: d.value.fx, fy: d.value.fy } : null;
+          fabCacheWrite(); fabRestore(fab);
+        }).catch(function () {});
+    } catch (e) {}
+  }
   function fabInsets() {
     var probe = document.getElementById('gaSafeProbe');
     if (!probe) {
@@ -355,19 +412,48 @@
   }
   function fabSave(fab, pos) {
     var sx = pos.b.maxX - pos.b.minX, sy = pos.b.maxY - pos.b.minY;
-    try { localStorage.setItem(FAB_KEY, JSON.stringify({ fx: sx > 0 ? (pos.x - pos.b.minX) / sx : 1, fy: sy > 0 ? (pos.y - pos.b.minY) / sy : 1 })); } catch (e) {}
+    fabSaved = { fx: sx > 0 ? (pos.x - pos.b.minX) / sx : 1, fy: sy > 0 ? (pos.y - pos.b.minY) / sy : 1 };
+    fabCacheWrite(); fabPost();
   }
   function fabRestore(fab) {
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(FAB_KEY) || 'null'); } catch (e) { saved = null; }
-    if (!saved || typeof saved.fx !== 'number' || typeof saved.fy !== 'number' || !isFinite(saved.fx) || !isFinite(saved.fy)) { fabReset(fab, false); return; }
+    if (!fabValid(fabSaved)) { fabDefault(fab); return; }
     if (!fab.offsetWidth) return;                         // hidden right now — placed when it is next shown
     var b = fabBounds(fab);
-    fabPlace(fab, b.minX + Math.min(1, Math.max(0, saved.fx)) * (b.maxX - b.minX), b.minY + Math.min(1, Math.max(0, saved.fy)) * (b.maxY - b.minY));
+    fabPlace(fab, b.minX + Math.min(1, Math.max(0, fabSaved.fx)) * (b.maxX - b.minX), b.minY + Math.min(1, Math.max(0, fabSaved.fy)) * (b.maxY - b.minY));
+  }
+  function fabVisible(n) {
+    if (!n || !n.getBoundingClientRect) return false;
+    var r = n.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden';
+  }
+  /** The default spot: just left of the top bar's first button, centred on it. Falls back to the stylesheet corner. */
+  function fabDefault(fab) {
+    fab.style.left = fab.style.top = fab.style.right = fab.style.bottom = '';      // the stylesheet's bottom-right corner
+    if (isPhone() || !fab.offsetWidth) return;
+    var right = null, bars = document.querySelectorAll('.topbar-right');
+    for (var i = 0; i < bars.length && !right; i++) if (fabVisible(bars[i])) right = bars[i];
+    if (!right) return;
+    var first = null, fr = null;
+    Array.prototype.forEach.call(right.children, function (c) {
+      if (c === fab || !fabVisible(c)) return;
+      var r = c.getBoundingClientRect();
+      if (!fr || r.left < fr.left) { first = c; fr = r; }
+    });
+    if (!first || fr.bottom <= 0) return;                  // empty top bar, or scrolled out of sight
+    var w = fab.offsetWidth, h = fab.offsetHeight || 46;
+    var x = fr.left - FAB_GAP - w, y = fr.top + fr.height / 2 - h / 2;
+    // Keep clear of whatever sits on the left of the top bar (menu button, page title); no room → the corner.
+    var bar = right.parentElement, leftEdge = 0;
+    if (bar) Array.prototype.forEach.call(bar.children, function (c) {
+      if (c === right || c === fab || c.contains(right) || !fabVisible(c)) return;
+      var r = c.getBoundingClientRect(); if (r.right <= fr.left) leftEdge = Math.max(leftEdge, r.right);
+    });
+    if (x < Math.max(FAB_MARGIN, leftEdge + FAB_GAP)) return;
+    fabPlace(fab, x, y);
   }
   function fabReset(fab, forget) {
-    fab.style.left = fab.style.top = fab.style.right = fab.style.bottom = '';      // back to the stylesheet's bottom-right corner
-    if (forget) { try { localStorage.removeItem(FAB_KEY); } catch (e) {} }
+    if (forget) { fabSaved = null; fabCacheWrite(); fabPost(); }
+    fabDefault(fab);
   }
   function makeFabDraggable(fab) {
     fab.style.touchAction = 'none';                        // a finger on the launcher moves it instead of scrolling the page
@@ -406,12 +492,19 @@
       else return;
       e.preventDefault(); fabSave(fab, fabPlace(fab, x, y));
     });
-    var again = function () { fabRestore(fab); };
+    var again = function () { if (!fab.classList.contains('ga-fab-drag')) fabRestore(fab); };
     window.addEventListener('resize', again);
     window.addEventListener('orientationchange', function () { setTimeout(again, 250); });
     // The launcher is hidden while the panel is open; put it back in its remembered spot whenever it shows again.
     try { new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+    // session.js adds Account Settings / Admin Settings / the bell to the top bar after the page loads: follow them.
+    try {
+      var barWatch = new MutationObserver(function () { if (!fabValid(fabSaved)) again(); });
+      Array.prototype.forEach.call(document.querySelectorAll('.topbar-right'), function (r) { barWatch.observe(r, { childList: true, subtree: true }); });
+    } catch (e) {}
+    fabCacheLoad();
     setTimeout(again, 0);
+    fabServerLoad(fab);
   }
 
   function wire() {
