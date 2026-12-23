@@ -85,6 +85,17 @@ class TrialFirstLoginMessageTest {
     }
 
     @Test
+    @DisplayName("a trial says its data is unique to the account; a demo account does not")
+    void trialSaysDataIsUnique() {
+        String trial = String.valueOf(controller.status(sessionOf(TRIAL, "SuperAdmin")).getBody().get("message"));
+        String demo  = String.valueOf(controller.status(sessionOf(DEMO, "SuperAdmin")).getBody().get("message"));
+
+        assertThat(trial).contains("The data in this trial is unique to your account.",
+                                   "not shared with any other church or trial account");
+        assertThat(demo).doesNotContain("unique to your account");
+    }
+
+    @Test
     @DisplayName("...and it now names the Member and Kids portals, and where to find them")
     void mentionsThePortals() {
         Map<String, Object> body = controller.status(sessionOf(TRIAL, "SuperAdmin")).getBody();

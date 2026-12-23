@@ -93,6 +93,8 @@ No Spring Security. `webfilter/FilterConfig` registers filters in order:
 
 ## Current State (as of 2026-07-08)
 
+**2026-12-23: Trial accounts say their data is unique to the account. Text only; committed to master 2026-12-23, NOT pushed, NOT deployed. No schema change.** `DemoTrialAgreementController.TRIAL_DATA_NOTE` (first sign-in Trial Account note; not on DEMO- accounts), `home.html` "Your trial portals" subtitle, `session.js` trial notice card (first showing only, not the last-10-days reminder), Help Center trial card + HC_KB, `HelpContentCatalog.plans_trial` v1.3. Test `demo/TrialFirstLoginMessageTest.trialSaysDataIsUnique`.
+
 **2026-12-13 23:25 CT: FIX — on a phone the hide eye could not be tapped (owner's report with a screenshot). Committed and pushed with the owner's approval. 3,657 unit tests, 0 failures.**
 CAUSE — `shell.css`, `@media (hover: none)`: the rule `.cgp-nav-can-hide .nav-item-btn:hover .nav-hide-btn { display:none }` outranked the rule that shows the eyes while Customize menu is open. On a touch screen the row last touched stays `:hover`, so the eye vanished under the finger and the tap opened the section. The earlier phone check clicked by script, not by touch, and missed it.
 NOW — touch screens: `.cgp-nav-can-hide:not(.cgp-nav-edit) .nav-hide-btn { display:none !important }` (eyes only while the list is open, on every row), and the eye is 40 px there (was 24) with negative margins so rows keep their height. Pointer devices unchanged. `sw.js` → `cgp-v72`. Checked with real touch taps (Playwright `tap`, touch context, 390 px): touch a row then tap its eye → confirmation → hidden and listed; item eye; Show; Done.

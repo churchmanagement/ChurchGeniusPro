@@ -870,7 +870,7 @@ public class HelpContentCatalog {
         add(new HelpArticle("plans_trial", "Getting Started", "Subscription Plans & Trial Accounts", null, false,
             "Trial, Free, Standard and Pro plans; what a trial limits, how to receive test emails, and how to request a subscription.",
             "Plans are Trial, Free, Standard and Pro, each with monthly allowances (emails, SMS, online giving) that reset every 30 days, and plan-specific features. The AI features (AI Search, Voice, Converse, check scanning, Draft with AI, Action Agent, Automations and AI Connections) are included in Pro and the Trial; on other plans they are available only when Church Genius Pro turns them on for that plan. "
-          + "On a Trial: emails never reach real people — verify a test address on the Email Settings page and each email action sends one test copy there (none are sent until one is verified); text messages are not sent; online giving and Activity Corner are off; Bank Sync uses a sandbox bank. Password resets and verification codes are always delivered. "
+          + "The data in a trial is unique to that account and is not shared with any other church or trial account. On a Trial: emails never reach real people — verify a test address on the Email Settings page and each email action sends one test copy there (none are sent until one is verified); text messages are not sent; online giving and Activity Corner are off; Bank Sync uses a sandbox bank. Password resets and verification codes are always delivered. "
           + "Sample-data trials show a Trial Account note at first sign-in (click OK) and a Your trial portals panel on Home with the staff, Member Portal and Kids Portal sign-ins. Other trials show a small notice card with the end date, repeated on each page in the last 10 days. "
           + "Feature tip cards appear for trial staff, at most one at a time and three a day; Got it or ✕ retires a tip. "
           + "Request a subscription (on the trial notice, or when a trial or subscription has ended) lets the church owner login, a SuperAdmin or an Admin choose a Plan and Billing; no payment is taken on that page and the Church Genius Pro team follows up. An empty trial keeps its data when converted; a sample-data trial cannot be converted.",
@@ -879,7 +879,7 @@ public class HelpContentCatalog {
                  "Click Request a subscription →, choose a Plan and Billing, and click Submit."),
             list("Problem: a group email reached nobody — Fix: expected on a trial; verify a test address to receive a copy.",
                  "Problem: a feature says it is not in your plan — Fix: request a plan change."),
-            "1.2", list("v1.2 — AI features included in Pro and Trial; other plans only when enabled for the plan.", "v1.1 — Trial limits corrected (SMS off, online giving off), test email, feature tips, request form details.", "v1.0 — Initial release."),
+            "1.3", list("v1.3 — Trial data is unique to the account.", "v1.2 — AI features included in Pro and Trial; other plans only when enabled for the plan.", "v1.1 — Trial limits corrected (SMS off, online giving off), test email, feature tips, request form details.", "v1.0 — Initial release."),
             list("plan","plans","trial","subscription","free","standard","pro","allowance","upgrade","request a subscription","test email","feature tips")).roles("SuperAdmin,Admin,Accountant,User,Limited,Church"));
 
         // roles: SuperAdmin,Admin,Accountant,User,Member

@@ -43,6 +43,14 @@ public class DemoTrialAgreementController {
           + "features, please contact the support team.";
 
     /**
+     * Trial accounts only: every trial is its own tenant, so nothing entered here
+     * is shared with another church or another trial.
+     */
+    private static final String TRIAL_DATA_NOTE =
+            " The data in this trial is unique to your account. It is not shared with any "
+          + "other church or trial account, so you can add, change or delete it freely.";
+
+    /**
      * Appended to whichever message above applies, because both kinds of account
      * now come with all three portals.
      *
@@ -175,7 +183,7 @@ public class DemoTrialAgreementController {
             Map<String, Object> trial = subscriptions.trialInfo(w.getClientId());
             if (trial != null) out.put("trial", trial);
         }
-        out.put("message",  (isDemo ? DEMO_MESSAGE : TRIAL_MESSAGE) + (hasPortals ? PORTALS_NOTE : ""));
+        out.put("message",  (isDemo ? DEMO_MESSAGE : TRIAL_MESSAGE + TRIAL_DATA_NOTE) + (hasPortals ? PORTALS_NOTE : ""));
         return ResponseEntity.ok(out);
     }
 

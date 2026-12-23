@@ -511,7 +511,9 @@
                 : (trial.days != null ? '<strong>Your Trial Account is active for ' + esc(trial.days) + ' days.</strong><br>' : '') +
                   (trial.startDate ? 'Trial Start Date: ' + esc(pretty(trial.startDate)) + '<br>' : '') +
                   'Trial End Date: ' + esc(pretty(trial.endDate)) + '<br>' +
-                  'Days remaining: ' + esc(remaining);
+                  'Days remaining: ' + esc(remaining) +
+                  '<div style="margin-top:6px;">The data in this trial is unique to your account and is not ' +
+                  'shared with any other church or trial account.</div>';
             box.innerHTML = '<button type="button" aria-label="Dismiss" style="float:right;border:0;background:none;' +
                 'font-size:18px;line-height:1;cursor:pointer;color:#9ca3af;margin:-4px -6px 0 8px;">&times;</button>' + lines +
                 '<div style="margin-top:8px;"><a href="/subscriptionReq.html" style="color:#673147;font-weight:600;">' +
