@@ -803,12 +803,13 @@ public class HelpContentCatalog {
           + "Each report shows only the sections your login can open, and you are offered only the report your login has pages for. If your permissions change, the report changes with them. "
           + "Every report is on to begin with. Untick a report to stop it; the change is saved at once. "
           + "Reports go to the email address registered on your login. To use another address, enter it and press Change address: a 6-digit code is emailed to it, and reports go there only after you enter the code. "
+          + "Daily reports are sent at about 2:45 in the morning (Central time) and are skipped on a day when nothing happened. Press Send me a sample now to get one straight away. "
           + "The link is shown in the menu once reports are switched on for your church. The church owner login, Member Portal and Kids Portal logins do not receive reports.",
             list("Go to More → Email Reports.", "Tick the reports you want and untick the ones you do not.", "To use another email address, enter it, press Change address, then enter the 6-digit code from that inbox."),
             list("Problem: Email Reports is not in the menu — Fix: reports are not switched on for your church yet, or you are signed in with the church owner login. Sign in with your own staff login.",
                  "Problem: only one report is offered — Fix: your login can open pages of that kind only. Ask your church administrator if you need more access.",
                  "Problem: the code email did not arrive — Fix: check the spelling and the spam folder, then press Change address again for a new code."),
-            "1.0", list("v1.0 — Initial release: your report choices and delivery address."),
+            "1.1", list("v1.1 — Daily reports and Send me a sample now.", "v1.0 — Initial release: your report choices and delivery address."),
             list("email reports","daily report","weekly report","monthly report","yearly report","stop reports","cancel reports","report email address")).roles("SuperAdmin,Admin,Accountant,User"));
 
         add(new HelpArticle("account_privacy", "Help", "Account & Privacy", null, true,

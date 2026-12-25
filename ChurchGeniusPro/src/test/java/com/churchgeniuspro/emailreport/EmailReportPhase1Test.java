@@ -314,7 +314,7 @@ class EmailReportPhase1Test {
 
     @Test @DisplayName("API: sign-in required, staff only, own row only; Service Admin endpoints need the Service Admin")
     void controllerGates() {
-        EmailReportController c = new EmailReportController(service, access, limiter);
+        EmailReportController c = new EmailReportController(service, access, limiter, mock(EmailReportService.class));
         assertThat(c.settings(new MockHttpServletRequest()).getStatusCode().value()).isEqualTo(401);
         MockHttpServletRequest church = staff("SuperAdmin", null); church.getSession().setAttribute("church", true);
         assertThat(c.settings(church).getStatusCode().value()).isEqualTo(403);
@@ -342,15 +342,12 @@ class EmailReportPhase1Test {
 
     // ── wiring ──────────────────────────────────────────────────────────────
 
-    @Test @DisplayName("phase 1 sends no report and adds nothing to existing tables")
+    @Test @DisplayName("the settings code sends no church mail, and the migration only adds tables")
     void wiring() throws Exception {
         Path main = Path.of("src/main/java/com/churchgeniuspro");
-        try (var files = Files.walk(main.resolve("emailreport"))) {
-            for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
-                String src = Files.readString(f);
-                assertThat(src).as(f + " has no scheduled job yet").doesNotContain("@Scheduled");
-                assertThat(src).as(f + " sends no church mail").doesNotContain("sendOrgEmail").doesNotContain("SmsService");
-            }
+        for (String f : List.of("EmailReportSettingsService.java", "EmailReportAccess.java", "EmailReportController.java")) {
+            String src = Files.readString(main.resolve("emailreport").resolve(f));
+            assertThat(src).as(f).doesNotContain("@Scheduled").doesNotContain("sendOrgEmail").doesNotContain("SmsService");
         }
         String sql = Files.readString(Path.of("scripts/sql/migrate_production.sql"));
         String block = sql.substring(sql.indexOf("Scheduled email reports, phase 1"));

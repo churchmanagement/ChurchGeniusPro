@@ -423,6 +423,35 @@ public class EmailService {
     }
 
     /**
+     * Sends one scheduled staff report (2026-12-25) — a report a staff login chose to
+     * receive about its own church, built from the pages that login can open.
+     *
+     * <p>Additive: no existing path calls this. It differs from congregation mail in three
+     * deliberate ways. It is not counted against the church's monthly email allowance (the
+     * church did not send it to anyone). The unsubscribe list is not consulted (the login
+     * switches its own reports off on the Email Reports page, and the report says where).
+     * It carries no church footer (the report has its own). The Trial/Demo rule is the same
+     * as everywhere: a blocked tenant's report goes to its verified test address, at most
+     * one per action scope, never to the real recipient; with no test address it is refused.
+     *
+     * @return {@code "SENT"}, or for a Trial/Demo tenant {@code "TEST"} (test email sent) or
+     *         {@code "SIMULATED"} (this action's test email had already gone)
+     * @throws IllegalStateException when the tenant is blocked and has no verified test address
+     * @throws Exception when the mail server rejects the message
+     */
+    public String sendStaffReportOrThrow(String toEmail, String subject, String htmlBody,
+                                         String clientId, String fromDisplayName) throws Exception {
+        String fromName = fromDisplayName == null || fromDisplayName.isBlank() ? DEFAULT_FROM_NAME : fromDisplayName;
+        String why = emailBlockReason(clientId);
+        if (why != null) {
+            if (testAddress(clientId) == null) throw new IllegalStateException(why);
+            return redirectToTestAddress(clientId, toEmail, subject, htmlBody, fromName, null) ? "TEST" : "SIMULATED";
+        }
+        deliver(toEmail, subject, htmlBody, fromName, null);
+        return "SENT";
+    }
+
+    /**
      * @param accountMail {@code true} for registration, verification and account-recovery
      *        mail. Such a message is addressed to the person performing the action and has
      *        to arrive for the flow to complete, so it bypasses everything that could

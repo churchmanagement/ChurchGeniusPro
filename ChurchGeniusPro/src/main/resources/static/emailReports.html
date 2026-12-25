@@ -100,6 +100,15 @@
         </div>
 
         <div class="er-msg" id="erSaveMsg" role="status"></div>
+
+        <div id="erSampleCard" class="card" hidden>
+          <div class="card-header"><h2>See what a report looks like</h2></div>
+          <div class="card-body">
+            <div class="muted">We email you yesterday's report now. If nothing happened yesterday, you get the last seven days.</div>
+            <div class="er-field"><button type="button" class="er-btn" id="erSample">Send me a sample now</button></div>
+            <div class="er-msg" id="erSampleMsg" role="status"></div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -145,7 +154,7 @@
     show('erNone', !data.eligible);
     if (!data.eligible) {
       $('erNone').textContent = (data.reason || 'Your login has no page that a report covers.') + ' Ask your church administrator if you need access.';
-      show('erAdmin', false); show('erAcct', false); show('erAddrCard', false);
+      show('erAdmin', false); show('erAcct', false); show('erAddrCard', false); show('erSampleCard', false);
       return;
     }
     var adm = data.parts.administrative, acc = data.parts.accounting;
@@ -160,6 +169,7 @@
         ? (data.deliveryEmail ? 'This is the email address registered on your login.' : 'Add an address below, or ask your church administrator to add one to your login.')
         : 'You chose this address. Your registered address is ' + (data.registeredEmail || 'not set') + '.';
     show('erUseReg', !data.usingRegistered || !!data.pendingEmail);
+    show('erSampleCard', !!data.enabled);
     show('erPending', !!data.pendingEmail);
     $('erPendingAddr').textContent = data.pendingEmail || '';
   }
@@ -214,6 +224,14 @@
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }) },
         'Address verified. Reports will go there.', 'The code could not be checked.')
       .then(function (ok) { if (ok) $('erCode').value = ''; });
+  });
+  $('erSample').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true; msg('erSampleMsg', '');
+    CGP_api('/api/email-reports/sample', { method: 'POST' })
+      .then(function (d) { msg('erSampleMsg', d.message, true); })
+      .catch(function (e) { msg('erSampleMsg', fail(e, 'The sample could not be sent.'), false); })
+      .then(function () { btn.disabled = false; });
   });
   $('erUseReg').addEventListener('click', function () {
     addressCall(this, '/api/email-reports/address', { method: 'DELETE' }, 'Reports go to your registered address.', 'That change was not saved.');

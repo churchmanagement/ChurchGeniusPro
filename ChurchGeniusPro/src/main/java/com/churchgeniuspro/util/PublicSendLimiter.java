@@ -102,6 +102,10 @@ public class PublicSendLimiter {
     public static final Policy EMAIL_REPORT_ADDRESS_OTP = new Policy("email-report-address-otp", List.of(
             ip(5, MIN10), ip(15, HOUR), target(3, MIN10), target(10, DAY), tenant(10, MIN10), tenant(40, DAY)));
 
+    /** Email Reports: "Send me a sample now" — one login asking for its own report (2026-12-25). */
+    public static final Policy EMAIL_REPORT_SAMPLE = new Policy("email-report-sample", List.of(
+            target(2, MIN10), target(6, DAY), tenant(10, MIN10), tenant(40, DAY)));
+
     /** Website contact form: an e-mail to the vendor inbox. */
     public static final Policy WEB_CONTACT = new Policy("web-contact", List.of(
             ip(3, MIN10), ip(10, HOUR), target(3, MIN10), target(10, DAY)));

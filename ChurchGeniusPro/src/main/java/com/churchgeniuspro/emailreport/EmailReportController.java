@@ -37,8 +37,10 @@ public class EmailReportController {
     private final EmailReportSettingsService service;
     private final EmailReportAccess access;
     private final PublicSendLimiter limiter;
+    private final EmailReportService reports;
 
-    public EmailReportController(EmailReportSettingsService service, EmailReportAccess access, PublicSendLimiter limiter) {
+    public EmailReportController(EmailReportSettingsService service, EmailReportAccess access, PublicSendLimiter limiter, EmailReportService reports) {
+        this.reports = reports;
         this.service = service;
         this.access = access;
         this.limiter = limiter;
@@ -99,6 +101,20 @@ public class EmailReportController {
         return staff(request, (cid, uid) -> {
             service.useRegistered(cid, uid);
             return service.view(cid, uid, access.forRequest(request));
+        });
+    }
+
+    /** "Send me a sample now": only while reports are switched on for the church, and rate-limited per login. */
+    @PostMapping("/api/email-reports/sample")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> sample(HttpServletRequest request) {
+        return staff(request, (cid, uid) -> {
+            if (!service.enabledFor(cid)) throw new Refusal(409, "NOT_ENABLED", "Email reports are not switched on for your church yet.");
+            String limited = limiter.check(PublicSendLimiter.EMAIL_REPORT_SAMPLE, (String) null, cid + "#" + uid, cid);
+            if (limited != null) throw new Refusal(429, "TOO_MANY", "You asked for several samples just now. Please try again later.");
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("message", reports.sample(cid, uid, com.churchgeniuspro.util.AppClock.today()));
+            return out;
         });
     }
 
