@@ -128,7 +128,8 @@ public class EmailReportBuilder {
                 case PAYROLL:         payroll(out, q); break;
                 case GIVERS:          givers(out, q); break;
                 case OUTREACH_SPENDING: outreachSpending(out, q); break;
-                default: break;       // MINISTRY_REPORT: part of the monthly report (later phase)
+                case MINISTRY_REPORT: ministryReport(out, p, q); break;
+                default: break;
             }
         } catch (RuntimeException e) {
             log.warn("Email report: section {} left out for client {} ({})", s, v.clientId(), e.getClass().getSimpleName());
@@ -359,6 +360,135 @@ public class EmailReportBuilder {
             out.add("Your sermon \u201c" + plain(String.valueOf(r.get("title")), 100) + "\u201d was planned for "
                     + ((java.sql.Date) r.get("preach_date")).toLocalDate().format(SHORT) + (who.isEmpty() ? "" : " (" + who + ")") + ".");
         }
+    }
+
+    /** Monthly and yearly reports only: a pointer to the page, when the month had any attendance or giving. */
+    private void ministryReport(List<String> out, Period p, MapSqlParameterSource q) {
+        if (java.time.temporal.ChronoUnit.DAYS.between(p.from(), p.to()) < 28) return;
+        long any = n("SELECT (SELECT COUNT(*) FROM attendance_record WHERE client_id = :cid AND delete_flag = false AND attendance_date >= :f AND attendance_date < :t) "
+                   + "+ (SELECT COUNT(*) FROM income WHERE app_client_id = :cid AND delete_flag = false AND income_date >= :f AND income_date < :t)", q);
+        if (any > 0) out.add("The Ministry Report for " + p.label() + " is ready. Open More → Ministry Report to read or print it.");
+    }
+
+    // ── the week ahead ──────────────────────────────────────────────────────
+
+    /**
+     * What is on the calendar for the seven days starting {@code today}, for the sections handed
+     * in. Counts and titles only; the same privacy rules as the rest of the report.
+     */
+    public List<String> ahead(Viewer v, Collection<ReportSection> sections, LocalDate today, Map<String, List<String>> cache) {
+        List<String> out = new ArrayList<>();
+        Period p = new Period(today, today.plusDays(7), "");
+        MapSqlParameterSource q = new MapSqlParameterSource().addValue("cid", v.clientId()).addValue("f", p.from()).addValue("t", p.to())
+                .addValue("fts", Timestamp.valueOf(p.from().atStartOfDay())).addValue("tts", Timestamp.valueOf(p.to().atStartOfDay()))
+                .addValue("user", v.username()).addValue("login", v.loginId());
+        for (ReportSection s : List.of(ReportSection.MEETINGS, ReportSection.EVENTS, ReportSection.WORSHIP, ReportSection.VOLUNTEERS,
+                ReportSection.FOLLOW_UPS, ReportSection.PASTORS_CORNER)) {
+            if (!sections.contains(s)) continue;
+            boolean own = PER_VIEWER.contains(s);
+            String key = v.clientId() + "|ahead|" + s + "|" + today;
+            List<String> lines = own ? null : cache.get(key);
+            if (lines == null) {
+                lines = new ArrayList<>();
+                try { aheadFor(s, lines, v, p, q); }
+                catch (RuntimeException e) {
+                    log.warn("Email report: week ahead for {} left out for client {} ({})", s, v.clientId(), e.getClass().getSimpleName());
+                    lines = new ArrayList<>();
+                }
+                if (!own) cache.put(key, lines);
+            }
+            out.addAll(lines);
+        }
+        return out;
+    }
+
+    private void aheadFor(ReportSection s, List<String> out, Viewer v, Period p, MapSqlParameterSource q) {
+        switch (s) {
+            case MEETINGS: {
+                List<String> past = new ArrayList<>();
+                meetings(past, v, p, q);
+                if (!past.isEmpty()) out.add(past.get(0).replace(" were on the calendar", " are on the calendar").replace(" was on the calendar", " is on the calendar"));
+                break;
+            }
+            case EVENTS: {
+                List<Map<String, Object>> rows = jdbc.queryForList("SELECT event_name, event_date FROM church_event WHERE app_client_id = :cid AND delete_flag = false "
+                        + "AND event_date >= :f AND event_date < :t ORDER BY event_date", q);
+                List<String> names = new ArrayList<>();
+                for (Map<String, Object> r : rows) names.add(plain(String.valueOf(r.get("event_name")), 80) + " (" + ((java.sql.Date) r.get("event_date")).toLocalDate().format(SHORT) + ")");
+                if (!names.isEmpty()) out.add("Coming up: " + join(names, 5) + ".");
+                break;
+            }
+            case WORSHIP: {
+                List<String> past = new ArrayList<>();
+                worship(past, q);
+                for (String line : past) out.add(line.replace(" served: ", " will serve: ").replace(" served.", " will serve."));
+                break;
+            }
+            case VOLUNTEERS: {
+                long total = n("SELECT COUNT(*) FROM volunteer_assignment WHERE app_client_id = :cid AND delete_flag = false "
+                        + "AND LOWER(COALESCE(assignment_status, '')) <> 'declined' AND event_date >= :f AND event_date < :t", q);
+                if (total > 0) out.add(c(total, "volunteer assignment is", "volunteer assignments are") + " scheduled.");
+                break;
+            }
+            case FOLLOW_UPS: {
+                String mine = v.seesAllFollowUps() ? "" : " AND LOWER(assigned_to) = LOWER(:user)";
+                long due = n("SELECT COUNT(*) FROM follow_up WHERE client_id = :cid AND (delete_flag IS NULL OR delete_flag = false)" + mine
+                        + " AND status IN ('PENDING', 'MISSED') AND due_date >= :fts AND due_date < :tts", q);
+                if (due > 0) out.add(c(due, "follow-up" + (v.seesAllFollowUps() ? "" : " assigned to you") + " is", "follow-ups" + (v.seesAllFollowUps() ? "" : " assigned to you") + " are") + " due.");
+                break;
+            }
+            case PASTORS_CORNER: {
+                List<String> past = new ArrayList<>();
+                pastorsCorner(past, v, q);
+                for (String line : past) out.add(line.replace(" was planned for ", " is planned for "));
+                break;
+            }
+            default: break;
+        }
+    }
+
+    // ── sections the church has not used yet ────────────────────────────────
+
+    private static final Map<ReportSection, String> USED = new LinkedHashMap<>();
+    static {
+        USED.put(ReportSection.GROUPS,        "SELECT 1 FROM app_group WHERE app_client_id = :cid");
+        USED.put(ReportSection.MEETINGS,      "SELECT 1 FROM meeting WHERE app_client_id = :cid");
+        USED.put(ReportSection.ATTENDANCE,    "SELECT 1 FROM attendance_record WHERE client_id = :cid");
+        USED.put(ReportSection.EVENTS,        "SELECT 1 FROM church_event WHERE app_client_id = :cid");
+        USED.put(ReportSection.KIDS,          "SELECT 1 FROM km_checkin WHERE client_id = :cid");
+        USED.put(ReportSection.SUNDAY_SCHOOL, "SELECT 1 FROM ss_lesson WHERE client_id = :cid");
+        USED.put(ReportSection.WORSHIP,       "SELECT 1 FROM worship_assignment WHERE client_id = :cid");
+        USED.put(ReportSection.PRAYER,        "SELECT 1 FROM prayer_request WHERE client_id = :cid UNION ALL SELECT 1 FROM public_prayer_request WHERE client_id = :cid");
+        USED.put(ReportSection.OUTREACH,      "SELECT 1 FROM outreach_program WHERE app_client_id = :cid");
+        USED.put(ReportSection.FOLLOW_UPS,    "SELECT 1 FROM follow_up WHERE client_id = :cid");
+        USED.put(ReportSection.VOLUNTEERS,    "SELECT 1 FROM volunteer_assignment WHERE app_client_id = :cid");
+        USED.put(ReportSection.SAVED_LISTS,   "SELECT 1 FROM ai_saved_people_list WHERE app_client_id = :cid");
+        USED.put(ReportSection.AUTOMATIONS,   "SELECT 1 FROM workflow_definition WHERE app_client_id = :cid");
+        USED.put(ReportSection.INCOME,        "SELECT 1 FROM income WHERE app_client_id = :cid");
+        USED.put(ReportSection.EXPENSE,       "SELECT 1 FROM expense WHERE app_client_id = :cid");
+        USED.put(ReportSection.PLEDGES,       "SELECT 1 FROM pledge_member WHERE client_id = :cid");
+        USED.put(ReportSection.PAYROLL,       "SELECT 1 FROM payroll_run WHERE app_client_id = :cid");
+    }
+
+    /**
+     * Of the sections this login may open, those the church has never put anything in (deleted
+     * rows count as used). A check that fails counts as used, so a tip is never shown by mistake.
+     */
+    public List<ReportSection> neverUsed(Viewer v, Collection<ReportSection> sections, Map<String, List<String>> cache) {
+        List<ReportSection> out = new ArrayList<>();
+        MapSqlParameterSource q = new MapSqlParameterSource("cid", v.clientId());
+        for (Map.Entry<ReportSection, String> e : USED.entrySet()) {
+            if (!sections.contains(e.getKey())) continue;
+            String key = v.clientId() + "|used|" + e.getKey();
+            List<String> used = cache.get(key);
+            if (used == null) {
+                try { used = jdbc.queryForList("SELECT 1 FROM (" + e.getValue() + ") x LIMIT 1", q, Integer.class).isEmpty() ? List.of() : List.of("y"); }
+                catch (RuntimeException ex) { used = List.of("y"); }
+                cache.put(key, used);
+            }
+            if (used.isEmpty()) out.add(e.getKey());
+        }
+        return out;
     }
 
     // ── accounting ──────────────────────────────────────────────────────────

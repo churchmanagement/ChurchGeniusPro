@@ -33,6 +33,8 @@
     .er-field { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
     .er-field input[type=email], .er-field input[type=text] { flex:1; min-width:200px; max-width:360px; border:1.5px solid #dde0ec; border-radius:8px; padding:9px 11px; font-size:14px; font-family:inherit; color:#1e2139; }
     .er-field input:focus { outline:none; border-color:#673147; box-shadow:0 0 0 3px rgba(103,49,71,.12); }
+    .er-lbl { font-size:13.5px; font-weight:600; color:#1e2139; min-width:170px; }
+    .er-select { border:1.5px solid #dde0ec; border-radius:8px; padding:8px 10px; font-size:14px; font-family:inherit; color:#1e2139; background:#fff; min-width:200px; }
     .er-btn { background:#673147; color:#fff; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:700; }
     .er-btn:hover { background:#572a3d; }
     .er-btn[disabled] { opacity:.65; cursor:wait; }
@@ -73,6 +75,23 @@
           <div class="card-body">
             <div id="erAcctRows"></div>
             <div class="muted er-covers">Covers: <span id="erAcctCovers"></span>.</div>
+          </div>
+        </div>
+
+        <div id="erDaysCard" class="card" hidden>
+          <div class="card-header"><h2>When reports arrive</h2></div>
+          <div class="card-body">
+            <div class="muted">Reports are sent early in the morning. On a day when more than one report is due you get only the largest one: yearly, then monthly, then weekly, then daily.</div>
+            <div class="er-field">
+              <label for="erWeeklyDay" class="er-lbl">Weekly report on</label>
+              <select id="erWeeklyDay" class="er-select"></select>
+            </div>
+            <div class="er-field">
+              <label for="erMonthlyDay" class="er-lbl">Monthly report on day</label>
+              <select id="erMonthlyDay" class="er-select"></select>
+            </div>
+            <div class="muted" style="margin-top:10px;">Yearly report: <span id="erYearly"></span>.</div>
+            <div class="er-msg" id="erDaysMsg" role="status"></div>
           </div>
         </div>
 
@@ -117,10 +136,10 @@
 <script>
 (function () {
   var ROWS = [
-    { freq: 'Daily',   title: 'Daily',   desc: 'What happened yesterday. Not sent on a day when nothing happened.' },
+    { freq: 'Daily',   title: 'Daily',   desc: 'What happened yesterday. Not sent on a day when nothing happened, or when a larger report is sent that morning.' },
     { freq: 'Weekly',  title: 'Weekly',  desc: 'The last seven days and the week ahead. Sent on {weekly}.' },
-    { freq: 'Monthly', title: 'Monthly', desc: 'Last month. Sent on {monthly}.' },
-    { freq: 'Yearly',  title: 'Yearly',  desc: 'Last year. Sent on {yearly}.' }
+    { freq: 'Monthly', title: 'Monthly', desc: 'Last month, with the week ahead. Sent on {monthly}.' },
+    { freq: 'Yearly',  title: 'Yearly',  desc: 'Last year, with last month at a glance. Sent on {yearly}.' }
   ];
   var state = null;
 
@@ -154,7 +173,7 @@
     show('erNone', !data.eligible);
     if (!data.eligible) {
       $('erNone').textContent = (data.reason || 'Your login has no page that a report covers.') + ' Ask your church administrator if you need access.';
-      show('erAdmin', false); show('erAcct', false); show('erAddrCard', false); show('erSampleCard', false);
+      show('erAdmin', false); show('erAcct', false); show('erAddrCard', false); show('erSampleCard', false); show('erDaysCard', false);
       return;
     }
     var adm = data.parts.administrative, acc = data.parts.accounting;
@@ -163,6 +182,7 @@
     show('erAcct', acc.available);
     if (acc.available) { buildRows('erAcctRows', 'acct', 'Accounting'); $('erAcctCovers').textContent = acc.sections.join(', '); }
 
+    renderDays(data.schedule || {});
     show('erAddrCard', true);
     $('erAddr').textContent = data.deliveryEmail || 'No email address on your login';
     $('erAddrKind').textContent = data.usingRegistered
@@ -172,6 +192,34 @@
     show('erSampleCard', !!data.enabled);
     show('erPending', !!data.pendingEmail);
     $('erPendingAddr').textContent = data.pendingEmail || '';
+  }
+
+  var WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  function fillSelect(sel, firstLabel, labels, chosen) {
+    sel.textContent = '';
+    var first = document.createElement('option'); first.value = ''; first.textContent = firstLabel; sel.appendChild(first);
+    labels.forEach(function (label, i) {
+      var o = document.createElement('option'); o.value = String(i + 1); o.textContent = label; sel.appendChild(o);
+    });
+    sel.value = chosen == null ? '' : String(chosen);
+  }
+
+  function renderDays(sch) {
+    show('erDaysCard', true);
+    fillSelect($('erWeeklyDay'), 'Church default (' + (sch.churchWeekly || 'Sunday') + ')', WEEKDAYS, sch.weeklyDay);
+    var days = []; for (var d = 1; d <= 28; d++) days.push(String(d));
+    fillSelect($('erMonthlyDay'), 'Church default (day ' + (sch.churchMonthly || 1) + ')', days, sch.monthlyDay);
+    $('erYearly').textContent = sch.yearly || 'January 1';
+  }
+
+  function saveDay(sel, key) {
+    var body = {}; body[key] = sel.value === '' ? null : Number(sel.value);
+    sel.disabled = true; msg('erDaysMsg', '');
+    CGP_api('/api/email-reports/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (data) { render(data); msg('erDaysMsg', 'Saved.', true); })
+      .catch(function (e) { render(state); msg('erDaysMsg', fail(e, 'That change was not saved.'), false); })
+      .then(function () { sel.disabled = false; });
   }
 
   function fail(e, fallback) { return window.CGP_errorMessage ? CGP_errorMessage(e, fallback) : fallback; }
@@ -208,6 +256,8 @@
   }
 
   $('erRetry').addEventListener('click', load);
+  $('erWeeklyDay').addEventListener('change', function () { saveDay(this, 'weeklyDay'); });
+  $('erMonthlyDay').addEventListener('change', function () { saveDay(this, 'monthlyDay'); });
   $('erChange').addEventListener('click', function () {
     var v = $('erNewAddr').value.trim();
     if (!v) { msg('erAddrMsg', 'Enter the email address first.', false); return; }

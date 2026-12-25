@@ -148,6 +148,38 @@ public class EmailReportController {
         });
     }
 
+    @PutMapping("/api/serviceadmin/email-reports/options")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> adminOptions(@RequestBody(required = false) Map<String, Object> body, HttpServletRequest request) {
+        return admin(request, () -> {
+            if (body != null && body.containsKey("dailyLimit")) service.setDailyLimit(body.get("dailyLimit"), actor(request));
+            if (body != null && body.get("weather") instanceof Boolean w) service.setWeather(w, actor(request));
+            return service.adminView();
+        });
+    }
+
+    @PutMapping("/api/serviceadmin/email-reports/exempt")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> adminExempt(@RequestBody(required = false) Map<String, Object> body, HttpServletRequest request) {
+        return admin(request, () -> {
+            Object cid = body == null ? null : body.get("clientId");
+            Object on = body == null ? null : body.get("exempt");
+            if (!(on instanceof Boolean b)) throw new Refusal(400, "BAD_VALUE", "Say whether the limit applies to the church.");
+            service.setExempt(cid == null ? null : cid.toString(), b, actor(request));
+            return service.adminView();
+        });
+    }
+
+    @GetMapping("/api/serviceadmin/email-reports/runs")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> adminRuns(HttpServletRequest request) {
+        return admin(request, () -> {
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("runs", reports.recentRuns());
+            return out;
+        });
+    }
+
     // ── gates ───────────────────────────────────────────────────────────────
 
     private interface StaffCall { Map<String, Object> run(String clientId, Integer userId); }

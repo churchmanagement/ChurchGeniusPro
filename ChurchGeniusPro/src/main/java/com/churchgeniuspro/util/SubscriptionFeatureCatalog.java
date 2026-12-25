@@ -94,6 +94,10 @@ public final class SubscriptionFeatureCatalog {
         new Feature("kidsCheckin",    "Kids Check-ins",         "Check-ins",  List.of(
                 "/pickup-dashboard", "/api/kids-ministry/checkins", "/api/kids-ministry/checkin-cid")),
 
+        // Scheduled staff email reports (2026-12-25): the settings page and its API. On for every plan unless a
+        // Service Admin unticks it; sending also needs the platform switch (EmailReportSettingsService).
+        new Feature("emailReports",   "Email Reports",          "Communication", List.of(
+                "/emailReports", "/api/email-reports")),
         new Feature("volunteers",     "Volunteer Scheduling",   "Ministry",   List.of(
                 "/event-volunteers", "/volunteers")),
         new Feature("worship",        "Worship Planning",       "Ministry",   List.of(

@@ -16,6 +16,7 @@ import com.churchgeniuspro.hibernate.SignUp;
 import com.churchgeniuspro.repository.AppUserRepository;
 import com.churchgeniuspro.repository.ChurchLogoRepository;
 import com.churchgeniuspro.repository.ChurchRegistrationRepository;
+import com.churchgeniuspro.repository.EmailReportClientRepository;
 import com.churchgeniuspro.repository.EmailReportRunRepository;
 import com.churchgeniuspro.repository.EmailReportSettingRepository;
 import com.churchgeniuspro.repository.EmailSettingsRepository;
@@ -264,6 +265,7 @@ class EmailReportPhase2Test {
     final SubscriptionService subscriptions = mock(SubscriptionService.class);
     final ReminderSentLogRepository sentLog = mock(ReminderSentLogRepository.class);
     final EmailReportRunRepository runs = mock(EmailReportRunRepository.class);
+    final EmailReportClientRepository clientRows = mock(EmailReportClientRepository.class);
     final List<String> claims = new ArrayList<>();
     EmailReportService reports;
 
@@ -281,6 +283,8 @@ class EmailReportPhase2Test {
         when(logins.findByClientId(anyString())).thenReturn(Optional.of(login));
         when(settings.deliveryAddress(any())).thenAnswer(i -> ((AppUser) i.getArgument(0)).getEmail());
         when(settings.state()).thenReturn("on");
+        when(settings.daysFor(anyString(), any())).thenReturn(new EmailReportSettingsService.Days(1, 15, 6, 15));   // none due on the test days
+        when(settings.dailyLimit()).thenReturn(100);
         when(settings.enabledFor(A)).thenReturn(true);
         when(email.getChurchName(A)).thenReturn("Grace Church");
         when(email.sendStaffReportOrThrow(anyString(), anyString(), anyString(), anyString(), anyString())).thenReturn("SENT");
@@ -293,7 +297,7 @@ class EmailReportPhase2Test {
             claims.remove(r.getAppClientId() + "/" + r.getReferenceKey() + "/" + r.getSentDate()); return null; }).when(sentLog).delete(any(ReminderSentLog.class));
     }
 
-    EmailReportScheduler scheduler(int cap) { return new EmailReportScheduler(settings, reports, subscriptions, users, sentLog, runs, cap); }
+    EmailReportScheduler scheduler(int cap) { return new EmailReportScheduler(settings, reports, subscriptions, users, sentLog, runs, clientRows, cap); }
 
     @Test @DisplayName("a login gets only the parts it is allowed AND has left on; both parts travel in one email")
     void partsAndSwitches() throws Exception {

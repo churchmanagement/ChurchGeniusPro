@@ -9,6 +9,7 @@ import com.churchgeniuspro.hibernate.AppUser;
 import com.churchgeniuspro.hibernate.EmailReportSetting;
 import com.churchgeniuspro.hibernate.SignUp;
 import com.churchgeniuspro.repository.AppUserRepository;
+import com.churchgeniuspro.repository.EmailReportRunRepository;
 import com.churchgeniuspro.repository.EmailReportSettingRepository;
 import com.churchgeniuspro.repository.LoginRepository;
 import com.churchgeniuspro.service.EmailService;
@@ -61,6 +62,30 @@ public class EmailReportService {
         this.baseUrl = baseUrl == null ? "" : baseUrl.replaceAll("/+$", "");
     }
 
+    private EmailReportWeather weather;
+    private EmailReportRunRepository runs;
+
+    /** Optional parts, setter-injected so the constructor and its callers are unchanged. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setWeather(EmailReportWeather weather) { this.weather = weather; }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setRuns(EmailReportRunRepository runs) { this.runs = runs; }
+
+    /** The last overnight runs, newest first, for the Service Admin. Counts only. */
+    public List<Map<String, Object>> recentRuns() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (runs == null) return out;
+        for (com.churchgeniuspro.hibernate.EmailReportRun r : runs.findTop30ByOrderByRunDateDescIdDesc()) {
+            Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("date", String.valueOf(r.getRunDate()));
+            m.put("sent", r.getSent()); m.put("skipped", r.getSkipped()); m.put("failed", r.getFailed());
+            m.put("seconds", r.getDurationMs() == null ? null : Math.round(r.getDurationMs() / 100.0) / 10.0);
+            out.add(m);
+        }
+        return out;
+    }
+
     /** The sections of the parts this login is both allowed and has left switched on for {@code f}. */
     List<ReportSection> wanted(AppUser user, String clientId, ReportFrequency f) {
         Eligibility e = access.forUser(user, clientId);
@@ -86,12 +111,40 @@ public class EmailReportService {
         Viewer viewer = new Viewer(clientId, user.getId(), login.getUsername(), user.getRole(),
                 login.getId() == null ? null : login.getId().longValue());
         Report report = builder.build(viewer, sections, period, today, cache);
-        if (report.isEmpty()) return Outcome.EMPTY;
+        // Weekly and larger reports also look ahead, recap last month (yearly) and carry the tip.
+        List<EmailReportRenderer.Extra> groups = new ArrayList<>();
+        List<String> tip = List.of();
+        if (f != ReportFrequency.DAILY) {
+            List<String> ahead = builder.ahead(viewer, sections, today, cache);
+            if (!ahead.isEmpty()) groups.add(new EmailReportRenderer.Extra("The week ahead", ahead));
+            if (f == ReportFrequency.YEARLY) {
+                Period month = ReportFrequency.MONTHLY.periodFor(today);
+                List<String> glance = new ArrayList<>();
+                for (EmailReportBuilder.Block b : builder.build(viewer, sections, month, today, cache).blocks()) {
+                    if (b.section() == ReportSection.MINISTRY_REPORT) continue;
+                    String first = b.lines().get(0), label = b.section().label();
+                    boolean named = first.regionMatches(true, 0, label, 0, Math.min(6, label.length()));   // "Income: $…" already says what it is
+                    glance.add(named ? first : label + ": " + first);
+                }
+                if (!glance.isEmpty()) groups.add(new EmailReportRenderer.Extra(month.label() + " at a glance", glance));
+            }
+        }
+        if (report.isEmpty() && groups.isEmpty()) return Outcome.EMPTY;
+        if (f != ReportFrequency.DAILY) {
+            List<String> names = new ArrayList<>();
+            for (ReportSection s : builder.neverUsed(viewer, sections, cache)) names.add(s.label());
+            tip = names;
+        }
         String to = settings.deliveryAddress(user);
         if (to == null) return Outcome.NO_ADDRESS;
         String church = email.getChurchName(clientId);
+        String forecast = null;
+        if (weather != null && settings.weatherOn()) {
+            try { forecast = weather.todayFor(clientId, today); } catch (RuntimeException ignored) { /* the report goes without it */ }
+        }
+        EmailReportRenderer.Extras extras = new EmailReportRenderer.Extras(forecast, groups, tip, baseUrl + "/helpCenter", baseUrl + "/ai-assistant");
         email.sendStaffReportOrThrow(to, EmailReportRenderer.subject(church, f, sample),
-                EmailReportRenderer.html(church, user.getFirstName(), f, period, report, baseUrl + "/emailReports", sample),
+                EmailReportRenderer.html(church, user.getFirstName(), f, period, report, baseUrl + "/emailReports", sample, extras),
                 clientId, church);
         return Outcome.SENT;
     }

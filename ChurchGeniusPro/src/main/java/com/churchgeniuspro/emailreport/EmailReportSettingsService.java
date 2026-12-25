@@ -12,6 +12,7 @@ import com.churchgeniuspro.repository.EmailReportSettingRepository;
 import com.churchgeniuspro.repository.ServiceClientRepository;
 import com.churchgeniuspro.service.EmailService;
 import com.churchgeniuspro.service.PlatformSettingService;
+import com.churchgeniuspro.service.SubscriptionService;
 import com.churchgeniuspro.service.VerificationStore;
 import com.churchgeniuspro.util.EmailMask;
 import com.churchgeniuspro.util.PublicSendLimiter;
@@ -19,7 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,6 +48,30 @@ public class EmailReportSettingsService {
     /** platform_setting key: {@code off} (default) | {@code pilot} | {@code on}. */
     public static final String STATE_KEY = "email_reports_state";
     public static final String OFF = "off", PILOT = "pilot", ON = "on";
+    /** platform_setting key: how many staff logins may get a weekly / monthly / yearly report on one day (default 100). */
+    public static final String LIMIT_KEY = "email_reports_daily_limit";
+    public static final int DEFAULT_LIMIT = 100;
+    /** platform_setting key: add a short local forecast to reports (default off). */
+    public static final String WEATHER_KEY = "email_reports_weather";
+    /** Plan feature key (SubscriptionFeatureCatalog). */
+    public static final String FEATURE = "emailReports";
+
+    /** The days a login's weekly, monthly and yearly reports arrive. {@code weekly}: 1 = Monday … 7 = Sunday. */
+    public record Days(int weekly, int monthly, int yearlyMonth, int yearlyDay) {
+        public static final Days STANDARD = new Days(7, 1, 1, 1);
+        public String weeklyText()  { return DayOfWeek.of(weekly).getDisplayName(TextStyle.FULL, Locale.US) + " morning"; }
+        public String monthlyText() { return "day " + monthly + " of each month"; }
+        public String yearlyText()  { return Month.of(yearlyMonth).getDisplayName(TextStyle.FULL, Locale.US) + " " + yearlyDay; }
+        /** The reports due on {@code today}, largest first; the daily report is always due. */
+        public List<ReportFrequency> due(LocalDate today) {
+            List<ReportFrequency> out = new ArrayList<>();
+            if (today.getMonthValue() == yearlyMonth && today.getDayOfMonth() == yearlyDay) out.add(ReportFrequency.YEARLY);
+            if (today.getDayOfMonth() == monthly) out.add(ReportFrequency.MONTHLY);
+            if (today.getDayOfWeek().getValue() == weekly) out.add(ReportFrequency.WEEKLY);
+            out.add(ReportFrequency.DAILY);
+            return out;
+        }
+    }
 
     /** The eight switches, in the order the page shows them. */
     public static final List<String> FLAGS = List.of(
@@ -84,6 +113,12 @@ public class EmailReportSettingsService {
         this.email = email;
     }
 
+    private SubscriptionService subscriptions;
+
+    /** The plan check. Setter-injected so the constructor and its callers are unchanged. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setSubscriptions(SubscriptionService subscriptions) { this.subscriptions = subscriptions; }
+
     // ── platform switch ─────────────────────────────────────────────────────
 
     /** {@code off}, {@code pilot} or {@code on}; anything unreadable is {@code off}. */
@@ -97,8 +132,9 @@ public class EmailReportSettingsService {
         if (clientId == null || clientId.isBlank()) return false;
         try {
             String s = state();
+            if (OFF.equals(s)) return false;
+            if (subscriptions != null && !subscriptions.isFeatureEnabled(clientId, FEATURE)) return false;   // the church's plan
             if (ON.equals(s)) return true;
-            if (!PILOT.equals(s)) return false;
             return clients.findByAppClientId(clientId).map(EmailReportClient::isPilot).orElse(false);
         } catch (RuntimeException e) {
             log.warn("Email report switch could not be read ({})", e.getClass().getSimpleName());
@@ -117,6 +153,16 @@ public class EmailReportSettingsService {
             pilots.add(m);
         }
         out.put("pilots", pilots);
+        out.put("dailyLimit", dailyLimit());
+        out.put("weather", weatherOn());
+        List<Map<String, Object>> exempt = new ArrayList<>();
+        for (EmailReportClient c : clients.findByLimitExemptTrueOrderByAppClientIdAsc()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("clientId", c.getAppClientId());
+            m.put("churchName", serviceClients.findByClientId(c.getAppClientId()).map(EmailReportSettingsService::churchName).orElse(""));
+            exempt.add(m);
+        }
+        out.put("exempt", exempt);
         return out;
     }
 
@@ -142,6 +188,75 @@ public class EmailReportSettingsService {
         row.setUpdatedAt(LocalDateTime.now());
         clients.save(row);
         log.info("Email reports pilot {} for client {} by {}", pilot ? "on" : "off", cid, actor);
+    }
+
+    /** How many staff logins may get a weekly / monthly / yearly report on one day. */
+    public int dailyLimit() {
+        try {
+            int n = Integer.parseInt(platform.get(LIMIT_KEY).orElse("").trim());
+            return n >= 1 && n <= 100000 ? n : DEFAULT_LIMIT;
+        } catch (RuntimeException e) { return DEFAULT_LIMIT; }
+    }
+
+    public void setDailyLimit(Object value, String actor) {
+        int n;
+        try { n = value instanceof Number x ? x.intValue() : Integer.parseInt(String.valueOf(value).trim()); }
+        catch (RuntimeException e) { throw new Refusal(400, "BAD_LIMIT", "Enter a whole number from 1 to 100000."); }
+        if (n < 1 || n > 100000) throw new Refusal(400, "BAD_LIMIT", "Enter a whole number from 1 to 100000.");
+        platform.set(LIMIT_KEY, String.valueOf(n), actor);
+        log.info("Email reports daily limit set to {} by {}", n, actor);
+    }
+
+    public boolean weatherOn() {
+        try { return "true".equalsIgnoreCase(platform.get(WEATHER_KEY).orElse("").trim()); }
+        catch (RuntimeException e) { return false; }
+    }
+
+    public void setWeather(boolean on, String actor) {
+        platform.set(WEATHER_KEY, String.valueOf(on), actor);
+        log.info("Email reports weather set to {} by {}", on, actor);
+    }
+
+    /** A church the per-day limit does not apply to: standard days, not counted. Its assigned days are cleared. */
+    public void setExempt(String clientId, boolean exempt, String actor) {
+        String cid = clientId == null ? "" : clientId.trim();
+        ServiceClient sc = cid.isEmpty() ? null : serviceClients.findByClientId(cid).orElse(null);
+        if (sc == null || Boolean.TRUE.equals(sc.getDeleteFlag())) throw new Refusal(404, "NO_CLIENT", "No client has that Client ID.");
+        EmailReportClient row = clients.findByAppClientId(cid).orElse(null);
+        if (row == null) {
+            if (!exempt) return;
+            row = new EmailReportClient();
+            row.setAppClientId(cid);
+        }
+        row.setLimitExempt(exempt);
+        row.setWeeklyDay(null); row.setMonthlyDay(null); row.setYearlyMonth(null); row.setYearlyDay(null);   // assigned again on the next run
+        row.setUpdatedBy(actor);
+        row.setUpdatedAt(LocalDateTime.now());
+        clients.save(row);
+        log.info("Email reports limit override {} for client {} by {}", exempt ? "on" : "off", cid, actor);
+    }
+
+    // ── delivery days ───────────────────────────────────────────────────────
+
+    /** The church's default days: those assigned to it, else the standard ones (Sunday, the 1st, 1 January). */
+    public Days churchDays(String clientId) {
+        EmailReportClient c = clients.findByAppClientId(clientId).orElse(null);
+        return merge(Days.STANDARD, c == null ? null : c.getWeeklyDay(), c == null ? null : c.getMonthlyDay(),
+                c == null ? null : c.getYearlyMonth(), c == null ? null : c.getYearlyDay());
+    }
+
+    /** One login's days: its own choice where it made one, else the church's. */
+    public Days daysFor(String clientId, Integer userId) {
+        EmailReportSetting r = settings.findByAppClientIdAndAppUserId(clientId, userId).orElse(null);
+        Days church = churchDays(clientId);
+        return r == null ? church : merge(church, r.getWeeklyDay(), r.getMonthlyDay(), r.getYearlyMonth(), r.getYearlyDay());
+    }
+
+    private static Days merge(Days base, Integer weekly, Integer monthly, Integer yearlyMonth, Integer yearlyDay) {
+        int w = weekly != null && weekly >= 1 && weekly <= 7 ? weekly : base.weekly();
+        int m = monthly != null && monthly >= 1 && monthly <= 28 ? monthly : base.monthly();
+        boolean y = yearlyMonth != null && yearlyDay != null && yearlyMonth >= 1 && yearlyMonth <= 12 && yearlyDay >= 1 && yearlyDay <= 28;
+        return new Days(w, m, y ? yearlyMonth : base.yearlyMonth(), y ? yearlyDay : base.yearlyDay());
     }
 
     private static String churchName(ServiceClient sc) {
@@ -181,7 +296,16 @@ public class EmailReportSettingsService {
         out.put("deliveryEmail", row != null && row.getDeliveryEmail() != null ? row.getDeliveryEmail() : registered);
         out.put("usingRegistered", row == null || row.getDeliveryEmail() == null);
         out.put("pendingEmail", pending(clientId, userId, row));
-        out.put("schedule", Map.of("weekly", "Sunday morning", "monthly", "the 1st of each month", "yearly", "1 January"));
+        Days days = daysFor(clientId, userId), church = churchDays(clientId);
+        Map<String, Object> schedule = new LinkedHashMap<>();
+        schedule.put("weekly", days.weeklyText());
+        schedule.put("monthly", days.monthlyText());
+        schedule.put("yearly", days.yearlyText());
+        schedule.put("weeklyDay", row == null ? null : row.getWeeklyDay());        // null = the church's day
+        schedule.put("monthlyDay", row == null ? null : row.getMonthlyDay());
+        schedule.put("churchWeekly", DayOfWeek.of(church.weekly()).getDisplayName(TextStyle.FULL, Locale.US));
+        schedule.put("churchMonthly", church.monthly());
+        out.put("schedule", schedule);
         return out;
     }
 
@@ -238,11 +362,26 @@ public class EmailReportSettingsService {
             if (!(body.get(f) instanceof Boolean b)) throw new Refusal(400, "BAD_VALUE", "Each report can only be switched on or off.");
             changes.put(f, b);
         }
-        if (changes.isEmpty()) throw new Refusal(400, "NOTHING", "Nothing to save.");
+        boolean weekly = body != null && body.containsKey("weeklyDay"), monthly = body != null && body.containsKey("monthlyDay");
+        Integer weeklyDay = weekly ? day(body.get("weeklyDay"), 7, "Choose a day of the week.") : null;
+        Integer monthlyDay = monthly ? day(body.get("monthlyDay"), 28, "Choose a day from 1 to 28.") : null;
+        if (changes.isEmpty() && !weekly && !monthly) throw new Refusal(400, "NOTHING", "Nothing to save.");
         EmailReportSetting row = rowFor(clientId, userId);
         changes.forEach((f, on) -> setFlag(row, f, on));
+        if (weekly) row.setWeeklyDay(weeklyDay);
+        if (monthly) row.setMonthlyDay(monthlyDay);
         row.setUpdatedAt(LocalDateTime.now());
         settings.save(row);
+    }
+
+    /** null (or blank) = back to the church's day; otherwise a whole number from 1 to {@code max}. */
+    private static Integer day(Object v, int max, String message) {
+        if (v == null || (v instanceof String t && t.isBlank())) return null;
+        try {
+            int n = v instanceof Number x ? x.intValue() : Integer.parseInt(v.toString().trim());
+            if (n >= 1 && n <= max && !(v instanceof Double d && d != Math.rint(d))) return n;
+        } catch (RuntimeException ignored) { /* refused below */ }
+        throw new Refusal(400, "BAD_DAY", message);
     }
 
     // ── delivery address ────────────────────────────────────────────────────

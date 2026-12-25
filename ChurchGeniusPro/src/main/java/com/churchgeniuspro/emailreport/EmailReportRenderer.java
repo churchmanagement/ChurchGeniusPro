@@ -26,8 +26,21 @@ public final class EmailReportRenderer {
      * @param firstName  may be blank
      * @param settingsUrl absolute link to the Email Reports page
      */
+    /** A titled group of sentences shown after the sections: the week ahead, last month at a glance. */
+    public record Extra(String title, List<String> lines) {}
+
+    /** What surrounds the sections. Every field may be empty. */
+    public record Extras(String weather, List<Extra> groups, List<String> neverUsed, String helpUrl, String assistantUrl) {
+        public static final Extras NONE = new Extras(null, List.of(), List.of(), null, null);
+    }
+
     public static String html(String churchName, String firstName, ReportFrequency f, Period p, Report report,
                               String settingsUrl, boolean sample) {
+        return html(churchName, firstName, f, p, report, settingsUrl, sample, Extras.NONE);
+    }
+
+    public static String html(String churchName, String firstName, ReportFrequency f, Period p, Report report,
+                              String settingsUrl, boolean sample, Extras extras) {
         String church = esc(name(churchName));
         StringBuilder h = new StringBuilder(4096);
         h.append("<div style=\"background:#f5f3f4;padding:20px 10px;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#2b2b2b;\">")
@@ -42,7 +55,10 @@ public final class EmailReportRenderer {
         }
         String hello = firstName == null || firstName.isBlank() ? "Good morning." : "Good morning, " + esc(firstName.trim()) + ".";
         h.append("<p style=\"margin:0 0 6px;\">").append(hello).append("</p>")
-         .append("<p style=\"margin:0 0 14px;\">").append(esc(intro(f, p))).append("</p>");
+         .append("<p style=\"margin:0 0 14px;\">").append(esc(report.isEmpty() ? "Nothing new was recorded in this period." : intro(f, p))).append("</p>");
+        if (extras.weather() != null && !extras.weather().isBlank()) {
+            h.append("<p style=\"margin:0 0 14px;color:#555;\">").append(esc(extras.weather())).append("</p>");
+        }
         for (Part part : Part.values()) {
             List<Block> blocks = report.of(part);
             if (blocks.isEmpty()) continue;
@@ -53,6 +69,19 @@ public final class EmailReportRenderer {
                 for (String line : b.lines()) h.append("<div style=\"margin-top:2px;\">").append(esc(line)).append("</div>");
                 h.append("</div>");
             }
+        }
+        for (Extra x : extras.groups()) {
+            if (x.lines().isEmpty()) continue;
+            h.append("<div style=\"font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:").append(BRAND)
+             .append(";border-bottom:2px solid #efe6ea;padding-bottom:5px;margin:20px 0 10px;\">").append(esc(x.title())).append("</div>");
+            for (String line : x.lines()) h.append("<div style=\"margin-top:2px;\">").append(esc(line)).append("</div>");
+        }
+        if (!extras.neverUsed().isEmpty()) {
+            h.append("<div style=\"background:#f6f1f3;border-radius:8px;padding:12px 14px;margin-top:20px;font-size:13.5px;\">")
+             .append("<strong>Tip.</strong> Your login can also use ").append(esc(EmailReportBuilder.join(extras.neverUsed(), 8)))
+             .append(", which your church has not started using yet. The <a href=\"").append(esc(extras.helpUrl())).append("\" style=\"color:").append(BRAND)
+             .append(";\">Help Center</a> and <a href=\"").append(esc(extras.assistantUrl())).append("\" style=\"color:").append(BRAND)
+             .append(";\">Genius Assistant</a> can show you how to begin.</div>");
         }
         h.append("</div><div style=\"background:#faf7f8;border-top:1px solid #eee5e9;padding:14px 26px;font-size:12px;color:#6b6b6b;line-height:1.55;\">")
          .append("This report shows only the sections your login can open. ")

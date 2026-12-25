@@ -11,4 +11,6 @@ public interface EmailReportClientRepository extends JpaRepository<EmailReportCl
     Optional<EmailReportClient> findByAppClientId(String appClientId);
 
     List<EmailReportClient> findByPilotTrueOrderByAppClientIdAsc();
+
+    List<EmailReportClient> findByLimitExemptTrueOrderByAppClientIdAsc();
 }
