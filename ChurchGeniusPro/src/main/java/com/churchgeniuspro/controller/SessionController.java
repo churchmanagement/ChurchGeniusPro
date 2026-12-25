@@ -50,6 +50,10 @@ public class SessionController {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.churchgeniuspro.service.AiAccessPolicy accessPolicy;
 
+    /** Scheduled email reports (2026-12-25). Field-injected so the constructor and its callers are unchanged. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.churchgeniuspro.emailreport.EmailReportSettingsService emailReports;
+
     /** Two-way texting (2026-12-08). Field-injected so the constructor and its callers are unchanged. */
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     com.churchgeniuspro.textinbox.TextInboxService textInboxService;
@@ -202,6 +206,15 @@ public class SessionController {
         try { outreach = com.churchgeniuspro.outreach.OutreachAccess.clientId(request) != null; }
         catch (Exception ignored) { /* no link */ }
         navAccess.put("/outreach", outreach);
+        // Email Reports link (2026-12-25): listed for EVERY session, so it is hidden unless this is
+        // a staff sign-in of a church the Service Admin has switched reports on for.
+        boolean reportsLink = false;
+        try {
+            reportsLink = emailReports != null
+                    && com.churchgeniuspro.emailreport.EmailReportAccess.isStaffSession(request)
+                    && emailReports.enabledFor(str(request.getSession(false).getAttribute("appClientId")));
+        } catch (Exception ignored) { /* no link */ }
+        navAccess.put("/emailReports", reportsLink);
         res.put("navAccess", navAccess);
 
         return ResponseEntity.ok(res);

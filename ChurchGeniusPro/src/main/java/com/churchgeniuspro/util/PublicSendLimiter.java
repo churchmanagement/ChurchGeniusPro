@@ -98,6 +98,10 @@ public class PublicSendLimiter {
     public static final Policy TRIAL_TEST_EMAIL_OTP = new Policy("trial-test-email-otp", List.of(
             ip(5, MIN10), ip(15, HOUR), target(3, MIN10), target(10, DAY), tenant(5, MIN10), tenant(20, DAY)));
 
+    /** Email Reports: the code that verifies a staff login's changed delivery address (2026-12-25). */
+    public static final Policy EMAIL_REPORT_ADDRESS_OTP = new Policy("email-report-address-otp", List.of(
+            ip(5, MIN10), ip(15, HOUR), target(3, MIN10), target(10, DAY), tenant(10, MIN10), tenant(40, DAY)));
+
     /** Website contact form: an e-mail to the vendor inbox. */
     public static final Policy WEB_CONTACT = new Policy("web-contact", List.of(
             ip(3, MIN10), ip(10, HOUR), target(3, MIN10), target(10, DAY)));

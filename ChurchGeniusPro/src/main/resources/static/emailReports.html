@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/cgp-favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/cgp-api.js"></script>
+  <link rel="stylesheet" href="/mobile.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <title>Email Reports — Church Genius Pro</title>
+  <style>
+    *,*::before,*::after { box-sizing:border-box; }
+    button { cursor:pointer; font-family:inherit; border:none; background:none; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f6fa; color:#333; }
+    .er-wrap { max-width:860px; }
+    .page-title { font-size:20px; font-weight:800; color:#1e2139; }
+    .page-subtitle { font-size:13px; color:#696f81; margin:2px 0 18px; line-height:1.5; }
+    .card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.07); margin-bottom:20px; overflow:hidden; }
+    .card-header { padding:13px 20px; border-bottom:1px solid #eef0f6; background:#fafbfe; }
+    .card-header h2 { font-size:14px; font-weight:700; color:#1e2139; margin:0; }
+    .card-body { padding:16px 20px; }
+    .muted { color:#6b6b6b; font-size:12.5px; line-height:1.55; }
+    .er-note { border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.5; margin-bottom:18px; }
+    .er-note.info { background:#fff8e1; color:#6d5600; border:1px solid #f1dfa0; }
+    .er-note.err  { background:#fdecea; color:#a02222; border:1px solid #f3c3bf; }
+    .er-row { display:flex; align-items:flex-start; gap:12px; padding:11px 0; border-bottom:1px solid #f3f4f9; }
+    .er-row:last-child { border-bottom:none; }
+    .er-row input[type=checkbox] { width:18px; height:18px; margin-top:2px; accent-color:#673147; flex-shrink:0; }
+    .er-row label { cursor:pointer; flex:1; }
+    .er-row .t { font-size:13.5px; font-weight:700; color:#1e2139; }
+    .er-row .d { font-size:12.5px; color:#696f81; margin-top:2px; line-height:1.45; }
+    .er-covers { margin-top:12px; }
+    .er-field { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+    .er-field input[type=email], .er-field input[type=text] { flex:1; min-width:200px; max-width:360px; border:1.5px solid #dde0ec; border-radius:8px; padding:9px 11px; font-size:14px; font-family:inherit; color:#1e2139; }
+    .er-field input:focus { outline:none; border-color:#673147; box-shadow:0 0 0 3px rgba(103,49,71,.12); }
+    .er-btn { background:#673147; color:#fff; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:700; }
+    .er-btn:hover { background:#572a3d; }
+    .er-btn[disabled] { opacity:.65; cursor:wait; }
+    .er-link { color:#673147; font-size:13px; font-weight:600; text-decoration:underline; padding:0; }
+    .er-addr { font-size:14px; font-weight:700; color:#1e2139; word-break:break-all; }
+    .er-pending { margin-top:14px; padding:12px 14px; border:1px dashed #cdbfc6; border-radius:10px; background:#fbf8fa; }
+    .er-msg { font-size:12.5px; margin-top:8px; min-height:18px; }
+    .er-msg.ok { color:#2e7d32; } .er-msg.bad { color:#c62828; }
+    [hidden] { display:none !important; }
+    @media (max-width:640px) { .card-body { padding:14px; } .er-field input[type=email], .er-field input[type=text] { max-width:none; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main-area">
+    <header id="topbar" class="topbar"></header>
+    <main class="page-content">
+      <div class="er-wrap">
+        <div class="page-title">Email Reports</div>
+        <div class="page-subtitle">Short reports about your church, sent to your email early in the morning. Each report shows only the sections your login can open. Untick any report you do not want.</div>
+
+        <div id="erLoading" class="muted">Loading your settings…</div>
+        <div id="erError" class="er-note err" hidden><span id="erErrorText"></span> <button type="button" class="er-link" id="erRetry">Try again</button></div>
+        <div id="erOff" class="er-note info" hidden>Email reports are not switched on for your church yet, so nothing is being sent. You can still set your choices now. They will apply when reports are switched on.</div>
+        <div id="erNone" class="er-note info" hidden></div>
+
+        <div id="erAdmin" class="card" hidden>
+          <div class="card-header"><h2>Administrative report</h2></div>
+          <div class="card-body">
+            <div id="erAdminRows"></div>
+            <div class="muted er-covers">Covers: <span id="erAdminCovers"></span>.</div>
+          </div>
+        </div>
+
+        <div id="erAcct" class="card" hidden>
+          <div class="card-header"><h2>Accounting report</h2></div>
+          <div class="card-body">
+            <div id="erAcctRows"></div>
+            <div class="muted er-covers">Covers: <span id="erAcctCovers"></span>.</div>
+          </div>
+        </div>
+
+        <div id="erAddrCard" class="card" hidden>
+          <div class="card-header"><h2>Where reports are sent</h2></div>
+          <div class="card-body">
+            <div class="muted">Reports go to:</div>
+            <div class="er-addr" id="erAddr"></div>
+            <div class="muted" id="erAddrKind"></div>
+            <div class="er-field">
+              <input type="email" id="erNewAddr" placeholder="Another email address" autocomplete="email" maxlength="320" aria-label="Another email address" />
+              <button type="button" class="er-btn" id="erChange">Change address</button>
+            </div>
+            <div class="muted" style="margin-top:6px;">We email a 6-digit code to a new address. Reports go there only after you enter the code.</div>
+            <div id="erPending" class="er-pending" hidden>
+              <div class="muted">A code was sent to <strong id="erPendingAddr"></strong>. Enter it within 10 minutes.</div>
+              <div class="er-field">
+                <input type="text" id="erCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" aria-label="Verification code" />
+                <button type="button" class="er-btn" id="erVerify">Verify</button>
+              </div>
+            </div>
+            <div style="margin-top:12px;"><button type="button" class="er-link" id="erUseReg" hidden>Use my registered address instead</button></div>
+            <div class="er-msg" id="erAddrMsg" role="status"></div>
+          </div>
+        </div>
+
+        <div class="er-msg" id="erSaveMsg" role="status"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ROWS = [
+    { freq: 'Daily',   title: 'Daily',   desc: 'What happened yesterday. Not sent on a day when nothing happened.' },
+    { freq: 'Weekly',  title: 'Weekly',  desc: 'The last seven days and the week ahead. Sent on {weekly}.' },
+    { freq: 'Monthly', title: 'Monthly', desc: 'Last month. Sent on {monthly}.' },
+    { freq: 'Yearly',  title: 'Yearly',  desc: 'Last year. Sent on {yearly}.' }
+  ];
+  var state = null;
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).hidden = !on; }
+  function msg(id, text, ok) { var el = $(id); el.textContent = text || ''; el.className = 'er-msg' + (text ? (ok ? ' ok' : ' bad') : ''); }
+
+  function buildRows(hostId, prefix, part) {
+    var host = $(hostId);
+    host.textContent = '';
+    ROWS.forEach(function (r) {
+      var key = prefix + r.freq;
+      var row = document.createElement('div'); row.className = 'er-row';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'er_' + key; cb.checked = state.flags[key] !== false;
+      var label = document.createElement('label'); label.htmlFor = cb.id;
+      var t = document.createElement('div'); t.className = 't'; t.textContent = r.title + ' ' + part.toLowerCase() + ' report';
+      var d = document.createElement('div'); d.className = 'd';
+      var sch = state.schedule || {};
+      d.textContent = r.desc.replace('{weekly}', sch.weekly || 'Sunday morning').replace('{monthly}', sch.monthly || 'the 1st of each month').replace('{yearly}', sch.yearly || '1 January');
+      label.appendChild(t); label.appendChild(d);
+      row.appendChild(cb); row.appendChild(label);
+      cb.addEventListener('change', function () { saveFlag(key, cb); });
+      host.appendChild(row);
+    });
+  }
+
+  function render(data) {
+    state = data;
+    show('erLoading', false); show('erError', false);
+    show('erOff', data.eligible && !data.enabled);
+    show('erNone', !data.eligible);
+    if (!data.eligible) {
+      $('erNone').textContent = (data.reason || 'Your login has no page that a report covers.') + ' Ask your church administrator if you need access.';
+      show('erAdmin', false); show('erAcct', false); show('erAddrCard', false);
+      return;
+    }
+    var adm = data.parts.administrative, acc = data.parts.accounting;
+    show('erAdmin', adm.available);
+    if (adm.available) { buildRows('erAdminRows', 'admin', 'Administrative'); $('erAdminCovers').textContent = adm.sections.join(', '); }
+    show('erAcct', acc.available);
+    if (acc.available) { buildRows('erAcctRows', 'acct', 'Accounting'); $('erAcctCovers').textContent = acc.sections.join(', '); }
+
+    show('erAddrCard', true);
+    $('erAddr').textContent = data.deliveryEmail || 'No email address on your login';
+    $('erAddrKind').textContent = data.usingRegistered
+        ? (data.deliveryEmail ? 'This is the email address registered on your login.' : 'Add an address below, or ask your church administrator to add one to your login.')
+        : 'You chose this address. Your registered address is ' + (data.registeredEmail || 'not set') + '.';
+    show('erUseReg', !data.usingRegistered || !!data.pendingEmail);
+    show('erPending', !!data.pendingEmail);
+    $('erPendingAddr').textContent = data.pendingEmail || '';
+  }
+
+  function fail(e, fallback) { return window.CGP_errorMessage ? CGP_errorMessage(e, fallback) : fallback; }
+
+  function load() {
+    show('erLoading', true); show('erError', false);
+    CGP_api('/api/email-reports/settings').then(render).catch(function (e) {
+      show('erLoading', false);
+      $('erErrorText').textContent = fail(e, 'Your settings could not be loaded.');
+      show('erError', true);
+    });
+  }
+
+  function saveFlag(key, cb) {
+    var wanted = cb.checked, body = {};
+    body[key] = wanted;
+    cb.disabled = true;
+    msg('erSaveMsg', '');
+    CGP_api('/api/email-reports/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (data) { state = data; cb.checked = data.flags[key] !== false; msg('erSaveMsg', 'Saved.', true); })
+      .catch(function (e) { cb.checked = !wanted; msg('erSaveMsg', fail(e, 'That change was not saved.'), false); })
+      .then(function () { cb.disabled = false; });
+  }
+
+  function addressCall(btn, url, opts, okText, fallback) {
+    btn.disabled = true;
+    msg('erAddrMsg', '');
+    return CGP_api(url, opts).then(function (data) {
+      render(data);
+      msg('erAddrMsg', typeof okText === 'function' ? okText(data) : okText, true);
+      return true;
+    }).catch(function (e) { msg('erAddrMsg', fail(e, fallback), false); return false; })
+      .then(function (ok) { btn.disabled = false; return ok; });
+  }
+
+  $('erRetry').addEventListener('click', load);
+  $('erChange').addEventListener('click', function () {
+    var v = $('erNewAddr').value.trim();
+    if (!v) { msg('erAddrMsg', 'Enter the email address first.', false); return; }
+    addressCall(this, '/api/email-reports/address',
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v }) },
+        function (d) { return d.outcome === 'REGISTERED' ? 'Reports go to your registered address.' : 'Code sent. Check that inbox.'; },
+        'The address could not be changed.')
+      .then(function (ok) { if (ok) { $('erNewAddr').value = ''; if (!$('erPending').hidden) $('erCode').focus(); } });
+  });
+  $('erVerify').addEventListener('click', function () {
+    var c = $('erCode').value.trim();
+    if (!/^\d{6}$/.test(c)) { msg('erAddrMsg', 'Enter the 6-digit code from the email.', false); return; }
+    addressCall(this, '/api/email-reports/address/verify',
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }) },
+        'Address verified. Reports will go there.', 'The code could not be checked.')
+      .then(function (ok) { if (ok) $('erCode').value = ''; });
+  });
+  $('erUseReg').addEventListener('click', function () {
+    addressCall(this, '/api/email-reports/address', { method: 'DELETE' }, 'Reports go to your registered address.', 'That change was not saved.');
+  });
+
+  load();
+})();
+</script>
+
+<script>
+window.CGP_PAGE = { activePage: 'more/email-reports', pageTitle: 'Email Reports', openSection: 'more' };
+</script>
+<script src="/shell.js"></script>
+<script src="/session.js"></script>
+</body>
+</html>

@@ -3160,6 +3160,33 @@
           </div>
         </div>
 
+        <!-- ═══ EMAIL REPORTS (2026-12-25) ═══ -->
+        <div class="hc-card" id="hc-email-reports" data-cat="admin" data-roles="SuperAdmin,Admin,Accountant,User" data-keywords="email reports daily report weekly report monthly report yearly report stop reports cancel reports report email address">
+          <div class="hc-card-head" onclick="toggleCard(this)">
+            <span class="hc-card-icon">📨</span>
+            <div class="hc-card-head-text">
+              <h3>Email Reports</h3>
+              <div class="hc-card-nav">More → Email Reports</div>
+            </div>
+            <span class="hc-card-chevron">▼</span>
+          </div>
+          <div class="hc-card-body">
+            <p class="hc-desc">Church Genius Pro can email you a short report early in the morning: daily, weekly, monthly and yearly. The Administrative report covers pages such as Families, Meetings, Attendance and Events. The Accounting report covers Income, Expense, Pledges and Payroll. Each report shows only the sections your login can open.</p>
+            <div class="hc-roles"><span class="hc-role">SuperAdmin</span><span class="hc-role">Admin</span><span class="hc-role">Accountant</span><span class="hc-role">User</span></div>
+            <div class="hc-section-label">Choose your reports</div>
+            <div class="hc-steps">
+              <div class="hc-step"><span class="hc-step-num">1</span><span>Go to <strong>More → Email Reports</strong></span></div>
+              <div class="hc-step"><span class="hc-step-num">2</span><span>Tick the reports you want and untick the ones you do not. Each change is saved at once</span></div>
+            </div>
+            <div class="hc-section-label">Send reports to another address</div>
+            <div class="hc-steps">
+              <div class="hc-step"><span class="hc-step-num">1</span><span>Enter the address and press <span class="hc-ui">Change address</span></span></div>
+              <div class="hc-step"><span class="hc-step-num">2</span><span>Enter the 6-digit code from that inbox and press <span class="hc-ui">Verify</span></span></div>
+            </div>
+            <div class="hc-note">The link is in the menu once reports are switched on for your church. The church owner login, Member Portal and Kids Portal logins do not receive reports.</div>
+          </div>
+        </div>
+
         <!-- ═══ SAVED LISTS (AI Phase 1, 2026-11-04) ═══ -->
         <div class="hc-card" id="hc-saved-lists" data-cat="members" data-roles="SuperAdmin,Admin,Accountant" data-perm="more.savedlists" data-feature="aiSearch" data-keywords="saved lists saved list people filter my lists run list export csv email this list ai search women men age group attended gave">
           <div class="hc-card-head" onclick="toggleCard(this)">
@@ -4738,6 +4765,15 @@ const HC_KB = [
     steps: ['Open More → Ministry Report','Pick a month (the last completed month opens first)','Read the narrative and tiles; hover a signal for its rule','Download the CSV or print it for a meeting'],
     links: [{label:'Ministry Report', url:'/ministryReport', icon:'📈'},{label:'Attendance', url:'/attendance', icon:'📝'}],
     related: ['saved lists','ai search','attendance']
+  },
+  {
+    id: 'email-reports',
+    q: ['email reports','daily report','weekly report','monthly report','yearly report','stop reports','cancel reports','report email address'],
+    title: '📨 Email Reports',
+    answer: 'More → Email Reports (staff logins) is where you choose which daily, weekly, monthly and yearly reports are emailed to you. The Administrative report covers pages such as Families, Meetings, Attendance and Events; the Accounting report covers Income, Expense, Pledges and Payroll. Each report shows only the sections your login can open. Untick a report to stop it. To use another email address, enter it, press Change address and enter the 6-digit code sent to it. The link is in the menu once reports are switched on for your church.',
+    steps: ['Open More → Email Reports','Tick or untick each report','To change the address: enter it, press Change address, enter the code'],
+    links: [],
+    related: ['account and privacy','permissions','ministry report']
   },
   {
     id: 'account-privacy',

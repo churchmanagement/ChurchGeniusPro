@@ -3285,6 +3285,57 @@ CREATE TABLE IF NOT EXISTS ai_saved_question (
 CREATE INDEX IF NOT EXISTS idx_ai_saved_question_owner ON ai_saved_question (app_client_id, owner_key);
 
 -- ─────────────────────────────────────────────────────────────────────────────
+-- 2026-12-25  Scheduled email reports, phase 1. Three NEW tables. No existing
+-- table or row is changed. Reports stay off until the Service Admin switches
+-- them on (platform_setting key email_reports_state; no row = off).
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS email_report_setting (
+    id             BIGSERIAL PRIMARY KEY,
+    app_client_id  VARCHAR(100) NOT NULL,
+    app_user_id    INTEGER      NOT NULL,
+    admin_daily    BOOLEAN      NOT NULL DEFAULT true,
+    admin_weekly   BOOLEAN      NOT NULL DEFAULT true,
+    admin_monthly  BOOLEAN      NOT NULL DEFAULT true,
+    admin_yearly   BOOLEAN      NOT NULL DEFAULT true,
+    acct_daily     BOOLEAN      NOT NULL DEFAULT true,
+    acct_weekly    BOOLEAN      NOT NULL DEFAULT true,
+    acct_monthly   BOOLEAN      NOT NULL DEFAULT true,
+    acct_yearly    BOOLEAN      NOT NULL DEFAULT true,
+    weekly_day     INTEGER,
+    monthly_day    INTEGER,
+    yearly_month   INTEGER,
+    yearly_day     INTEGER,
+    delivery_email VARCHAR(320),
+    pending_email  VARCHAR(320),
+    updated_at     TIMESTAMP,
+    CONSTRAINT uq_email_report_setting UNIQUE (app_client_id, app_user_id)
+);
+CREATE TABLE IF NOT EXISTS email_report_client (
+    id            BIGSERIAL PRIMARY KEY,
+    app_client_id VARCHAR(100) NOT NULL,
+    pilot         BOOLEAN      NOT NULL DEFAULT false,
+    limit_exempt  BOOLEAN      NOT NULL DEFAULT false,
+    weekly_day    INTEGER,
+    monthly_day   INTEGER,
+    yearly_month  INTEGER,
+    yearly_day    INTEGER,
+    updated_by    VARCHAR(150),
+    updated_at    TIMESTAMP,
+    CONSTRAINT uq_email_report_client UNIQUE (app_client_id)
+);
+CREATE TABLE IF NOT EXISTS email_report_run (
+    id          BIGSERIAL PRIMARY KEY,
+    run_date    DATE      NOT NULL,
+    built       INTEGER   NOT NULL DEFAULT 0,
+    sent        INTEGER   NOT NULL DEFAULT 0,
+    skipped     INTEGER   NOT NULL DEFAULT 0,
+    failed      INTEGER   NOT NULL DEFAULT 0,
+    duration_ms BIGINT,
+    created_at  TIMESTAMP NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_email_report_run_date ON email_report_run (run_date);
+
+-- ─────────────────────────────────────────────────────────────────────────────
 -- 2026-12-13  Outreach & Missions: programs, distributions, missions partners,
 -- mission trips and pantry stock. Eight NEW tables. No existing table or row is
 -- changed. No table holds a recipient's name or any personal detail of a person

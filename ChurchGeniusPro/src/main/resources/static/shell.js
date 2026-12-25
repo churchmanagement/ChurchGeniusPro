@@ -302,6 +302,7 @@ window.CGP_memberNameHtml = function (first, last, nick) {
         { id: 'more/help-center',    label: 'Help Center',    icon: '&#x1F4DA;', href: '/helpCenter'    },
         { id: 'more/ai-data-sharing', label: 'AI Data Sharing', icon: '&#x1F510;', href: '/aiDataSharing', appOnly: true },   // D6, app only
         { id: 'more/account-privacy', label: 'Account & Privacy', icon: '&#x1F6E1;', href: '/accountPrivacy' },   // D7: privacy links + delete my login
+        { id: 'more/email-reports',  label: 'Email Reports',  icon: '&#x1F4E8;', href: '/emailReports'  },   // 2026-12-25: hidden by the server until reports are switched on for the church
         { id: 'more/ticketing',      label: 'Ticketing',      icon: '&#x1F3AB;', href: '/tickets'       },
         { id: 'more/ai-assistant',   label: 'Genius Assistant',   icon: '&#x2728;',  href: '/ai-assistant'  },
         { id: 'more/saved-lists',    label: 'Saved Lists',    icon: '&#x1F4CB;', href: '/savedLists'    },

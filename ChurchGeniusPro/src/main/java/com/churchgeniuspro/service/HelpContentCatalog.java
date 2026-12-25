@@ -796,6 +796,21 @@ public class HelpContentCatalog {
             "1.0", list("v1.0 — Initial release (App Store readiness D6)."),
             list("ai data sharing","consent","openai","stop sharing","notice")).roles("SuperAdmin,Admin,Accountant,User,Member,Church"));
 
+        add(new HelpArticle("email_reports", "Help", "Email Reports", null, false,
+            "Daily, weekly, monthly and yearly reports about your church, sent to your email. You choose which ones you get.",
+            "More → Email Reports (staff logins). Church Genius Pro can email you a short report early in the morning: daily (what happened yesterday), weekly (the last seven days and the week ahead), monthly (last month) and yearly (last year). "
+          + "There are two reports. The Administrative report covers pages such as Families, Groups, Meetings, Attendance, Events, Ministry and Follow-ups. The Accounting report covers Income, Expense, Pledges and Payroll. "
+          + "Each report shows only the sections your login can open, and you are offered only the report your login has pages for. If your permissions change, the report changes with them. "
+          + "Every report is on to begin with. Untick a report to stop it; the change is saved at once. "
+          + "Reports go to the email address registered on your login. To use another address, enter it and press Change address: a 6-digit code is emailed to it, and reports go there only after you enter the code. "
+          + "The link is shown in the menu once reports are switched on for your church. The church owner login, Member Portal and Kids Portal logins do not receive reports.",
+            list("Go to More → Email Reports.", "Tick the reports you want and untick the ones you do not.", "To use another email address, enter it, press Change address, then enter the 6-digit code from that inbox."),
+            list("Problem: Email Reports is not in the menu — Fix: reports are not switched on for your church yet, or you are signed in with the church owner login. Sign in with your own staff login.",
+                 "Problem: only one report is offered — Fix: your login can open pages of that kind only. Ask your church administrator if you need more access.",
+                 "Problem: the code email did not arrive — Fix: check the spelling and the spam folder, then press Change address again for a new code."),
+            "1.0", list("v1.0 — Initial release: your report choices and delivery address."),
+            list("email reports","daily report","weekly report","monthly report","yearly report","stop reports","cancel reports","report email address")).roles("SuperAdmin,Admin,Accountant,User"));
+
         add(new HelpArticle("account_privacy", "Help", "Account & Privacy", null, true,
             "Privacy Policy and Terms links, AI data sharing, deleting your staff login, and requesting deletion of the whole church.",
             "Account & Privacy (More → Account & Privacy for staff; Admin → Account & Privacy for the church login; also linked in the page footer) has links to the Privacy Policy, Terms of Service and the account-deletion page, plus AI Data Sharing in the app. "
