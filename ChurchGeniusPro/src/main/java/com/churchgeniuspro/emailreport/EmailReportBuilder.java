@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -368,6 +369,42 @@ public class EmailReportBuilder {
         long any = n("SELECT (SELECT COUNT(*) FROM attendance_record WHERE client_id = :cid AND delete_flag = false AND attendance_date >= :f AND attendance_date < :t) "
                    + "+ (SELECT COUNT(*) FROM income WHERE app_client_id = :cid AND delete_flag = false AND income_date >= :f AND income_date < :t)", q);
         if (any > 0) out.add("The Ministry Report for " + p.label() + " is ready. Open More → Ministry Report to read or print it.");
+    }
+
+    /** A meeting on the calendar for one day: its category, start time (null when none is stored) and street address ("" when none). */
+    public record DayMeeting(String name, LocalTime start, String place) {}
+
+    /**
+     * The church's meetings that occur on one day, for the weather note in a report's opening
+     * (2026-12-26). Read-only; skipped dates are left out. Only what is stored is returned:
+     * the app does not record whether a meeting is online, so nothing here says so.
+     */
+    public List<DayMeeting> meetingsOn(String clientId, LocalDate day) {
+        List<DayMeeting> out = new ArrayList<>();
+        try {
+            MapSqlParameterSource q = new MapSqlParameterSource().addValue("cid", clientId).addValue("d", java.sql.Date.valueOf(day));
+            Set<Integer> skipped = new HashSet<>();
+            jdbc.query("SELECT meeting_id FROM meeting_skip_date WHERE app_client_id = :cid AND skip_date = :d", q, rs -> { skipped.add(rs.getInt(1)); });
+            for (Meeting m : meetings.findByAppClientIdAndDeleteFlagFalse(clientId)) {
+                if (skipped.contains(m.getId()) || MeetingRecurrence.listOccurrences(m, day, 5, 0).stream().noneMatch(day::equals)) continue;
+                String name = m.getMeetingType() == null || m.getMeetingType().getTypeName() == null ? "A meeting" : m.getMeetingType().getTypeName().trim();
+                out.add(new DayMeeting(plain(name, 60), clock(m.getStartTime()), plain(m.getAddress1(), 60)));
+                if (out.size() >= 20) break;
+            }
+        } catch (RuntimeException e) {
+            log.warn("Email report: today's meetings left out for client {} ({})", clientId, e.getClass().getSimpleName());
+            return List.of();
+        }
+        return out;
+    }
+
+    /** "18:30" as a time, or null. */
+    static LocalTime clock(String hhmm) {
+        if (hhmm == null || hhmm.isBlank()) return null;
+        try {
+            String[] p = hhmm.trim().split(":");
+            return LocalTime.of(Integer.parseInt(p[0].trim()), p.length > 1 ? Integer.parseInt(p[1].trim()) : 0);
+        } catch (RuntimeException e) { return null; }
     }
 
     // ── the week ahead ──────────────────────────────────────────────────────

@@ -437,4 +437,26 @@ class EmailReportPhase2Test {
         String page = Files.readString(Path.of("src/main/resources/static/emailReports.html"));
         assertThat(page).contains("'/api/email-reports/sample'").doesNotContain("innerHTML");
     }
+
+    @Test @DisplayName("today's meetings for the weather note: this church only, skipped dates left out, time and street as stored")
+    void meetingsOnOneDay() {
+        MeetingType type = new MeetingType(); type.setTypeName("Bible Study");
+        Meeting m = new Meeting(); m.setId(1); m.setMeetingType(type); m.setMeetingDate(LocalDate.of(2026, 12, 9));
+        m.setOccurrence("One Time"); m.setStartTime("18:30"); m.setAddress1("12 Elm St");
+        org.mockito.Mockito.reset(meetings);
+        when(meetings.findByAppClientIdAndDeleteFlagFalse(A)).thenReturn(List.of(m));
+        when(meetings.findByAppClientIdAndDeleteFlagFalse(B)).thenReturn(List.of());
+        List<EmailReportBuilder.DayMeeting> on = builder.meetingsOn(A, LocalDate.of(2026, 12, 9));
+        assertThat(on).hasSize(1);
+        assertThat(on.get(0).name()).isEqualTo("Bible Study");
+        assertThat(on.get(0).start()).isEqualTo(java.time.LocalTime.of(18, 30));
+        assertThat(on.get(0).place()).isEqualTo("12 Elm St");
+        assertThat(builder.meetingsOn(A, LocalDate.of(2026, 12, 10))).isEmpty();
+        assertThat(builder.meetingsOn(B, LocalDate.of(2026, 12, 9))).isEmpty();
+        assertThat(EmailReportBuilder.clock("7:05")).isEqualTo(java.time.LocalTime.of(7, 5));
+        assertThat(EmailReportBuilder.clock("soon")).isNull();
+        org.mockito.Mockito.doThrow(new IllegalStateException("down")).when(meetings).findByAppClientIdAndDeleteFlagFalse(A);
+        assertThat(builder.meetingsOn(A, LocalDate.of(2026, 12, 9))).as("a failure means no meetings are mentioned").isEmpty();
+        org.mockito.Mockito.reset(meetings);
+    }
 }

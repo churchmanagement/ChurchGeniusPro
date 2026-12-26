@@ -138,11 +138,25 @@ public class EmailReportService {
         String to = settings.deliveryAddress(user);
         if (to == null) return Outcome.NO_ADDRESS;
         String church = email.getChurchName(clientId);
-        String forecast = null;
-        if (weather != null && settings.weatherOn()) {
-            try { forecast = weather.todayFor(clientId, today); } catch (RuntimeException ignored) { /* the report goes without it */ }
+        // The friendly opening (2026-12-26). Weather is optional and may be missing; today's
+        // meetings are read only when rain, snow or an alert is forecast, and only for a
+        // login that may see Meetings. A failure here never stops the report.
+        EmailReportWeather.Outlook outlook = null;
+        List<EmailReportBuilder.DayMeeting> todays = null;
+        EmailReportGreeting.Opening opening = null;
+        try {
+            if (weather != null && settings.weatherOn()) outlook = weather.outlookFor(clientId, today);
+            if (outlook != null && (outlook.wet() || outlook.alert()) && sections.contains(ReportSection.MEETINGS)) {
+                todays = builder.meetingsOn(clientId, today);
+            }
+            java.time.LocalTime now = sample ? java.time.LocalTime.now(com.churchgeniuspro.util.AppClock.ZONE) : null;
+            opening = EmailReportGreeting.compose(user.getFirstName(), f, period, today, now, outlook, todays, report.isEmpty(),
+                    user.getId() == null ? 0 : user.getId());
+        } catch (RuntimeException e) {
+            outlook = null;      // the plain greeting is used
         }
-        EmailReportRenderer.Extras extras = new EmailReportRenderer.Extras(forecast, groups, tip, baseUrl + "/helpCenter", baseUrl + "/ai-assistant");
+        EmailReportRenderer.Extras extras = new EmailReportRenderer.Extras(null, groups, tip, baseUrl + "/helpCenter", baseUrl + "/ai-assistant",
+                opening, opening != null && outlook != null);
         email.sendStaffReportOrThrow(to, EmailReportRenderer.subject(church, f, sample),
                 EmailReportRenderer.html(church, user.getFirstName(), f, period, report, baseUrl + "/emailReports", sample, extras),
                 clientId, church);

@@ -29,9 +29,21 @@ public final class EmailReportRenderer {
     /** A titled group of sentences shown after the sections: the week ahead, last month at a glance. */
     public record Extra(String title, List<String> lines) {}
 
-    /** What surrounds the sections. Every field may be empty. */
-    public record Extras(String weather, List<Extra> groups, List<String> neverUsed, String helpUrl, String assistantUrl) {
+    /**
+     * What surrounds the sections. Every field may be empty.
+     *
+     * @param weather       an extra plain line under the greeting (the older one-line forecast); may be null
+     * @param opening       the friendly greeting and opening paragraph (2026-12-26); null = the plain
+     *                      "Good morning" and "Here is what happened" lines
+     * @param weatherCredit whether the opening used the National Weather Service forecast (credited in the footer)
+     */
+    public record Extras(String weather, List<Extra> groups, List<String> neverUsed, String helpUrl, String assistantUrl,
+                         EmailReportGreeting.Opening opening, boolean weatherCredit) {
         public static final Extras NONE = new Extras(null, List.of(), List.of(), null, null);
+
+        public Extras(String weather, List<Extra> groups, List<String> neverUsed, String helpUrl, String assistantUrl) {
+            this(weather, groups, neverUsed, helpUrl, assistantUrl, null, false);
+        }
     }
 
     public static String html(String churchName, String firstName, ReportFrequency f, Period p, Report report,
@@ -53,9 +65,14 @@ public final class EmailReportRenderer {
             h.append("<div style=\"background:#fff8e1;border:1px solid #f1dfa0;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:16px;\">")
              .append("This is a sample you asked for. Your regular reports arrive early in the morning.</div>");
         }
-        String hello = firstName == null || firstName.isBlank() ? "Good morning." : "Good morning, " + esc(firstName.trim()) + ".";
-        h.append("<p style=\"margin:0 0 6px;\">").append(hello).append("</p>")
-         .append("<p style=\"margin:0 0 14px;\">").append(esc(report.isEmpty() ? "Nothing new was recorded in this period." : intro(f, p))).append("</p>");
+        if (extras.opening() != null) {
+            h.append("<p style=\"margin:0 0 6px;\">").append(esc(extras.opening().hello())).append("</p>")
+             .append("<p style=\"margin:0 0 14px;\">").append(esc(extras.opening().paragraph())).append("</p>");
+        } else {
+            String hello = firstName == null || firstName.isBlank() ? "Good morning." : "Good morning, " + esc(firstName.trim()) + ".";
+            h.append("<p style=\"margin:0 0 6px;\">").append(hello).append("</p>")
+             .append("<p style=\"margin:0 0 14px;\">").append(esc(report.isEmpty() ? "Nothing new was recorded in this period." : intro(f, p))).append("</p>");
+        }
         if (extras.weather() != null && !extras.weather().isBlank()) {
             h.append("<p style=\"margin:0 0 14px;color:#555;\">").append(esc(extras.weather())).append("</p>");
         }
@@ -87,6 +104,7 @@ public final class EmailReportRenderer {
          .append("This report shows only the sections your login can open. ")
          .append("To change or cancel the reports go to More &rarr; Email Reports: ")
          .append("<a href=\"").append(esc(settingsUrl)).append("\" style=\"color:").append(BRAND).append(";\">").append(esc(settingsUrl)).append("</a>")
+         .append(extras.weatherCredit() ? "<br/>Weather forecast: National Weather Service." : "")
          .append("<br/>Sent by Church Genius Pro for ").append(church).append(".</div></div></div>");
         return h.toString();
     }
