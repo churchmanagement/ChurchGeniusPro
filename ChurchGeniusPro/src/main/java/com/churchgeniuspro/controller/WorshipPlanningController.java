@@ -2,7 +2,9 @@ package com.churchgeniuspro.controller;
 
 import com.churchgeniuspro.hibernate.*;
 import com.churchgeniuspro.repository.*;
+import com.churchgeniuspro.util.AppClock;
 import com.churchgeniuspro.util.RoleGuard;
+import com.churchgeniuspro.worship.WorshipRotation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -239,9 +241,8 @@ public class WorshipPlanningController {
      * <p>{@code type} (optional, {@code manual} | {@code auto}) restricts the result to
      * one workflow; omitted = every workflow, exactly as before the per-workflow key.
      * {@code includeSkipped} (optional, default {@code false}) includes rows the Manual
-     * workflow has marked skipped; the default hides them so the read-only schedule
-     * views (Worship Planning, member portal) never show a skipped date. Automatic
-     * Assignment never sets the flag, so its rows are unaffected either way.
+     * workflow (or, since 2027-01-02, the Automatic one) has marked skipped; the default hides them so the read-only schedule
+     * views (Worship Planning, member portal) never show a skipped date.
      */
     @GetMapping("/assignments")
     public ResponseEntity<?> getAssignments(@RequestParam(required = false) String from,
@@ -315,6 +316,9 @@ public class WorshipPlanningController {
         assignment.setAssignmentDate(date);
         assignment.setAssignmentType(workflow);
         assignment.setDeleteFlag(false);
+        // Generate's "skip dates" are stored as skipped. Only for a date that is new: saving an
+        // existing date never changes whether it is skipped (that is PUT …/skip).
+        if (assignment.getId() == null && Boolean.TRUE.equals(body.get("skipped"))) assignment.setSkipped(true);
         assignmentRepo.save(assignment);
         assignmentMemberRepo.deleteByAssignmentId(assignment.getId());
         if (members != null) {
@@ -349,14 +353,14 @@ public class WorshipPlanningController {
     }
 
     // ======================================================================
-    // MANUAL ASSIGNMENT — user-initiated only (no generation, no rotation)
+    // SKIP (both workflows) + MANUAL ASSIGNMENT — user-initiated only (no generation, no rotation)
     // ======================================================================
 
     /**
      * Marks a date skipped or active. Touches ONLY the flag — the assignment's
      * members are never read or written here, so un-skipping restores exactly
-     * what was there. Manual rows only — Automatic Assignment keeps its own
-     * client-side skip handling and its rows are refused here.
+     * what was there. Works for both workflows (Automatic since 2027-01-02:
+     * its skip used to live in the browser only and could lose people).
      */
     @PutMapping("/assignments/{id}/skip")
     public ResponseEntity<?> setSkipped(@PathVariable Long id,
@@ -370,8 +374,6 @@ public class WorshipPlanningController {
         if (opt.isEmpty() || !opt.get().getClientId().equals(clientId) || opt.get().isDeleteFlag())
             return ResponseEntity.notFound().build();
         WorshipAssignment a = opt.get();
-        if (!TYPE_MANUAL.equals(a.getAssignmentType()))
-            return ResponseEntity.badRequest().body(Map.of("error", "Only manual assignments can be skipped here."));
         a.setSkipped(Boolean.TRUE.equals(body.get("skipped")));
         assignmentRepo.save(a);
         return ResponseEntity.ok(buildAssignmentDetail(a));
@@ -432,6 +434,275 @@ public class WorshipPlanningController {
     }
 
     // ======================================================================
+    // EXTEND SCHEDULE — adds dates AFTER an automatic schedule, never changes one
+    // ======================================================================
+
+    /** Shows what {@link #extendSchedule} would add. Writes nothing. */
+    @PostMapping("/assignments/extend/preview")
+    public ResponseEntity<?> previewExtension(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        ResponseEntity<?> denied = writeDeny(request);
+        if (denied != null) return denied;
+        String clientId = RoleGuard.clientId(request);
+        if (clientId == null) return ResponseEntity.status(401).build();
+        try {
+            return ResponseEntity.ok(planExtension(clientId, body).toMap());
+        } catch (ExtendException e) {
+            return e.response();
+        }
+    }
+
+    /**
+     * Adds the previewed dates. INSERT ONLY: no existing assignment or member row is updated or
+     * deleted, and all dates are saved together or not at all. {@code lastDate} must be the one the
+     * preview showed — when the schedule has changed since, nothing is saved (409 SCHEDULE_CHANGED).
+     * Two people extending at the same moment: the partial unique index
+     * {@code ux_worship_assignment_active} refuses the second (409, rolled back).
+     */
+    @PostMapping("/assignments/extend")
+    @Transactional
+    public ResponseEntity<?> extendSchedule(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        ResponseEntity<?> denied = writeDeny(request);
+        if (denied != null) return denied;
+        String clientId = RoleGuard.clientId(request);
+        if (clientId == null) return ResponseEntity.status(401).build();
+        Extension plan;
+        try {
+            plan = planExtension(clientId, body);
+            if (!plan.lastDate.toString().equals(str(body.get("lastDate"))))
+                throw new ExtendException(409, "SCHEDULE_CHANGED",
+                        "This schedule changed after the preview. Nothing was added. Please check the new preview.");
+            if (plan.rotation.stream().anyMatch(r -> Boolean.TRUE.equals(r.get("needsStart"))))
+                throw new ExtendException(409, "START_ORDER_REQUIRED",
+                        "Choose the starting order for each highlighted instrument first.");
+            if (plan.rows.isEmpty())
+                throw new ExtendException(400, "NO_DATES", "Every date is left out. Keep at least one date.");
+        } catch (ExtendException e) {
+            return e.response();                         // nothing has been written yet
+        }
+        List<WorshipAssignment> created = new ArrayList<>();
+        for (Map<String, Object> row : plan.rows) {
+            WorshipAssignment a = new WorshipAssignment();
+            a.setClientId(clientId);
+            a.setGroupId(plan.group.getId());
+            a.setAssignmentDate((LocalDate) row.get("date"));
+            a.setAssignmentType(TYPE_AUTO);
+            a.setSkipped(false);
+            a.setDeleteFlag(false);
+            a = assignmentRepo.save(a);
+            created.add(a);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> slots = (List<Map<String, Object>>) row.get("slots");
+            for (Map<String, Object> slot : slots) {
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> people = (List<Map<String, Object>>) slot.get("members");
+                for (Map<String, Object> p : people) {
+                    WorshipAssignmentMember am = new WorshipAssignmentMember();
+                    am.setClientId(clientId);
+                    am.setAssignmentId(a.getId());
+                    am.setInstrumentId((Long) slot.get("instrumentId"));
+                    am.setMemberName((String) p.get("memberName"));
+                    am.setSortOrder((Integer) p.get("sortOrder"));
+                    assignmentMemberRepo.save(am);
+                }
+            }
+        }
+        return ResponseEntity.ok(Map.of("created", buildAssignmentDetails(created)));
+    }
+
+    /** A refusal with a code the page can act on and a sentence it can show. */
+    private static final class ExtendException extends Exception {
+        final int status; final String code;
+        ExtendException(int status, String code, String message) { super(message); this.status = status; this.code = code; }
+        ResponseEntity<?> response() {
+            return ResponseEntity.status(status).body(Map.of("code", code, "error", getMessage()));
+        }
+    }
+
+    private static final class Extension {
+        WorshipGroup group;
+        LocalDate lastDate;
+        int dayOfWeek;
+        final List<Map<String, Object>> rotation = new ArrayList<>();
+        final List<Map<String, Object>> rows     = new ArrayList<>();
+        final List<String> skippedDates = new ArrayList<>();
+        final List<String> warnings     = new ArrayList<>();
+
+        Map<String, Object> toMap() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("groupId",      group.getId());
+            m.put("groupName",    group.getGroupName());
+            m.put("lastDate",     lastDate.toString());
+            m.put("dayOfWeek",    dayOfWeek);
+            m.put("rotation",     rotation);
+            m.put("rows", rows.stream().map(r -> {
+                Map<String, Object> o = new LinkedHashMap<>();
+                o.put("assignmentDate", r.get("date").toString());
+                o.put("slots", r.get("slots"));
+                return o;
+            }).collect(Collectors.toList()));
+            m.put("skippedDates", skippedDates);
+            m.put("warnings",     warnings);
+            return m;
+        }
+    }
+
+    private static final java.time.format.DateTimeFormatter LONG_DATE =
+            java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US);
+
+    /**
+     * Reads the saved schedule and works out the new dates. Input: {@code groupId}, {@code weeks} or
+     * {@code untilDate}, {@code skipDates[]} (left out; the rotation carries on with the next date, as
+     * in Generate) and {@code startOrders} {instrumentId: rotation order} to override where an
+     * instrument starts.
+     */
+    private Extension planExtension(String clientId, Map<String, Object> body) throws ExtendException {
+        Long groupId = longVal(body.get("groupId"));
+        if (groupId == null) throw new ExtendException(400, "BAD_INPUT", "Choose a group.");
+        Extension x = new Extension();
+        x.group = groupRepo.findByIdAndClientId(groupId, clientId)
+                .filter(g -> !g.isDeleteFlag())
+                .orElseThrow(() -> new ExtendException(404, "NOT_FOUND", "That group was not found."));
+
+        List<WorshipAssignment> saved = assignmentRepo
+                .findTop60ByClientIdAndGroupIdAndAssignmentTypeAndDeleteFlagFalseOrderByAssignmentDateDesc(
+                        clientId, groupId, TYPE_AUTO);
+        if (saved.isEmpty())
+            throw new ExtendException(409, "NO_SCHEDULE",
+                    "This group has no automatic schedule yet. Use Generate to create the first one.");
+        x.lastDate  = saved.get(0).getAssignmentDate();
+        x.dayOfWeek = x.lastDate.getDayOfWeek().getValue();
+
+        // ── Which dates ────────────────────────────────────────────────────
+        LocalDate today = AppClock.today();
+        LocalDate first = x.lastDate.plusWeeks(1);
+        if (first.isBefore(today)) {
+            while (first.isBefore(today)) first = first.plusWeeks(1);
+            x.warnings.add("The saved schedule ended on " + x.lastDate.format(LONG_DATE)
+                    + ". The new dates start on " + first.format(LONG_DATE) + " and the rotation continues.");
+        }
+        // The page lists one year of assignments; later dates would be saved but never shown there.
+        LocalDate horizon = today.minusDays(7).plusYears(1);
+        String untilStr = str(body.get("untilDate"));
+        LocalDate until;
+        if (untilStr != null && !untilStr.isBlank()) {
+            try { until = LocalDate.parse(untilStr); }
+            catch (java.time.DateTimeException e) { throw new ExtendException(400, "BAD_INPUT", "Choose a valid end date."); }
+            if (until.isBefore(first))
+                throw new ExtendException(400, "BAD_INPUT",
+                        "The end date must be " + first.format(LONG_DATE) + " or later. That is the next date after this schedule.");
+        } else {
+            Integer weeks = intVal(body.get("weeks"));
+            if (weeks == null || weeks < 1 || weeks > MAX_MANUAL_WEEKS)
+                throw new ExtendException(400, "BAD_INPUT", "Enter 1 to " + MAX_MANUAL_WEEKS + " weeks.");
+            until = first.plusWeeks(weeks - 1L);
+        }
+        if (until.isAfter(horizon))
+            throw new ExtendException(400, "TOO_FAR",
+                    "Schedules can go up to " + horizon.format(LONG_DATE) + ", one year ahead. Choose fewer weeks.");
+        Set<String> leaveOut = new HashSet<>();
+        if (body.get("skipDates") instanceof Collection<?> c) for (Object o : c) leaveOut.add(String.valueOf(o));
+        List<LocalDate> dates = new ArrayList<>();
+        for (LocalDate d = first; !d.isAfter(until); d = d.plusWeeks(1)) {
+            if (leaveOut.contains(d.toString())) x.skippedDates.add(d.toString()); else dates.add(d);
+        }
+
+        // ── Where each instrument's rotation is ────────────────────────────
+        Map<Long, Map<Long, Set<String>>> shown = new HashMap<>();   // assignment → instrument → names
+        for (WorshipAssignmentMember m : assignmentMemberRepo.findByAssignmentIdInOrderBySortOrderAsc(
+                saved.stream().map(WorshipAssignment::getId).collect(Collectors.toList()))) {
+            if (m.getInstrumentId() == null) continue;
+            shown.computeIfAbsent(m.getAssignmentId(), k -> new HashMap<>())
+                 .computeIfAbsent(m.getInstrumentId(), k -> new HashSet<>()).add(m.getMemberName());
+        }
+        Map<?, ?> chosen = body.get("startOrders") instanceof Map<?, ?> c ? c : Map.of();
+        List<WorshipInstrument> instruments = instrumentRepo.findByGroupIdAndDeleteFlagFalse(groupId);
+        Map<Long, List<List<WorshipGroupMember>>> levelsOf = new LinkedHashMap<>();
+        Map<Long, Integer> pointer = new HashMap<>();
+        List<String> empty = new ArrayList<>();
+        for (WorshipInstrument inst : instruments) {
+            List<List<WorshipGroupMember>> levels = WorshipRotation.levels(
+                    groupMemberRepo.findByInstrumentIdAndDeleteFlagFalseOrderByRotationOrderAsc(inst.getId()));
+            if (levels.isEmpty()) { empty.add(inst.getInstrumentName()); continue; }
+            levelsOf.put(inst.getId(), levels);
+            // A date left out when generating (skipped, nobody on it) did not use up a turn.
+            WorshipRotation.Next next = WorshipRotation.next(levels, saved.stream()
+                    .filter(a -> !a.isSkipped() || shown.containsKey(a.getId()))
+                    .map(a -> shown.getOrDefault(a.getId(), Map.of()).getOrDefault(inst.getId(), Set.of()))
+                    .collect(Collectors.toList()));
+            int level = next.clear() ? next.level() : -1;
+            Integer wanted = intVal(chosen.get(String.valueOf(inst.getId())));
+            if (wanted != null) {
+                level = -1;
+                for (int l = 0; l < levels.size(); l++)
+                    if (wanted.equals(levels.get(l).get(0).getRotationOrder())) level = l;
+                if (level < 0)
+                    throw new ExtendException(400, "BAD_INPUT",
+                            inst.getInstrumentName() + " has no order " + wanted + ". Choose another starting order.");
+            }
+            pointer.put(inst.getId(), level);
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("instrumentId",   inst.getId());
+            r.put("instrumentName", inst.getInstrumentName());
+            r.put("orders", levels.stream().map(l -> Map.of(
+                    "order", l.get(0).getRotationOrder(),
+                    "names", l.stream().map(WorshipGroupMember::getMemberName).collect(Collectors.toList())))
+                    .collect(Collectors.toList()));
+            r.put("startOrder", level < 0 ? null : levels.get(level).get(0).getRotationOrder());
+            r.put("needsStart", level < 0);
+            x.rotation.add(r);
+        }
+        if (levelsOf.isEmpty())
+            throw new ExtendException(409, "NO_ROTATION",
+                    "Nobody in this group has a rotation order. Open Group Setup and give members an order first.");
+        if (!empty.isEmpty())
+            x.warnings.add(String.join(", ", empty) + (empty.size() == 1 ? " has" : " have")
+                    + " nobody with a rotation order, so " + (empty.size() == 1 ? "it" : "they") + " will be left empty.");
+
+        // ── Who serves on each new date ────────────────────────────────────
+        Map<String, List<String>> twice = new LinkedHashMap<>();
+        for (LocalDate d : dates) {
+            List<Map<String, Object>> slots = new ArrayList<>();
+            Map<String, String> seen = new HashMap<>();
+            for (WorshipInstrument inst : instruments) {
+                List<List<WorshipGroupMember>> levels = levelsOf.get(inst.getId());
+                int ptr = pointer.getOrDefault(inst.getId(), -1);
+                if (levels == null || ptr < 0) continue;
+                List<Map<String, Object>> people = WorshipRotation.memberRows(levels.get(ptr % levels.size()));
+                pointer.put(inst.getId(), ptr + 1);
+                Map<String, Object> slot = new LinkedHashMap<>();
+                slot.put("instrumentId",   inst.getId());
+                slot.put("instrumentName", inst.getInstrumentName());
+                slot.put("members",        people);
+                slots.add(slot);
+                for (Map<String, Object> p : people) {
+                    String name = (String) p.get("memberName");
+                    String before = seen.putIfAbsent(WorshipRotation.key(name), inst.getInstrumentName());
+                    if (before != null && !before.equals(inst.getInstrumentName()))
+                        twice.computeIfAbsent(name + " is on both " + before + " and " + inst.getInstrumentName(),
+                                k -> new ArrayList<>()).add(shortDate(d));
+                }
+            }
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("date", d);
+            row.put("slots", slots);
+            x.rows.add(row);
+        }
+        twice.forEach((who, when) -> x.warnings.add(who + " on " + String.join(", ", when) + "."));
+        List<String> manual = dates.stream()
+                .filter(d -> assignmentRepo.findFirstByClientIdAndGroupIdAndAssignmentDateAndAssignmentTypeAndDeleteFlagFalse(
+                        clientId, groupId, d, TYPE_MANUAL).isPresent())
+                .map(WorshipPlanningController::shortDate).collect(Collectors.toList());
+        if (!manual.isEmpty())
+            x.warnings.add("This group also has a manual assignment on " + String.join(", ", manual)
+                    + ". Both will appear on Worship Planning.");
+        return x;
+    }
+
+    private static String shortDate(LocalDate d) {
+        return d.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", Locale.US));
+    }
+
+    // ======================================================================
     // AUTO-ASSIGN
     // ======================================================================
 
@@ -464,18 +735,8 @@ public class WorshipPlanningController {
         // Groups are ordered by rotationOrder ascending (1, 2, 3 …).
         Map<Long, List<List<WorshipGroupMember>>> instGroupsMap = new LinkedHashMap<>();
         for (WorshipInstrument inst : instruments) {
-            List<WorshipGroupMember> rotating =
-                    groupMemberRepo.findByInstrumentIdAndDeleteFlagFalseOrderByRotationOrderAsc(inst.getId())
-                            .stream()
-                            .filter(m -> m.getRotationOrder() != null)
-                            .sorted(Comparator.comparingInt(WorshipGroupMember::getRotationOrder))
-                            .collect(java.util.stream.Collectors.toList());
-            // Group by rotationOrder value using a TreeMap to preserve ascending order
-            java.util.TreeMap<Integer, List<WorshipGroupMember>> byOrder = new java.util.TreeMap<>();
-            for (WorshipGroupMember m : rotating) {
-                byOrder.computeIfAbsent(m.getRotationOrder(), k -> new ArrayList<>()).add(m);
-            }
-            instGroupsMap.put(inst.getId(), new ArrayList<>(byOrder.values()));
+            instGroupsMap.put(inst.getId(), WorshipRotation.levels(
+                    groupMemberRepo.findByInstrumentIdAndDeleteFlagFalseOrderByRotationOrderAsc(inst.getId())));
         }
         // Pointer per instrument: index into the list of rotation groups (not individuals).
         // Start at (startOrder - 1) so generation begins at the selected order and then
@@ -500,15 +761,7 @@ public class WorshipPlanningController {
                 int ptr = pointers.getOrDefault(inst.getId(), 0);
                 // Pick the current rotation group (all members at this rotation level)
                 List<WorshipGroupMember> currentGroup = groups.get(ptr % groups.size());
-                List<Map<String, Object>> memberRows = new ArrayList<>();
-                for (int i = 0; i < currentGroup.size(); i++) {
-                    WorshipGroupMember m = currentGroup.get(i);
-                    Map<String, Object> mRow = new LinkedHashMap<>();
-                    mRow.put("memberName",    m.getMemberName());
-                    mRow.put("rotationOrder", m.getRotationOrder());
-                    mRow.put("sortOrder",     i);
-                    memberRows.add(mRow);
-                }
+                List<Map<String, Object>> memberRows = WorshipRotation.memberRows(currentGroup);
                 // Advance by one group (not one member) for the next week
                 pointers.put(inst.getId(), ptr + 1);
                 Map<String, Object> slot = new LinkedHashMap<>();

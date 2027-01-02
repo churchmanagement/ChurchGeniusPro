@@ -254,6 +254,99 @@
     .row-del-btn{font-size:11px;background:none;border:1px solid #e0c8d4;border-radius:6px;padding:1px 6px;cursor:pointer;color:#b09aab;margin-left:4px;}
     .row-del-btn:hover{border-color:#e53935;color:#e53935;}
 
+    /* ── Group Setup button, no-groups note ── */
+    .btn-group-setup{margin-left:auto;cursor:pointer;font-family:inherit;}
+    .btn-group-setup[hidden]{display:none !important;}   /* buttons.css forces a display on buttons */
+    .no-groups-note{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff8e1;border:1px solid #f0d99a;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:#5f4b16;}
+
+    /* ── Extend Schedule window ── */
+    .modal-wide{max-width:640px;}
+    .extend-through{font-size:13px;color:#673147;font-weight:600;margin-top:6px;min-height:18px;}
+    .extend-how{display:flex;gap:10px 24px;flex-wrap:wrap;}
+    .extend-opt{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:44px;}
+    .extend-opt input[type=radio]{width:18px;height:18px;accent-color:#673147;flex-shrink:0;}
+    .extend-opt input[type=number]{width:76px;}
+    .extend-opt input[type=date]{width:165px;}
+    .extend-msg{background:#f7f1f4;border-radius:8px;padding:10px 12px;font-size:13px;color:#4a2233;margin-bottom:8px;line-height:1.5;}
+    .extend-warn{background:#fff8e1;border:1px solid #f0d99a;border-radius:8px;padding:9px 12px;font-size:13px;color:#5f4b16;margin-bottom:8px;line-height:1.5;}
+    .extend-sub{margin:14px 0 6px;}
+    .extend-orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;}
+    .extend-order{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#673147;}
+    .extend-order span{flex:0 0 76px;overflow-wrap:anywhere;}
+    .extend-order select{min-width:0;flex:1;}
+    .extend-order.needs select{border-color:#c62828;background:#fff5f5;}
+    .extend-rows{border:1px solid #f0e8ec;border-radius:8px;overflow:hidden;}
+    .extend-row{display:flex;gap:12px;padding:9px 12px;font-size:13px;line-height:1.6;border-bottom:1px solid #f0e8ec;}
+    .extend-row:last-child{border-bottom:none;}
+    .extend-date{flex:0 0 100px;font-weight:700;color:#673147;}
+    .extend-inst{color:#6b6b6b;}
+    .extend-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #f0e8ec;align-items:center;flex-wrap:wrap;}
+    .extend-safe{font-size:12px;color:#6b6b6b;margin-right:auto;}
+    #extendPreview .skip-chip{font-family:inherit;}
+
+    /* ── Narrow screens: each date is a card instead of a table row (both workflows).
+          Measured on the schedule's own width, so a tablet with the side menu open gets cards too. ── */
+    #tab-assignments{container-type:inline-size;}
+    .narrow-only{display:none;}
+    @container (max-width:640px){
+      .wide-only{display:none;}
+      .narrow-only{display:inline;}
+      .card-body{padding:14px 12px;}
+      .ctrl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;}
+      .ctrl-row .ctrl-group{min-width:0;}
+      .ctrl-row .ctrl-group:first-child{grid-column:1/-1;}
+      .ctrl-row .ctrl-input{width:100% !important;min-width:0 !important;min-height:44px;font-size:16px;}
+      .ctrl-row > .btn{grid-column:1/-1;justify-content:center;min-height:44px;}
+      .skip-chip{min-height:44px;display:inline-flex;align-items:center;}
+      .auto-group-block{padding:14px 12px;margin-bottom:18px;}
+      .auto-group-title{min-height:44px;width:100%;}
+      .auto-group-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;}
+      .auto-group-actions .btn{min-height:44px !important;justify-content:center;text-align:center;white-space:normal;}
+      .auto-group-actions .btn:last-child:nth-child(odd){grid-column:1/-1;}
+      .auto-table-wrap{overflow:visible;border:none;border-radius:0;}
+      .auto-pivot-table{min-width:0;display:block;}
+      .auto-pivot-table thead{display:none;}
+      .auto-pivot-table tbody{display:block;}
+      .auto-pivot-table tbody tr{display:block;border:1px solid #e0d0d8;border-radius:10px;margin-bottom:14px;overflow:hidden;background:#fff;}
+      .auto-pivot-table tbody td{display:block;width:auto;min-width:0;border-right:none;border-bottom:1px solid #f0e8ec;padding:10px 12px;}
+      .auto-pivot-table tbody td:last-child{border-bottom:none;}
+      .auto-pivot-table tbody td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;color:#6b6b6b;margin-bottom:6px;}
+      .auto-pivot-table .pivot-date-cell{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;font-size:16px;white-space:normal;background:#f5ebf0 !important;}
+      .pivot-date-cell .manual-skip-note{order:3;flex-basis:100%;margin:0;font-size:12px;}
+      .pivot-date-cell > div{margin:0 !important;display:flex;gap:8px;}
+      .skip-row-btn,.row-del-btn{width:auto;min-height:44px;min-width:44px;padding:0 14px;font-size:13px;margin:0;display:inline-flex;align-items:center;justify-content:center;}
+      .auto-pivot-table .cell-members{gap:8px;margin-bottom:8px;}
+      .auto-pivot-table .cell-members:empty{margin:0;}
+      .auto-pivot-table .member-chip{min-height:44px;font-size:14px;padding:0 4px 0 12px;border-radius:22px;max-width:100%;overflow-wrap:anywhere;}
+      .manual-row-skipped .member-chip{padding-right:12px;}
+      .auto-pivot-table .chip-del{min-width:44px;min-height:44px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0;}
+      .cell-add-btn{min-height:44px;width:100%;font-size:14px;}
+      .pivot-song-cell .btn{min-height:44px !important;min-width:110px;justify-content:center;margin-top:8px;font-size:13px;}
+      .inline-songs{font-size:13px;}
+      .inline-song-item{max-width:100%;white-space:normal;}
+      #autoGlobalActions .btn,#manualGlobalActions .btn{flex:1 1 100%;justify-content:center;min-height:44px !important;}
+      .cgp-export-btn{min-height:44px !important;}
+    }
+    @media (max-width:767px){
+      .page-wrap{padding:0 10px 48px;margin:12px auto;}
+      .back-bar{padding:4px 0 0;}
+      .page-wrap .card{padding:0 !important;}
+      .page-wrap .btn-icon{width:auto !important;min-width:44px;min-height:44px !important;white-space:nowrap;}   /* "+ Instrument", "+ Member" spilled out */
+      .group-header,.instrument-header{flex-wrap:wrap;}
+      .back-bar .btn-back{min-height:44px;align-items:center;}
+      .tab-btn{min-height:44px;font-size:13px !important;}
+      .toast{white-space:normal;width:max-content;max-width:calc(100vw - 24px);}
+      .modal .btn{min-height:44px;justify-content:center;}
+      .modal-input,.msearch-input{font-size:16px;min-height:44px;}
+      .msearch-item{min-height:44px;font-size:15px;}
+      .modal-overlay{padding:10px;}
+      .modal-actions{flex-wrap:wrap;}
+      #modalExtend .skip-chip{min-height:44px;}
+      .extend-safe{flex-basis:100%;}
+      .extend-actions .btn{flex:1 1 auto;}
+      .extend-row{flex-direction:column;gap:2px;}
+    }
+
     /* ── Toast ── */
     .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap;}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -276,19 +369,16 @@
 
 <div class="page-wrap">
 
-  <div class="back-bar" style="display:flex;gap:8px;flex-wrap:wrap;">
+  <div class="back-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
     <a href="/worshipPlanning" class="btn-back" id="backToWorshipPlanning">← Back to Worship Planning</a>
     <a href="/memberHome" class="btn-back" id="backToPortal">← Back to Portal</a>
+    <!-- Group Setup is its own screen, opened from here (2027-01-02); the page opens on Assignments. -->
+    <button type="button" class="btn-back btn-group-setup" id="groupSetupBtn" onclick="switchTab('groups')">⚙ Group Setup</button>
+    <button type="button" class="btn-back btn-group-setup" id="backToAssignmentsBtn" hidden onclick="switchTab('assignments')">← Back to Assignments</button>
   </div>
 
-  <!-- Tabs -->
-  <div class="tabs">
-    <button class="tab-btn active" id="topTabGroups"      onclick="switchTab('groups')">Group Setup</button>
-    <button class="tab-btn"        id="topTabAssignments" onclick="switchTab('assignments')">Assignments</button>
-  </div>
-
-  <!-- ══════════════ GROUP SETUP TAB ══════════════ -->
-  <div id="tab-groups">
+  <!-- ══════════════ GROUP SETUP ══════════════ -->
+  <div id="tab-groups" style="display:none;">
 
     <div class="card">
       <div class="card-header">
@@ -302,19 +392,24 @@
 
   </div>
 
-  <!-- ══════════════ ASSIGNMENTS TAB ══════════════ -->
-  <div id="tab-assignments" style="display:none;">
+  <!-- ══════════════ ASSIGNMENTS ══════════════ -->
+  <div id="tab-assignments">
 
     <div class="tabs" style="margin-bottom:14px;">
-      <button class="tab-btn active" id="assignTabManual" onclick="switchAssignTab('manual')">Manual Assignment</button>
-      <button class="tab-btn"        id="assignTabAuto"   onclick="switchAssignTab('auto')">Automatic Assignment</button>
+      <button class="tab-btn active" id="assignTabAuto"   onclick="switchAssignTab('auto')">Automatic Assignment</button>
+      <button class="tab-btn"        id="assignTabManual" onclick="switchAssignTab('manual')">Manual Assignment</button>
+    </div>
+
+    <div class="no-groups-note" id="noGroupsNote" style="display:none;">
+      <span>There are no worship groups yet. Add a group, its instruments and its members first.</span>
+      <button type="button" class="btn btn-secondary" onclick="switchTab('groups')">⚙ Group Setup</button>
     </div>
 
     <!-- Manual — a fully user-driven schedule. Nothing here generates assignments:
          "Add Dates" creates EMPTY rows, every member is placed by hand, and the
          data lives in its own rows (assignment_type = manual) so it can never
          overwrite — or be overwritten by — Automatic Assignment. -->
-    <div id="tab-assign-manual">
+    <div id="tab-assign-manual" style="display:none;">
       <div class="card">
         <div class="card-header"><h3><span class="hdr-icon">📅</span> Manual Assignment</h3></div>
         <div class="ctrl-row" id="manualAddRow">
@@ -352,7 +447,7 @@
     </div>
 
     <!-- Auto -->
-    <div id="tab-assign-auto" style="display:none;">
+    <div id="tab-assign-auto">
       <div class="card">
         <div class="card-header"><h3><span class="hdr-icon">⚡</span> Automatic Assignment</h3></div>
         <div class="ctrl-row">
@@ -382,6 +477,7 @@
             <input type="number" class="ctrl-input" id="autoWeeks" value="4" min="1" max="52" style="width:80px;" onchange="refreshSkipDatesPicker()" oninput="refreshSkipDatesPicker()" />
           </div>
           <button class="btn btn-primary" style="align-self:flex-end;" onclick="generateAutoAssignments()">Generate</button>
+          <button class="btn btn-secondary" id="extendBtn" style="align-self:flex-end;" onclick="openExtend()" title="Add dates after the saved schedule. Nothing already saved changes.">➕ Extend Schedule</button>
         </div>
         <!-- Skip-dates picker: shown when dates can be previewed -->
         <div class="skip-dates-bar" id="skipDatesBar" style="display:none;">
@@ -389,7 +485,7 @@
           <div class="skip-dates-chips" id="skipDatesChips"></div>
           <div class="skip-dates-hint">Skipped dates will be omitted from the generated schedule; rotation continues from the next active date.</div>
         </div>
-        <div class="card-body" id="autoAssignmentArea"></div>
+        <div class="card-body" id="autoAssignmentArea"><p style="color:#6b6b6b;margin:12px 0;">Loading…</p></div>
       </div>
     </div>
 
@@ -404,6 +500,31 @@
 
 <!-- Toast -->
 <div class="toast" id="toast"></div>
+
+<!-- Modal: Extend Schedule (Automatic Assignment) -->
+<div class="modal-overlay" id="modalExtend" role="dialog" aria-modal="true" aria-labelledby="extendTitle">
+  <div class="modal modal-wide">
+    <h3 id="extendTitle">Extend Schedule</h3>
+    <div class="modal-field">
+      <label class="modal-label" for="extendGroup">Group</label>
+      <select class="modal-input" id="extendGroup" onchange="extendGroupChanged()"></select>
+      <div class="extend-through" id="extendThrough"></div>
+    </div>
+    <div class="modal-field extend-how">
+      <label class="extend-opt"><input type="radio" name="extendBy" value="weeks" checked onchange="extendRefresh()" />
+        <span>Add</span> <input type="number" class="modal-input" id="extendWeeks" value="4" min="1" max="52" inputmode="numeric" aria-label="Number of weeks"
+               oninput="extendBy('weeks')" /> <span>weeks</span></label>
+      <label class="extend-opt"><input type="radio" name="extendBy" value="until" onchange="extendRefresh()" />
+        <span>Until</span> <input type="date" class="modal-input" id="extendUntil" aria-label="End date" onchange="extendBy('until')" /></label>
+    </div>
+    <div class="modal-field" id="extendPreview" aria-live="polite"></div>
+    <div class="modal-actions extend-actions">
+      <span class="extend-safe">Dates already saved are not changed.</span>
+      <button class="btn btn-secondary" onclick="closeExtend()">Cancel</button>
+      <button class="btn btn-primary" id="extendAddBtn" onclick="saveExtend()" disabled>Add these dates</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal: Add/Edit Group -->
 <div class="modal-overlay" id="modalGroup">
@@ -592,7 +713,6 @@ let expandedGroups  = new Set(); // groupIds currently expanded; empty = all col
 // Canonical rotation pool per group, set at generation time.
 // groupId (number) -> { instrIds: [], instrNames: {id->name}, memberPool: {id->[name,...]} }
 // This is the single source of truth for rebalancing — never derived from current pivot state.
-let _groupRotationPools = {};
 let editCtx         = {};   // modal context
 
 /* ════════════════════════════════════════════════
@@ -635,8 +755,8 @@ function closeModal(id) {
 function switchTab(name) {
   document.getElementById('tab-groups').style.display      = name === 'groups'      ? '' : 'none';
   document.getElementById('tab-assignments').style.display = name === 'assignments' ? '' : 'none';
-  document.getElementById('topTabGroups').classList.toggle('active', name === 'groups');
-  document.getElementById('topTabAssignments').classList.toggle('active', name === 'assignments');
+  document.getElementById('groupSetupBtn').hidden        = name !== 'assignments';
+  document.getElementById('backToAssignmentsBtn').hidden = name !== 'groups';
   if (name === 'assignments') {
     populateAutoGroupSelect();
     loadSavedAutoAssignments();
@@ -682,6 +802,7 @@ async function loadGroups() {
     }
     groups = await res.json();
     renderGroups();
+    document.getElementById('noGroupsNote').style.display = groups.length ? 'none' : '';
   } catch(e) {
     document.getElementById('groupList').innerHTML =
       '<div style="color:#e53935;font-size:13px;">Error loading groups: ' + e.message + '</div>';
@@ -930,7 +1051,7 @@ function ceFilter(val) {
   const q = val.trim().toLowerCase();
   document.getElementById('ceClearBtn').style.display = val ? '' : 'none';
   const list = document.getElementById('ceList');
-  if (!q) { list.style.display = 'none'; return; }
+  if (!q && !(_ceShowAll && _ceRoster.length)) { list.style.display = 'none'; return; }
   _ceFiltered = _ceRoster.filter(m => m.memberName.toLowerCase().includes(q)).slice(0, 40);
   _ceHi = -1;
   if (!_ceFiltered.length) {
@@ -969,7 +1090,8 @@ function ceClear() {
   document.getElementById('ceInput').value = '';
   document.getElementById('ceClearBtn').style.display = 'none';
   document.getElementById('ceList').style.display = 'none';
-  setTimeout(() => document.getElementById('ceInput').focus(), 40);
+  if (_ceShowAll) ceFilter('');
+  else setTimeout(() => document.getElementById('ceInput').focus(), 40);
 }
 
 function ceKeydown(e) {
@@ -1026,6 +1148,12 @@ function todayIsoLocal() {
   return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
 }
 
+/* The calendar date as typed on the clock here. toISOString() is UTC, which is the
+   day before anywhere east of it (a Sunday schedule came out as Saturdays in India). */
+function isoLocal(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 /* ════════════════════════════════════════════════
    MANUAL ASSIGNMENTS
    A user-driven schedule that mirrors the Automatic tab's management features
@@ -1053,7 +1181,7 @@ async function loadManualSchedule() {
   try {
     const from = todayIsoLocal();
     const d = new Date(from + 'T00:00:00'); d.setFullYear(d.getFullYear() + 1);
-    const to = d.toISOString().slice(0, 10);
+    const to = isoLocal(d);
     const res = await fetch(`/api/worship/assignments?from=${from}&to=${to}&type=manual&includeSkipped=true`);
     if (!res.ok) { if (area) area.innerHTML = '<p style="color:#c62828;margin:12px 0;">Failed to load manual assignments.</p>'; return; }
     const raw = await res.json();
@@ -1322,19 +1450,19 @@ function renderManualSchedule() {
           </div>
         </td>`;
 
-      for (const [iid] of instruments) {
+      for (const [iid, iname] of instruments) {
         const members = slotMap.get(iid) || [];
         if (isSkipped) {
           // members stay visible (dimmed) so the user sees what Unskip restores
           const chipsHtml = members.map(m => `<span class="member-chip">${esc(m.memberName)}</span>`).join('');
-          html += `<td class="pivot-cell"><div class="cell-members">${chipsHtml || '<span style="color:#ccc;font-style:italic;font-size:12px;">—</span>'}</div></td>`;
+          html += `<td class="pivot-cell" data-label="${esc(iname)}"><div class="cell-members">${chipsHtml || '<span style="color:#ccc;font-style:italic;font-size:12px;">—</span>'}</div></td>`;
         } else {
           const chipsHtml = members.map(m =>
             `<span class="member-chip" draggable="true"
               ondragstart="onMemberChipDragStart(event,${groupId},'${dateStr}',${iid},'${m.memberId}','manual')"
               >${esc(m.memberName)}<button class="chip-del" onclick="removeCellMember(${groupId},'${dateStr}',${iid},'${m.memberId}','manual')" title="Remove">×</button></span>`
           ).join('');
-          html += `<td class="pivot-cell" data-group="${groupId}" data-date="${dateStr}" data-inst="${iid}"
+          html += `<td class="pivot-cell" data-label="${esc(iname)}" data-group="${groupId}" data-date="${dateStr}" data-inst="${iid}"
             ondragover="event.preventDefault();this.classList.add('drop-hover')"
             ondragleave="this.classList.remove('drop-hover')"
             ondrop="onCellDrop(event,${groupId},'${dateStr}',${iid},'manual')">
@@ -1345,9 +1473,9 @@ function renderManualSchedule() {
       }
 
       if (isSkipped) {
-        html += `<td class="pivot-song-cell" style="color:#ccc;font-style:italic;font-size:12px;">—</td></tr>`;
+        html += `<td class="pivot-song-cell" data-label="Songs" style="color:#ccc;font-style:italic;font-size:12px;">—</td></tr>`;
       } else {
-        html += `<td class="pivot-song-cell">
+        html += `<td class="pivot-song-cell" data-label="Songs">
           <div class="inline-songs" id="${inlineSongsId(groupId, dateStr, 'manual')}"><span class="inline-songs-empty">…</span></div>
           <button class="btn btn-xs" onclick="openWeekSongMgr(${groupId},'${dateStr}','manual')">✎ Songs</button>
         </td></tr>`;
@@ -1382,7 +1510,9 @@ function renderManualSchedule() {
 ════════════════════════════════════════════════ */
 function populateAutoGroupSelect() {
   const sel = document.getElementById('autoGroup');
+  const prev = sel.value;
   sel.innerHTML = groups.map(g => `<option value="${g.id}">${esc(g.groupName)}</option>`).join('');
+  if (prev && groups.some(g => String(g.id) === prev)) sel.value = prev;   // back from Group Setup
   populateStartOrderSelect();
 }
 
@@ -1424,43 +1554,55 @@ function populateStartOrderSelect() {
   sel.value = String(prev >= 1 && prev <= n ? prev : 1);
 }
 
-async function loadSavedAutoAssignments() {
+let _autoLoad = null;      // the load in progress or last finished; resolves to true when it worked
+
+function loadSavedAutoAssignments() { return (_autoLoad = fetchSavedAutoAssignments()); }
+
+/* One saved assignment (one group + one date) in the shape autoPreview uses. */
+function autoRowFromApi(a) {
+  return {
+    id:             a.id,
+    groupId:        a.groupId,
+    groupName:      a.groupName || '',
+    assignmentDate: a.assignmentDate,
+    assignmentType: a.assignmentType,
+    skipped:        !!a.skipped,
+    slots: (a.slots || []).map(s => ({
+      instrumentId:   s.instrumentId,
+      instrumentName: s.instrumentName,
+      members: (s.members || []).map(m => ({
+        memberId:   m.id ?? ('db_' + s.instrumentId + '_' + m.memberName),
+        memberName: m.memberName,
+        sortOrder:  m.sortOrder ?? 0
+      }))
+    }))
+  };
+}
+
+async function fetchSavedAutoAssignments() {
   try {
-    const res = await fetch('/api/worship/assignments');
-    if (!res.ok) return;
+    const res = await fetch('/api/worship/assignments?includeSkipped=true');
+    if (!res.ok) { autoLoadFailed(); return false; }
     const raw = await res.json();
     const saved = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : []);
-    if (!saved.length) return;
-    // Build rows in the same shape as autoPreview entries
-    // Each saved assignment is one date+group; normalise members into {memberId, memberName}
-    const rows = saved
-      .filter(a => a.assignmentType === 'auto' || !a.assignmentType)
-      .map(a => ({
-        id:             a.id,
-        groupId:        a.groupId,
-        groupName:      a.groupName || '',
-        assignmentDate: a.assignmentDate,
-        assignmentType: a.assignmentType,
-        slots: (a.slots || []).map(s => ({
-          instrumentId:   s.instrumentId,
-          instrumentName: s.instrumentName,
-          members: (s.members || []).map(m => ({
-            memberId:   m.id ?? ('db_' + s.instrumentId + '_' + m.memberName),
-            memberName: m.memberName,
-            sortOrder:  m.sortOrder ?? 0
-          }))
-        }))
-      }));
-    if (!rows.length) return;
+    const rows = saved.filter(a => a.assignmentType === 'auto' || !a.assignmentType).map(autoRowFromApi);
     // Merge: keep any in-memory unsaved rows that aren't in DB; replace with DB version otherwise
     const dbKeys = new Set(rows.map(r => r.groupId + '|' + r.assignmentDate));
     autoPreview = autoPreview.filter(r => !dbKeys.has(r.groupId + '|' + r.assignmentDate));
     autoPreview.push(...rows);
     autoPreview.sort((a,b) => a.assignmentDate < b.assignmentDate ? -1 : a.assignmentDate > b.assignmentDate ? 1 : 0);
     renderAutoPreview();
+    return true;
   } catch(e) {
     console.error('loadSavedAutoAssignments error', e);
+    autoLoadFailed();
+    return false;
   }
+}
+
+function autoLoadFailed() {
+  if (!autoPreview.length)
+    document.getElementById('autoAssignmentArea').innerHTML = '<p style="color:#c62828;margin:12px 0;">Failed to load automatic assignments.</p>';
 }
 
 async function deleteGroupTable(groupId) {
@@ -1489,7 +1631,9 @@ async function persistGroupAssignments(groupId) {
   if (!rows.length) return true;                       // nothing to persist (e.g. group just deleted)
   let ok = true;
   for (const row of rows) {
-    if (row.skipped) continue;                         // skipped dates carry no members to save
+    // A skipped date keeps its people in the database, so it is sent only when it is new
+    // (left out while generating) or was edited just before it was skipped.
+    if (row.skipped && row.id && !row._dirty) continue;
     const allMembers = [];
     for (const slot of (row.slots || [])) {
       (slot.members || []).forEach((m, i) =>
@@ -1504,6 +1648,7 @@ async function persistGroupAssignments(groupId) {
           groupId: row.groupId,
           assignmentDate: row.assignmentDate,
           assignmentType: row.assignmentType || 'auto',
+          skipped: !!row.skipped,                      // used only when the date is new
           members: allMembers
         })
       });
@@ -1768,6 +1913,7 @@ function downloadAllGroupsPdf(sched = 'auto') {
 
 /* ── Cell add/edit ── */
 let _cellCtx = null;  // { groupId, dateStr, iid, sched }
+let _ceShowAll = false;  // list the whole roster before anything is typed
 
 function openCellAdd(groupId, dateStr, iid, sched = 'auto') {
   _cellCtx = { groupId, dateStr, iid, sched };
@@ -1784,7 +1930,10 @@ function openCellAdd(groupId, dateStr, iid, sched = 'auto') {
   }
   _ceReset();
   openModal('modalCellEdit');
-  setTimeout(() => document.getElementById('ceInput').focus(), 80);
+  // Touch or narrow screen: list the roster to tap, and do not pop up the keyboard over it.
+  _ceShowAll = window.matchMedia('(max-width:767px), (pointer:coarse)').matches;
+  if (_ceShowAll) ceFilter('');
+  else setTimeout(() => document.getElementById('ceInput').focus(), 80);
 }
 
 function saveCellEdit() {
@@ -1932,9 +2081,14 @@ function refreshSkipDatesPicker() {
   const dates = [];
   const cur = new Date(d);
   for (let w = 0; w < weeks; w++) {
-    dates.push(cur.toISOString().slice(0, 10));
+    dates.push(isoLocal(cur));
     cur.setDate(cur.getDate() + 7);
   }
+
+  // Same dates → leave the chips alone. Leaving the Weeks box fires this again while the first
+  // chip is being pressed, and redrawing it there lost that press.
+  if (bar.style.display !== 'none' && chips.dataset.dates === dates.join()) return;
+  chips.dataset.dates = dates.join();
 
   // Preserve any already-toggled skips
   const existing = new Set(
@@ -1966,6 +2120,14 @@ async function generateAutoAssignments() {
   if (!startDate) { toast('Please select a start date.', true); return; }
   if (!groupId)   { toast('Please select a group.', true); return; }
 
+  // Generating replaces the group's saved schedule, so the saved dates must be known first.
+  if (!(await _autoLoad) && !(await loadSavedAutoAssignments())) {
+    toast('The saved schedule could not be loaded. Please try again.', true); return;
+  }
+  const savedCount = autoPreview.filter(r => Number(r.groupId) === groupId && r.id).length;
+  if (savedCount && !confirm('This replaces ' + savedCount + ' saved date' + (savedCount === 1 ? '' : 's')
+      + ' for this group, including your changes.\n\nTo add dates and keep these, press Cancel and use Extend Schedule.')) return;
+
   const skippedDates = getSkippedDates();
   const activeWeeks  = weeks - skippedDates.size;  // ask backend only for active weeks
 
@@ -1989,7 +2151,7 @@ async function generateAutoAssignments() {
   const calendarDates = [];
   const cur = new Date(d);
   for (let w = 0; w < weeks; w++) {
-    calendarDates.push(cur.toISOString().slice(0, 10));
+    calendarDates.push(isoLocal(cur));
     cur.setDate(cur.getDate() + 7);
   }
 
@@ -2037,32 +2199,6 @@ async function generateAutoAssignments() {
     }));
     autoPreview.push(...normalised);
     autoPreview.sort((a,b) => a.assignmentDate < b.assignmentDate ? -1 : a.assignmentDate > b.assignmentDate ? 1 : 0);
-
-    // ── Capture canonical rotation pool from the ACTIVE (non-skipped) rows ──
-    // This is the single source of truth used by rebalanceGroupRotation.
-    // We read the ordered member sequence from the active rows exactly as the
-    // backend returned them — that preserves the correct round-robin order.
-    {
-      const instrIds   = [];
-      const instrNames = {};
-      const memberPool = {};   // instrId -> [name, name, ...]  in rotation order
-
-      for (const row of normalised) {
-        if (row.skipped) continue;
-        for (const slot of (row.slots || [])) {
-          const iid = slot.instrumentId;
-          if (!instrIds.includes(iid)) {
-            instrIds.push(iid);
-            instrNames[iid] = slot.instrumentName;
-            memberPool[iid] = [];
-          }
-          for (const m of (slot.members || [])) {
-            memberPool[iid].push(m.memberName);  // preserve full sequence (repeats allowed)
-          }
-        }
-      }
-      _groupRotationPools[groupId] = { instrIds, instrNames, memberPool };
-    }
   }
   // Newly generated group jumps to the top of the list and opens expanded.
   if (groupId) {
@@ -2075,75 +2211,175 @@ async function generateAutoAssignments() {
   if (groupId) autoSaveGroup(groupId);
 }
 
-/* ── Toggle skip on an already-rendered pivot row ── */
-function toggleSkipRow(groupId, dateStr) {
+/* ── Skip / Unskip: saved on the server, for this date only. Its people are kept and no
+      other date changes (until 2027-01-02 this replayed the whole rotation in the browser). ── */
+async function toggleSkipRow(groupId, dateStr) {
   const row = autoPreview.find(r => Number(r.groupId) === Number(groupId) && r.assignmentDate === dateStr);
   if (!row) return;
-
-  const wasSkipped = !!row.skipped;
-
-  if (wasSkipped) {
-    // Unskip: restore members by rebalancing rotation for this group
-    row.skipped = false;
-    rebalanceGroupRotation(groupId);
-  } else {
-    // Skip: clear members from this row
-    row.skipped  = true;
-    row.slots    = [];
-    rebalanceGroupRotation(groupId);
-  }
-
+  if (!row.id) { toast('Please wait — this date is still being saved.', true); return; }
+  let saved = null;
+  try {
+    const res = await fetch('/api/worship/assignments/' + row.id + '/skip', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ skipped: !row.skipped })
+    });
+    if (res.ok) saved = await res.json();
+  } catch (e) { /* reported below */ }
+  if (!saved) { toast('Failed to update.', true); return; }
+  row.skipped = !!saved.skipped;
   renderAutoPreview();
-  autoSaveGroup(groupId);
+  const empty = !(row.slots || []).some(s => (s.members || []).length);
+  toast(row.skipped ? (empty ? 'Date skipped.' : 'Date skipped — its people are kept and come back when you unskip.')
+                    : (empty ? 'Date restored. Use + Add to choose people for it.' : 'Date restored.'));
 }
 
-/**
- * After any skip/unskip, re-assign members to the active (non-skipped) rows
- * of a group by replaying the round-robin rotation from scratch.
- *
- * Uses _groupRotationPools[groupId] — the canonical ordered member sequence
- * captured at generation time — so that skipping a week shifts the member
- * forward rather than dropping them.
- */
-function rebalanceGroupRotation(groupId) {
-  const rows = autoPreview.filter(r => Number(r.groupId) === Number(groupId));
-  if (!rows.length) return;
+/* ════════════════════════════════════════════════
+   EXTEND SCHEDULE — adds dates after the saved automatic schedule.
+   The server finds the last date, continues the rotation and only inserts; this window
+   shows its preview and sends the same choices back. It never calls autoSaveGroup.
+════════════════════════════════════════════════ */
+let _extend = null;        // { seq, skip:Set, startOrders:{}, plan }
+let _extendTimer = null;
 
-  const pool = _groupRotationPools[groupId];
-  if (!pool) return;   // no pool means we can't rebalance — leave as-is
+function openExtend(groupId) {
+  if (!groups.length) { toast('Add a worship group in Group Setup first.', true); return; }
+  const sel = document.getElementById('extendGroup');
+  sel.innerHTML = groups.map(g => `<option value="${g.id}">${esc(g.groupName)}</option>`).join('');
+  sel.value = String(groupId || document.getElementById('autoGroup').value || groups[0].id);
+  document.getElementById('extendWeeks').value = 4;
+  document.getElementById('extendUntil').value = '';
+  document.querySelector('input[name="extendBy"][value="weeks"]').checked = true;
+  openModal('modalExtend');
+  extendGroupChanged();
+}
 
-  const { instrIds, instrNames, memberPool } = pool;
+function closeExtend() { _extend = null; clearTimeout(_extendTimer); closeModal('modalExtend'); }
 
-  // Walk active (non-skipped) rows in date order, assigning members from
-  // the canonical sequence in order.  Index i tracks position in the flat
-  // memberPool array for each instrument independently.
-  const pointers = {};
-  for (const iid of instrIds) pointers[iid] = 0;
+function extendGroupChanged() {
+  _extend = { seq: 0, skip: new Set(), startOrders: {}, plan: null };
+  document.getElementById('extendThrough').textContent = '';
+  document.getElementById('extendPreview').innerHTML = '<div class="extend-msg">Loading…</div>';
+  extendRefresh();
+}
 
-  for (const row of rows) {
-    if (row.skipped) { row.slots = []; continue; }
+function extendBy(how) {
+  document.querySelector(`input[name="extendBy"][value="${how}"]`).checked = true;
+  extendRefresh();
+}
 
-    const newSlots = [];
-    for (const iid of instrIds) {
-      const seq = memberPool[iid];
-      if (!seq || !seq.length) continue;
-      const ptr  = pointers[iid];
-      const name = seq[ptr % seq.length];
-      pointers[iid] = ptr + 1;
-      newSlots.push({
-        instrumentId:   iid,
-        instrumentName: instrNames[iid],
-        members: [{
-          memberId:   'auto_' + iid + '_' + name,
-          memberName: name,
-          sortOrder:  0
-        }]
-      });
-    }
-    row.slots = newSlots;
+function extendRequest() {
+  const until = document.querySelector('input[name="extendBy"]:checked').value === 'until';
+  const body = { groupId: parseInt(document.getElementById('extendGroup').value),
+                 skipDates: Array.from(_extend.skip), startOrders: _extend.startOrders };
+  if (until) body.untilDate = document.getElementById('extendUntil').value;
+  else       body.weeks     = document.getElementById('extendWeeks').value;
+  return body;
+}
+
+/* Any change: the old preview can no longer be added; fetch the new one shortly after typing stops. */
+function extendRefresh(note) {
+  if (!_extend) return;
+  _extend.plan = null;
+  _extend.seq++;
+  document.getElementById('extendAddBtn').disabled = true;
+  document.getElementById('extendAddBtn').textContent = 'Add these dates';
+  clearTimeout(_extendTimer);
+  _extendTimer = setTimeout(() => extendPreview(note), 250);
+}
+
+async function extendPreview(note) {
+  const st = _extend;
+  if (!st) return;
+  const seq = st.seq, box = document.getElementById('extendPreview'), body = extendRequest();
+  const say = (text) => { box.innerHTML = `<div class="extend-msg">${esc(text)}</div>`; };
+  if ('untilDate' in body && !body.untilDate) { say('Choose the last date to add.'); return; }
+  let res, out;
+  try {
+    res = await fetch('/api/worship/assignments/extend/preview', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    out = await res.json().catch(() => null);
+  } catch (e) { res = null; }
+  if (_extend !== st || st.seq !== seq) return;              // closed, or a newer choice is on its way
+  if (!res || !res.ok || !out) { say((out && out.error) || 'The preview could not be loaded. Please try again.'); return; }
+  st.plan = out;
+  renderExtendPreview(note);
+}
+
+function renderExtendPreview(note) {
+  const p = _extend.plan, rows = p.rows || [];
+  const needs = p.rotation.filter(r => r.needsStart);
+  document.getElementById('extendThrough').textContent =
+      'Scheduled through ' + new Date(p.lastDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '.';
+  let html = note ? `<div class="extend-msg">${esc(note)}</div>` : '';
+  for (const w of p.warnings) html += `<div class="extend-warn">⚠ ${esc(w)}</div>`;
+  if (needs.length) html += `<div class="extend-msg">The next turn could not be worked out from the saved dates. Choose who starts for ${needs.map(r => esc(r.instrumentName)).join(', ')}.</div>`;
+
+  html += '<div class="modal-label extend-sub">Who starts</div><div class="extend-orders">';
+  for (const r of p.rotation) {
+    html += `<label class="extend-order${r.needsStart ? ' needs' : ''}"><span>${esc(r.instrumentName)}</span>
+      <select class="modal-input" onchange="extendStartOrder(${r.instrumentId}, this.value)">
+        ${r.needsStart ? '<option value="" selected>Choose…</option>' : ''}
+        ${r.orders.map(o => `<option value="${o.order}"${o.order === r.startOrder ? ' selected' : ''}>Order ${o.order}: ${esc(o.names.join(', '))}</option>`).join('')}
+      </select></label>`;
   }
+  html += '</div>';
+
+  const all = rows.map(r => r.assignmentDate).concat(p.skippedDates).sort();
+  html += '<div class="modal-label extend-sub">Leave out dates <span style="font-weight:400;text-transform:none;">(tap to leave out)</span></div><div class="skip-dates-chips">'
+       + all.map(d => `<button type="button" class="skip-chip${_extend.skip.has(d) ? ' skipped' : ''}" aria-pressed="${_extend.skip.has(d)}" onclick="extendToggleDate('${d}')">${formatDate(d)}</button>`).join('')
+       + '</div>';
+
+  html += '<div class="modal-label extend-sub">New dates</div><div class="extend-rows">';
+  for (const r of rows) {
+    html += `<div class="extend-row"><div class="extend-date">${formatDate(r.assignmentDate)}</div><div>`
+         + r.slots.map(s => `<div><span class="extend-inst">${esc(s.instrumentName)}:</span> ${s.members.map(m => esc(m.memberName)).join(', ')}</div>`).join('')
+         + '</div></div>';
+  }
+  html += rows.length ? '</div>' : '<div class="extend-msg">Every date is left out.</div></div>';
+  document.getElementById('extendPreview').innerHTML = html;
+  const btn = document.getElementById('extendAddBtn');
+  btn.disabled = !rows.length || needs.length > 0;
+  btn.textContent = rows.length ? `Add ${rows.length === 1 ? 'this date' : 'these ' + rows.length + ' dates'}` : 'Add these dates';
 }
 
+function extendToggleDate(d) { if (_extend.skip.has(d)) _extend.skip.delete(d); else _extend.skip.add(d); extendRefresh(); }
+
+function extendStartOrder(instrumentId, order) {
+  if (order) _extend.startOrders[instrumentId] = parseInt(order); else delete _extend.startOrders[instrumentId];
+  extendRefresh();
+}
+
+async function saveExtend() {
+  const st = _extend;
+  if (!st || !st.plan) return;
+  const body = Object.assign(extendRequest(), { lastDate: st.plan.lastDate });
+  const btn = document.getElementById('extendAddBtn');
+  btn.disabled = true; btn.textContent = 'Adding…';
+  let res = null, out = null;
+  try {
+    res = await fetch('/api/worship/assignments/extend', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    out = await res.json().catch(() => null);
+  } catch (e) { /* reported below */ }
+  if (res && res.ok && out) {
+    const gid = body.groupId, added = (out.created || []).map(autoRowFromApi);
+    const keys = new Set(added.map(r => r.assignmentDate));
+    autoPreview = autoPreview.filter(r => !(Number(r.groupId) === gid && keys.has(r.assignmentDate)));
+    autoPreview.push(...added);
+    autoPreview.sort((a, b) => a.assignmentDate < b.assignmentDate ? -1 : a.assignmentDate > b.assignmentDate ? 1 : 0);
+    expandedGroups.add(gid);
+    if (_extend === st) closeExtend();
+    renderAutoPreview();
+    toast(added.length + ' date' + (added.length === 1 ? '' : 's') + ' added. Earlier dates were not changed.');
+    return;
+  }
+  // No answer: the dates may or may not have been saved, so look again before anyone retries.
+  const why = !res ? 'The connection was lost. Please check the new preview before adding.'
+            : res.status === 409 && !(out && out.code) ? 'Someone else changed this schedule at the same time. Nothing was added. Please check the new preview.'
+            : (out && out.error) || 'The dates could not be added. Please try again.';
+  if (!res || res.status === 409) loadSavedAutoAssignments();
+  if (_extend === st) extendRefresh(why); else toast(why, true);
+}
 
 /* ════════════════════════════════════════════════
    AUTO PREVIEW — PIVOT TABLE RENDERING
@@ -2204,6 +2440,7 @@ function renderAutoPreview() {
           <span class="auto-caret">${isExpanded ? '▾' : '▸'}</span>${esc(groupName)}
         </span>
         <div class="auto-group-actions">
+          <button class="btn btn-sm btn-secondary" onclick="openExtend(${groupId})">➕ Extend Schedule</button>
           <button class="btn btn-sm btn-secondary" onclick="openSongMgr(${groupId},'${esc(groupName)}')">📚 Manage Songs</button>
           <button class="btn btn-sm btn-secondary" onclick="printGroupTable(${groupId})">🖨️ Print</button>
           <button class="btn btn-sm btn-secondary" onclick="downloadGroupPdf(${groupId})">⬇️ Download PDF</button>
@@ -2227,13 +2464,14 @@ function renderAutoPreview() {
       for (const slot of (row.slots || [])) slotMap.set(slot.instrumentId, slot.members || []);
 
       const isSkipped = !!row.skipped;
-      html += `<tr data-group="${groupId}" data-date="${dateStr}" ${isSkipped ? 'class="row-skipped"' : ''}>
+      html += `<tr data-group="${groupId}" data-date="${dateStr}" ${isSkipped ? 'class="manual-row-skipped"' : ''}>
         <td class="pivot-date-cell">
-          ${displayDate}
+          <span class="manual-date-text">${displayDate}</span>
+          ${isSkipped ? `<span class="manual-skip-note">skipped${(row.slots || []).some(s => (s.members || []).length) ? ' — members kept' : ''}</span>` : ''}
           <button class="skip-row-btn ${isSkipped ? 'unskip' : ''}" onclick="toggleSkipRow(${groupId},'${dateStr}')">${isSkipped ? '↩ Unskip' : '⊘ Skip'}</button>
         </td>`;
 
-      for (const [iid] of instruments) {
+      for (const [iid, iname] of instruments) {
         const members = slotMap.get(iid) || [];
         const chipsHtml = members.map(m =>
           `<span class="member-chip" draggable="true"
@@ -2241,9 +2479,11 @@ function renderAutoPreview() {
             >${esc(m.memberName)}<button class="chip-del" onclick="removeCellMember(${groupId},'${dateStr}',${iid},'${m.memberId}')" title="Remove">×</button></span>`
         ).join('');
         if (isSkipped) {
-          html += `<td class="pivot-cell" style="color:#ccc;font-style:italic;font-size:12px;">—</td>`;
+          // people stay visible (dimmed) so the user sees what Unskip restores
+          const kept = members.map(m => `<span class="member-chip">${esc(m.memberName)}</span>`).join('');
+          html += `<td class="pivot-cell" data-label="${esc(iname)}"><div class="cell-members">${kept || '<span style="color:#ccc;font-style:italic;font-size:12px;">—</span>'}</div></td>`;
         } else {
-          html += `<td class="pivot-cell" data-group="${groupId}" data-date="${dateStr}" data-inst="${iid}"
+          html += `<td class="pivot-cell" data-label="${esc(iname)}" data-group="${groupId}" data-date="${dateStr}" data-inst="${iid}"
             ondragover="event.preventDefault();this.classList.add('drop-hover')"
             ondragleave="this.classList.remove('drop-hover')"
             ondrop="onCellDrop(event,${groupId},'${dateStr}',${iid})">
@@ -2254,9 +2494,9 @@ function renderAutoPreview() {
       }
 
       if (isSkipped) {
-        html += `<td class="pivot-song-cell" style="color:#ccc;font-style:italic;font-size:12px;">—</td></tr>`;
+        html += `<td class="pivot-song-cell" data-label="Songs" style="color:#ccc;font-style:italic;font-size:12px;">—</td></tr>`;
       } else {
-        html += `<td class="pivot-song-cell">
+        html += `<td class="pivot-song-cell" data-label="Songs">
           <div class="inline-songs" id="inlineSongs_${groupId}_${dateStr.replace(/-/g,'')}"><span class="inline-songs-empty">…</span></div>
           <button class="btn btn-xs" onclick="openWeekSongMgr(${groupId},'${dateStr}')">✎ Songs</button>
         </td></tr>`;
@@ -2344,7 +2584,7 @@ function renderMemberRoster(groupId, rows, instruments) {
   const groupObj = groups.find(g => g.id === groupId);
   if (!groupObj) return '';
   let html = `<div class="roster-wrap" id="roster_${groupId}">
-    <div class="roster-label">Member — drag to assign</div>
+    <div class="roster-label">Member — <span class="wide-only">drag to assign</span><span class="narrow-only">tap + Add on a date to assign</span></div>
     <div class="roster-instruments">`;
   for (const inst of (groupObj.instruments || [])) {
     html += `<div class="roster-inst-block">
@@ -2844,6 +3084,7 @@ async function refreshSongPanel(groupId, dateStr, panel, sched = 'auto') {
 ════════════════════════════════════════════════ */
 (async function init() {
   await loadGroups();
+  switchTab('assignments');        // opens on Assignments → Automatic (2027-01-02)
   await loadFamilyMembers();
 })();
 

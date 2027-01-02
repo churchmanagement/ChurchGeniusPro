@@ -67,6 +67,15 @@ final class InMemoryWorshipRepos {
         when(assignmentRepo.findByClientIdAndAssignmentTypeAndAssignmentDateBetweenAndDeleteFlagFalse(
                 anyString(), anyString(), any(LocalDate.class), any(LocalDate.class))).thenAnswer(inv ->
                 range(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2), inv.getArgument(3)));
+        when(assignmentRepo.findTop60ByClientIdAndGroupIdAndAssignmentTypeAndDeleteFlagFalseOrderByAssignmentDateDesc(
+                anyString(), anyLong(), anyString())).thenAnswer(inv ->
+                assignments.values().stream()
+                        .filter(a -> !a.isDeleteFlag())
+                        .filter(a -> a.getClientId().equals(inv.getArgument(0)))
+                        .filter(a -> a.getGroupId().equals(inv.getArgument(1)))
+                        .filter(a -> a.getAssignmentType().equals(inv.getArgument(2)))
+                        .sorted(Comparator.comparing(WorshipAssignment::getAssignmentDate).reversed())
+                        .limit(60).collect(Collectors.toList()));
         // ── assignment members ─────────────────────────────────────────────
         when(assignmentMemberRepo.save(any(WorshipAssignmentMember.class))).thenAnswer(inv -> {
             WorshipAssignmentMember m = inv.getArgument(0);

@@ -210,13 +210,16 @@ class ManualAssignmentIsolationTest {
     }
 
     @Test
-    @DisplayName("skip is refused for an auto row (400), another tenant's row (404) and a deleted row (404)")
-    void skipIsManualOnlyAndTenantScoped() {
+    @DisplayName("skip also works for an auto row and keeps its people (2027-01-02); another tenant's row and a deleted row are 404")
+    void skipIsTenantScoped() {
         long autoId   = (Long) saveAuto("2026-10-11", member(10, "A")).get("id");
         long manualId = (Long) saveManual("2026-10-18", member(10, "M")).get("id");
 
-        assertThat(controller.setSkipped(autoId, body("skipped", true), staff(OURS)).getStatusCode().value()).isEqualTo(400);
-        assertThat(db.assignments.get(autoId).isSkipped()).isFalse();
+        assertThat(controller.setSkipped(autoId, body("skipped", true), staff(THEIRS)).getStatusCode().value()).isEqualTo(404);
+        assertThat(controller.setSkipped(autoId, body("skipped", true), staff(OURS)).getStatusCode().value()).isEqualTo(200);
+        assertThat(db.assignments.get(autoId).isSkipped()).isTrue();
+        assertThat(names(db.membersOf(autoId))).containsExactly("A");
+        assertThat(db.assignments.get(manualId).isSkipped()).isFalse();
 
         assertThat(controller.setSkipped(manualId, body("skipped", true), staff(THEIRS)).getStatusCode().value()).isEqualTo(404);
         assertThat(db.assignments.get(manualId).isSkipped()).isFalse();

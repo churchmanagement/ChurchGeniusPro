@@ -1803,7 +1803,7 @@
         </div>
 
         <!-- ═══ WORSHIP PLANNING ═══ -->
-        <div class="hc-card" id="hc-worship" data-cat="ministry" data-roles="SuperAdmin,Admin,User,Member" data-perm="general.ministry.worship" data-keywords="worship worship-planning schedule team group instrument rotation automatic manual assignment skip songs print pdf memberWorship">
+        <div class="hc-card" id="hc-worship" data-cat="ministry" data-roles="SuperAdmin,Admin,User,Member" data-perm="general.ministry.worship" data-keywords="worship worship-planning schedule team group instrument rotation automatic manual assignment extend add dates skip songs print pdf memberWorship">
           <div class="hc-card-head" onclick="toggleCard(this)">
             <span class="hc-card-icon">🎵</span>
             <div class="hc-card-head-text">
@@ -1816,7 +1816,7 @@
             <p class="hc-desc">Worship Planning shows who is serving on each instrument, and which songs are planned, for the next 12 weeks. <strong>Manage Worship</strong> is where you set up worship groups and build the schedule, either automatically by rotation or fully by hand.</p>
             <div class="hc-roles"><span class="hc-role">SuperAdmin</span><span class="hc-role">Admin</span><span class="hc-role">User</span><span class="hc-role">Member</span></div>
             <div class="hc-mock" aria-label="Worship Schedule"><span class="hc-mock-title">🎵 Worship Schedule</span><span class="hc-ui">🎵 Manage Worship</span><span class="hc-ui lite">🖨️ Print</span><span class="hc-ui lite">⬇️ Download</span></div>
-            <div class="hc-toc"><a href="#" onclick="return hcGoSection('hc-worship-view')">View the schedule</a><a href="#" onclick="return hcGoSection('hc-worship-groups')">Groups</a><a href="#" onclick="return hcGoSection('hc-worship-auto')">Automatic</a><a href="#" onclick="return hcGoSection('hc-worship-manual')">Manual</a><a href="#" onclick="return hcGoSection('hc-worship-songs')">Songs</a></div>
+            <div class="hc-toc"><a href="#" onclick="return hcGoSection('hc-worship-view')">View the schedule</a><a href="#" onclick="return hcGoSection('hc-worship-groups')">Groups</a><a href="#" onclick="return hcGoSection('hc-worship-auto')">Automatic</a><a href="#" onclick="return hcGoSection('hc-worship-extend')">Extend</a><a href="#" onclick="return hcGoSection('hc-worship-manual')">Manual</a><a href="#" onclick="return hcGoSection('hc-worship-songs')">Songs</a></div>
 
             <div class="hc-section-label" id="hc-worship-view">How to view and print the schedule</div>
             <div class="hc-steps">
@@ -1828,23 +1828,34 @@
 
             <div class="hc-section-label" id="hc-worship-groups">How to set up a worship group</div>
             <div class="hc-steps">
-              <div class="hc-step"><span class="hc-step-num">1</span><span>Click <span class="hc-ui">🎵 Manage Worship</span>, stay on <span class="hc-ui lite">Group Setup</span> and click <span class="hc-ui">+ Add Group</span> (e.g. <em>English Worship</em>)</span></div>
+              <div class="hc-step"><span class="hc-step-num">1</span><span>Click <span class="hc-ui">🎵 Manage Worship</span>, click <span class="hc-ui lite">⚙ Group Setup</span> at the top right, then click <span class="hc-ui">+ Add Group</span> (e.g. <em>English Worship</em>)</span></div>
               <div class="hc-step"><span class="hc-step-num">2</span><span>On the group, click <span class="hc-ui lite">+ Instrument</span> for each role (e.g. <em>Guitar, Singer, Drums</em>)</span></div>
               <div class="hc-step"><span class="hc-step-num">3</span><span>On each instrument click <span class="hc-ui lite">+ Member</span>, search the member (or type a name manually) and set a <strong>Rotation Order</strong> (1, 2, 3…) if they should take turns automatically. Leave it blank for manual use only</span></div>
+              <div class="hc-step"><span class="hc-step-num">4</span><span>Click <span class="hc-ui lite">← Back to Assignments</span> when you are done</span></div>
             </div>
 
             <div class="hc-section-label" id="hc-worship-auto">Automatic Assignment (rotation)</div>
             <div class="hc-steps">
-              <div class="hc-step"><span class="hc-step-num">1</span><span>Open <span class="hc-ui lite">Assignments</span> → <span class="hc-ui lite">Automatic Assignment</span></span></div>
+              <div class="hc-step"><span class="hc-step-num">1</span><span>Click <span class="hc-ui">🎵 Manage Worship</span>. It opens on <span class="hc-ui lite">Automatic Assignment</span></span></div>
               <div class="hc-step"><span class="hc-step-num">2</span><span>Choose the Group, Start Order, Day of Week, Start Date and Weeks (1–52)</span></div>
               <div class="hc-step"><span class="hc-step-num">3</span><span>Under <strong>Skip specific dates</strong>, click any date to leave out; the rotation carries on from the next active date</span></div>
               <div class="hc-step"><span class="hc-step-num">4</span><span>Click <span class="hc-ui">Generate</span>. You can still change cells with <span class="hc-ui lite">+ Add</span>, <span class="hc-ui lite">×</span> or by dragging names from the roster, and use <span class="hc-ui lite">⊘ Skip</span> / <span class="hc-ui lite">↩ Unskip</span> per date</span></div>
             </div>
-            <div class="hc-note warn">Clicking <strong>Generate</strong> again for the same group replaces that group's automatic schedule.</div>
+            <div class="hc-note">A skipped date keeps its people and is hidden from Worship Planning. Other dates do not change, and <span class="hc-ui lite">↩ Unskip</span> brings everyone back.</div>
+            <div class="hc-note warn">Clicking <strong>Generate</strong> again replaces that group's whole automatic schedule, including your changes. You are asked to confirm first. To add dates and keep the rest, use <strong>Extend Schedule</strong>.</div>
+
+            <div class="hc-section-label" id="hc-worship-extend">Extend Schedule (add more dates)</div>
+            <div class="hc-steps">
+              <div class="hc-step"><span class="hc-step-num">1</span><span>In <span class="hc-ui lite">Automatic Assignment</span>, click <span class="hc-ui lite">➕ Extend Schedule</span> beside Generate or on the group</span></div>
+              <div class="hc-step"><span class="hc-step-num">2</span><span>Enter how many weeks to add, or choose an end date. The new dates follow the last saved date, on the same day of the week</span></div>
+              <div class="hc-step"><span class="hc-step-num">3</span><span>Check the preview. You can change <strong>Who starts</strong> for an instrument and tap a date to leave it out</span></div>
+              <div class="hc-step"><span class="hc-step-num">4</span><span>Click <span class="hc-ui">Add these dates</span>. Dates already saved, and any changes you made to them, stay exactly as they are</span></div>
+            </div>
+            <div class="hc-note">The rotation continues from your saved dates. Worship members are names, so their blocked dates are not checked. Schedules can go up to one year ahead.</div>
 
             <div class="hc-section-label" id="hc-worship-manual">Manual Assignment (you place everyone)</div>
             <div class="hc-steps">
-              <div class="hc-step"><span class="hc-step-num">1</span><span>Open <span class="hc-ui lite">Assignments</span> → <span class="hc-ui lite">Manual Assignment</span></span></div>
+              <div class="hc-step"><span class="hc-step-num">1</span><span>In Manage Worship, open <span class="hc-ui lite">Manual Assignment</span></span></div>
               <div class="hc-step"><span class="hc-step-num">2</span><span>Choose the Group, Day of Week (or <em>Start date only (1 date)</em>), Start Date and Weeks, then click <span class="hc-ui">+ Add Empty Dates</span></span></div>
               <div class="hc-step"><span class="hc-step-num">3</span><span>Fill each cell with <span class="hc-ui lite">+ Add</span> or drag a name from the roster. Remove someone with <span class="hc-ui lite">×</span></span></div>
               <div class="hc-step"><span class="hc-step-num">4</span><span>Use <span class="hc-ui lite">⊘ Skip</span> for a date with no service; <span class="hc-ui lite">↩ Unskip</span> brings it back with everyone still in place. <span class="hc-ui lite">🗑</span> deletes one date</span></div>
@@ -4548,7 +4559,7 @@ const HC_KB = [
     q: ['worship planning','worship team','plan worship','worship schedule','who is playing','worship roster','instrument'],
     title: '🎵 Worship Planning',
     answer: 'Worship Planning shows the next 12 weeks of worship assignments and songs for every group. Use 🎵 Manage Worship to set up groups and build the schedule.',
-    steps: ['Go to General → Ministry → 🎵 Worship Planning','Read each group\'s table; ➡ marks the next service','Use 🖨️ Print / ⬇️ Download per group, or Print All Groups / Download All as PDF','Click 🎵 Manage Worship → Group Setup → + Add Group, then + Instrument and + Member','Build dates under Assignments (Automatic Assignment or Manual Assignment)'],
+    steps: ['Go to General → Ministry → 🎵 Worship Planning','Read each group\'s table; ➡ marks the next service','Use 🖨️ Print / ⬇️ Download per group, or Print All Groups / Download All as PDF','Click 🎵 Manage Worship → ⚙ Group Setup → + Add Group, then + Instrument and + Member','Build dates in Automatic Assignment or Manual Assignment'],
     links: [{label:'Worship Planning', url:'/worshipPlanning', icon:'🎵'},{label:'Manage Worship', url:'/memberWorship', icon:'🎵'}],
     related: ['automatic worship assignment','manual worship assignment','worship songs']
   },
@@ -5340,16 +5351,25 @@ const HC_KB = [
     q: ['automatic assignment','auto assign worship','worship rotation','generate worship schedule','rotation order'],
     title: '⚡ Automatic Worship Assignment',
     answer: 'Automatic Assignment rotates the members who have a Rotation Order through the chosen dates. Skipped dates are left out and the rotation carries on.',
-    steps: ['Manage Worship → Assignments → Automatic Assignment','Choose Group, Start Order, Day of Week, Start Date and Weeks','Click dates under Skip specific dates to leave them out','Click Generate (this replaces the group\'s existing automatic schedule)','Adjust cells with + Add, × or drag from the roster'],
+    steps: ['Open Manage Worship (it opens on Automatic Assignment)','Choose Group, Start Order, Day of Week, Start Date and Weeks','Click dates under Skip specific dates to leave them out','Click Generate (this replaces the group\'s existing automatic schedule)','To add more dates and keep the saved ones, use ➕ Extend Schedule','Adjust cells with + Add, × or drag from the roster'],
     links: [{label:'Manage Worship', url:'/memberWorship', icon:'🎵'}],
     related: ['manual worship assignment','worship planning']
+  },
+  {
+    id: 'extend-worship-schedule',
+    title: '➕ Extend a Worship Schedule',
+    q: ['extend schedule','extend worship','add more dates','add weeks','continue rotation','without regenerating','more weeks worship'],
+    answer: 'Extend Schedule adds dates after a group\'s last automatic date and continues the rotation. Dates already saved, and your changes to them, are not touched.',
+    steps: ['Open Manage Worship → Automatic Assignment','Click ➕ Extend Schedule','Enter the number of weeks, or choose an end date','Check the preview; change Who starts or leave out a date if needed','Click Add these dates'],
+    links: [{label:'Manage Worship', url:'/memberWorship', icon:'🎵'}],
+    related: ['automatic worship assignment','manual worship assignment']
   },
   {
     id: 'manual-worship-assignment',
     q: ['manual assignment','add empty dates','skip worship date','unskip','manual worship schedule'],
     title: '📅 Manual Worship Assignment',
     answer: 'Manual Assignment creates empty dates that you fill by hand. It never assigns anyone automatically and never changes the Automatic schedule.',
-    steps: ['Manage Worship → Assignments → Manual Assignment','Choose Group, Day of Week (or Start date only), Start Date and Weeks','Click + Add Empty Dates','Fill cells with + Add or drag names from the roster','Use ⊘ Skip / ↩ Unskip per date; Unskip restores everyone','🗑 deletes a date; Print / Download PDF for the schedule'],
+    steps: ['Manage Worship → Manual Assignment','Choose Group, Day of Week (or Start date only), Start Date and Weeks','Click + Add Empty Dates','Fill cells with + Add or drag names from the roster','Use ⊘ Skip / ↩ Unskip per date; Unskip restores everyone','🗑 deletes a date; Print / Download PDF for the schedule'],
     links: [{label:'Manage Worship', url:'/memberWorship', icon:'🎵'}],
     related: ['automatic worship assignment','worship songs']
   },
@@ -5358,7 +5378,7 @@ const HC_KB = [
     q: ['worship songs','songs for sunday','song list worship','song library','add songs to date'],
     title: '🎶 Plan Songs for Each Worship Date',
     answer: 'Each worship group has a Song Library, and each date has its own song list that appears on the schedule and in printouts.',
-    steps: ['Manage Worship → Assignments; on the group click 📚 Manage Songs','Add songs with ＋ Add Song / ＋ Heading or 📄 Upload Doc','On a date click ✎ Songs and add songs (click a library song to add it)','Drag to reorder; changes save immediately'],
+    steps: ['Manage Worship; on the group click 📚 Manage Songs','Add songs with ＋ Add Song / ＋ Heading or 📄 Upload Doc','On a date click ✎ Songs and add songs (click a library song to add it)','Drag to reorder; changes save immediately'],
     links: [{label:'Manage Worship', url:'/memberWorship', icon:'🎵'}],
     related: ['worship planning','song book']
   },

@@ -488,19 +488,21 @@ public class HelpContentCatalog {
         // roles: SuperAdmin,Admin,User,Member
         add(new HelpArticle("worship_planning", "Ministry", "Worship Planning", "general.ministry.worship", false,
             "See the 12-week worship schedule; set up groups and build it automatically by rotation or by hand.",
-            "General → Ministry → 🎵 Worship Planning shows, for each worship group, the next 12 weeks: dates, the members on each instrument, and the songs, with ➡ marking the next service and your own name starred. Print or download per group or for all groups. 🎵 Manage Worship opens Group Setup (+ Add Group, + Instrument, + Member with an optional Rotation Order) and Assignments, which has two independent workflows. Automatic Assignment rotates members with a Rotation Order over the chosen weekday, start date and number of weeks (Start Order, Skip specific dates; Generate replaces the group's automatic schedule). Manual Assignment adds empty dates (+ Add Empty Dates) that you fill with + Add or by dragging from the roster; ⊘ Skip keeps the people so ↩ Unskip restores them. The two never overwrite each other. 📚 Manage Songs keeps a group song library and ✎ Songs sets the songs for a date. Member Portal users reach the same pages from their 🎵 Worship Planning tab.",
+            "General → Ministry → 🎵 Worship Planning shows, for each worship group, the next 12 weeks: dates, the members on each instrument, and the songs, with ➡ marking the next service and your own name starred. Print or download per group or for all groups. 🎵 Manage Worship opens on Automatic Assignment, with Manual Assignment beside it; the ⚙ Group Setup button (top right) is where you use + Add Group, + Instrument and + Member with an optional Rotation Order. The two workflows are independent. Automatic Assignment rotates members with a Rotation Order over the chosen weekday, start date and number of weeks (Start Order, Skip specific dates; Generate replaces the group's automatic schedule after asking). ➕ Extend Schedule adds dates after the last saved one, continues the rotation, shows a preview and never changes dates already saved. Manual Assignment adds empty dates (+ Add Empty Dates) that you fill with + Add or by dragging from the roster. In both, ⊘ Skip hides one date and keeps its people so ↩ Unskip restores them. The two never overwrite each other. 📚 Manage Songs keeps a group song library and ✎ Songs sets the songs for a date. Member Portal users reach the same pages from their 🎵 Worship Planning tab.",
             list("Open General → Ministry → 🎵 Worship Planning.",
-                 "Click 🎵 Manage Worship → Group Setup → + Add Group, then + Instrument and + Member.",
-                 "Assignments → Automatic Assignment: choose Group, Start Order, Day of Week, Start Date, Weeks, skip any dates, click Generate.",
-                 "Or Assignments → Manual Assignment: choose Group, Day of Week, Start Date, Weeks, click + Add Empty Dates and fill the cells.",
+                 "Click 🎵 Manage Worship → ⚙ Group Setup → + Add Group, then + Instrument and + Member.",
+                 "Automatic Assignment: choose Group, Start Order, Day of Week, Start Date, Weeks, skip any dates, click Generate.",
+                 "To add more dates later: ➕ Extend Schedule, choose the weeks or an end date, check the preview, click Add these dates.",
+                 "Or Manual Assignment: choose Group, Day of Week, Start Date, Weeks, click + Add Empty Dates and fill the cells.",
                  "Add songs with 📚 Manage Songs and ✎ Songs; print with 🖨️ Print or ⬇️ Download PDF."),
             list("Problem: 'No worship assignments have been generated yet' — Fix: nothing is scheduled in the next 12 weeks; add dates in Manage Worship.",
                  "Problem: a member is never picked automatically — Fix: give them a Rotation Order in Group Setup.",
                  "Problem: a skipped date vanished from Worship Planning — Fix: skipped dates are hidden there; ↩ Unskip it in Manage Worship.",
                  "Problem: past manual dates are not listed — Fix: Manual Assignment and printouts show today and future dates only."),
-            "2.0", list("v2.0 — Manual Assignment (empty dates, skip/unskip that keeps members, songs per date, print/PDF) alongside Automatic Assignment; next-service ➡ marker; Print All / Download All.",
+            "2.1", list("v2.1 — Extend Schedule; opens on Automatic Assignment; ⚙ Group Setup button; skip keeps people on automatic dates; phone layout.",
+                        "v2.0 — Manual Assignment (empty dates, skip/unskip that keeps members, songs per date, print/PDF) alongside Automatic Assignment; next-service ➡ marker; Print All / Download All.",
                         "v1.0 — Initial release."),
-            list("worship","worship planning","assignments","worship team","rotation","manual assignment","automatic assignment","songs")).roles("SuperAdmin,Admin,User,Member"));
+            list("worship","worship planning","assignments","worship team","rotation","manual assignment","automatic assignment","extend schedule","add dates","songs")).roles("SuperAdmin,Admin,User,Member"));
 
         // roles: SuperAdmin,Admin,Accountant,User,Limited,Member
         add(new HelpArticle("song_book", "Ministry", "Song Book", null, false,

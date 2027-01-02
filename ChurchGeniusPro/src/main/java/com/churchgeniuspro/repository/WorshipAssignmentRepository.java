@@ -33,4 +33,8 @@ public interface WorshipAssignmentRepository extends JpaRepository<WorshipAssign
     /** Active rows of ONE workflow in a date range (the Manual tab reads only its own rows). */
     List<WorshipAssignment> findByClientIdAndAssignmentTypeAndAssignmentDateBetweenAndDeleteFlagFalse(
             String clientId, String assignmentType, LocalDate from, LocalDate to);
+
+    /** One workflow's most recent dates of ONE group, latest first (Extend Schedule: last date + rotation position). */
+    List<WorshipAssignment> findTop60ByClientIdAndGroupIdAndAssignmentTypeAndDeleteFlagFalseOrderByAssignmentDateDesc(
+            String clientId, Long groupId, String assignmentType);
 }
